@@ -1,0 +1,7 @@
+{
+    "classification": "asymmetric",
+    "details": {
+        "asymmetry_type": "turn",
+        "reasoning": "In the provided scene, the left boundary remains relatively straight while the right boundary diverges significantly towards the right. This creates an asymmetric geometry typical of a turn or curve. The diverge points on the right confirm this behavior. The camera view corroborates this as it shows the road curving, with a more pronounced edge on the right side. This layout could impact driving decisions by requiring more steering input and awareness as the lane widens on one side."
+    }
+}

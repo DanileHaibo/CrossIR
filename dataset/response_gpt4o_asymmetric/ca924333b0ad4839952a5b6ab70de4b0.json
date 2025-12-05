@@ -1,0 +1,7 @@
+{
+    "classification": "asymmetric",
+    "details": {
+        "asymmetry_type": "fork",
+        "reasoning": "The left boundary diverges sharply to the left, while the right boundary continues straight. This creates a fork on the road, forming an asymmetric pattern. The diverge points are clearly marked in the map visualization and camera view. The right boundary maintains a consistent trajectory, creating a path deviation on the left. This geometry change might require the driver to choose between continuing straight or taking the diverging path to the left, indicating a potential decision point that requires attention."
+    }
+}

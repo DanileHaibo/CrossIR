@@ -1,0 +1,7 @@
+{
+    "classification": "asymmetric",
+    "details": {
+        "asymmetry_type": "turn",
+        "reasoning": "In this scene, the right boundary diverges sharply to the right, as indicated by the green dots marking the diverge points. The left boundary continues straight, creating an asymmetric turn. This divergence is clearly visible in both the map visualization and the right camera view, highlighting a potential road branching or exit. The asymmetry may pose a challenge for navigation, requiring drivers to be aware of the lane division to avoid confusion or missed turns."
+    }
+}

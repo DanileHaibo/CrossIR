@@ -1,0 +1,7 @@
+{
+    "classification": "asymmetric",
+    "details": {
+        "asymmetry_type": "right turn",
+        "reasoning": "The right boundary curves sharply to the right while the left boundary remains mostly straight. This creates an asymmetric geometry indicating a turn to the right. The diverge points further emphasize this distinction, with the right side clearly diverging inward. According to the camera images, the right lane seems to lead into a narrower path which matches the curvature observed in the map data. Driving safety considerations should include slowing down to navigate the turn and being aware of other vehicles potentially merging or turning."
+    }
+}

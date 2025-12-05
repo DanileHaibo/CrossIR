@@ -1,0 +1,7 @@
+{
+    "classification": "asymmetric",
+    "details": {
+        "asymmetry_type": "fork",
+        "reasoning": "The right boundary diverges significantly to the right while the left boundary remains straight, leading to a fork-like structure. This can be seen in both the map and the camera images, where the diverging path on the right could lead to potential confusion or require decision-making about lane usage."
+    }
+}

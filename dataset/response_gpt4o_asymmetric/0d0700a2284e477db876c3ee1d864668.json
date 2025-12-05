@@ -1,0 +1,7 @@
+{
+    "classification": "asymmetric",
+    "details": {
+        "asymmetry_type": "fork",
+        "reasoning": "The left boundary diverges sharply to the left around the y-coordinate 10, while the right boundary continues more or less straight. This indicates a fork where the road splits. The camera view confirms this by showing a potential diverging path to the left near the divergence points. Such road geometry requires attention to prevent unintended lane departures, and clear navigation is needed to ensure the ego vehicle remains on the intended path."
+    }
+}

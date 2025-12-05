@@ -1,0 +1,7 @@
+{
+    "classification": "asymmetric",
+    "details": {
+        "asymmetry_type": "turn",
+        "reasoning": "The left boundary diverges sharply to the left, creating a significant curve, while the right boundary continues straight. This creates an asymmetric turn. The camera images confirm the diverging left boundary seen in the map visualization. The diverge points align with the curve of the left boundary, indicating a critical area where the road geometry changes abruptly. Drivers need to be cautious in this region to manage the sharp turn safely."
+    }
+}

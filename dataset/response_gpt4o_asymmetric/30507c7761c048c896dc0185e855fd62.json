@@ -1,0 +1,7 @@
+{
+    "classification": "asymmetric",
+    "details": {
+        "asymmetry_type": "turn",
+        "reasoning": "The left boundary remains mostly straight while the right boundary curves significantly, indicating a turn to the right. The diverge points and the camera view confirm this asymmetric geometry. The right boundary's sharp change in direction, coupled with the consistent left boundary, creates a potential turning scenario which is critical for navigation and safety."
+    }
+}

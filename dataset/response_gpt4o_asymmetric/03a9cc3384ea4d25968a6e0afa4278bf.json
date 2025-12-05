@@ -1,0 +1,7 @@
+{
+    "classification": "asymmetric",
+    "details": {
+        "asymmetry_type": "turn",
+        "reasoning": "The left boundary continues straight, while the right boundary curves significantly to the right, creating a pronounced asymmetry in the road geometry. The diverging point candidates are concentrated along the right boundary, indicating a rightward turn. This could create potential confusion for autonomous systems if not correctly interpreted as a turn. The camera view confirms the divergence, showing the marked path for the right turn. Proper handling of this turn is crucial for maintaining lane discipline and avoiding unwanted lane deviations."
+    }
+}

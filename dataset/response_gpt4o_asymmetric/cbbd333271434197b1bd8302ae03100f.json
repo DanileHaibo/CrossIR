@@ -1,0 +1,7 @@
+{
+    "classification": "asymmetric",
+    "details": {
+        "asymmetry_type": "turn",
+        "reasoning": "The left boundary diverges slightly and follows a complex path with twists, while the right boundary curves sharply to the right at the highlighted diverge points. This creates an asymmetric geometry with a clear right turn visible both in the map and the camera view. The diverge points confirm the sharp turn on the right, which is critical for navigation and requires attention due to potential confusion for drivers unfamiliar with the road layout."
+    }
+}

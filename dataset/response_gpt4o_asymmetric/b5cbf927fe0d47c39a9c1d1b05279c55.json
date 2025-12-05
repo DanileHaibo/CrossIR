@@ -1,0 +1,7 @@
+{
+    "classification": "asymmetric",
+    "details": {
+        "asymmetry_type": "turn",
+        "reasoning": "In this scene, the left boundary continues straight while the right boundary diverges to the right in a noticeable curve. This creates an asymmetry typical of a turn. The camera images reinforce this with cones and a vehicle indicating road work or a merge area, suggesting the right boundary diverge is a significant and deliberate change in the road layout. Safety-wise, the driver should prepare for a rightward turn and be cautious of the lane adjustment needed."
+    }
+}

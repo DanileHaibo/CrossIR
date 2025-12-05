@@ -1,0 +1,7 @@
+{
+    "classification": "asymmetric",
+    "details": {
+        "asymmetry_type": "turn",
+        "reasoning": "The left boundary remains relatively straight with a slight curve, while the right boundary curves noticeably to the right, creating an asymmetry in the road layout. This indicates a right turn. The divergence in the right boundary is confirmed by the green dots marking diverge points in the visualization and the red box in the camera image highlighting this region."
+    }
+}

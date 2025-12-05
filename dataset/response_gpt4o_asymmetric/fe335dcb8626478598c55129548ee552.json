@@ -1,0 +1,7 @@
+{
+    "classification": "asymmetric",
+    "details": {
+        "asymmetry_type": "turn",
+        "reasoning": "The left boundary remains mostly straight, while the right boundary curves significantly to the right starting around the diverge points. This creates an asymmetric turning pattern, which is visible in the map and confirmed by the camera images. The divergence of the right boundary forms a curve away from the lane, potentially indicating a right turn or an exit lane. This asymmetric turn could affect driving decisions by requiring the vehicle to stay left to avoid leaving the current lane or path."
+    }
+}

@@ -1,0 +1,7 @@
+{
+    "classification": "asymmetric",
+    "details": {
+        "asymmetry_type": "fork",
+        "reasoning": "The left boundary diverges sharply to the left, as indicated by the green diverge points and visible curvature in the map. Meanwhile, the right boundary continues straight. This distinct behavior creates a fork. The camera images also confirm the presence of a side street diverging from the main road. This asymmetry requires extra attention while driving, as it could lead to confusion about the appropriate path to follow if not adequately signposted."
+    }
+}

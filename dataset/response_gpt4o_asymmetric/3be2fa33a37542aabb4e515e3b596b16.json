@@ -1,0 +1,7 @@
+{
+    "classification": "asymmetric",
+    "details": {
+        "asymmetry_type": "fork",
+        "reasoning": "The left boundary diverges straight while the right boundary curves outwards, creating a fork pattern. The diverge points on the right boundary indicate a significant change in direction while the left maintains a more linear path. This asymmetry is critical for driving as it indicates a possible lane change or road split ahead. Navigation requires awareness of the diverge and careful positioning to avoid leaving the intended lane."
+    }
+}

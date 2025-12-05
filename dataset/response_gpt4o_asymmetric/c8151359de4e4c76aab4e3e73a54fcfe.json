@@ -1,0 +1,7 @@
+{
+    "classification": "asymmetric",
+    "details": {
+        "asymmetry_type": "turn",
+        "reasoning": "In the provided scene, the left boundary remains mostly straight, continuing in the same direction. However, the right boundary exhibits a sequence of turns creating an inconsistent road geometry. Diverge points are visible along the right boundary, indicating multiple changes in direction. This setup creates an asymmetric layout as the boundaries do not mirror each other's behavior. The multiple directional shifts on the right could present challenges in navigation, requiring precise guidance or lane adjustments for smooth travel."
+    }
+}

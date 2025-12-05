@@ -1,0 +1,7 @@
+{
+    "classification": "asymmetric",
+    "details": {
+        "asymmetry_type": "fork",
+        "reasoning": "In the provided scene, the left boundary diverges sharply to the left while the right boundary continues straight, creating a fork. This is evident in both the map visualization and the camera images. The diverge points marked on the left boundary confirm the sharp turn, which is not mirrored by the right boundary. This road geometry indicates a potential fork where the road splits, requiring attentive navigation to avoid confusion."
+    }
+}

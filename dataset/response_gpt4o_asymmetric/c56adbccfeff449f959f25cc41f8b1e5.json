@@ -1,0 +1,7 @@
+{
+    "classification": "asymmetric",
+    "details": {
+        "asymmetry_type": "fork",
+        "reasoning": "The left boundary curves significantly to the left while the right boundary remains mostly straight. This creates a situation where the left side of the road branches off, indicative of a fork. The diverge points along the left boundary confirm this behavior. In the camera view, this divergence is also visible, showing a clear separation between the path defined by the left boundary and the continued path ahead."
+    }
+}

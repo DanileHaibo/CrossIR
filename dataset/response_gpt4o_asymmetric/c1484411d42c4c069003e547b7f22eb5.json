@@ -1,0 +1,7 @@
+{
+    "classification": "asymmetric",
+    "details": {
+        "asymmetry_type": "turn",
+        "reasoning": "In the map visualization, the left boundary (red) remains relatively straight with a slight curve, while the right boundary (blue) curves significantly to the right, indicating a right-turn deviation. This creates an asymmetric road structure where the right boundary shifts direction more noticeably than the left. The camera views confirm this pattern, showing the right curb veering into the turn while the left curb remains more consistent. This geometry may present a driving challenge, requiring clear guidance to maintain lane position."
+    }
+}

@@ -1,0 +1,7 @@
+{
+    "classification": "asymmetric",
+    "details": {
+        "asymmetry_type": "fork",
+        "reasoning": "The left boundary diverges sharply to the left while the right boundary continues mostly straight. This creates a fork pattern. The map visualization shows the left boundary curving away while the right remains mostly consistent. The camera view confirms a left turn with markings and vehicles indicating a potential separate path, which matches the observed asymmetry in the map data. This pattern may require the driver to choose between continuing straight or following the left diversion, necessitating additional attention to decision-making."
+    }
+}

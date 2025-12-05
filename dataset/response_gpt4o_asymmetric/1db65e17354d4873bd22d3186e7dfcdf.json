@@ -1,0 +1,7 @@
+{
+    "classification": "asymmetric",
+    "details": {
+        "asymmetry_type": "fork",
+        "reasoning": "The left boundary diverges sharply to the left while the right boundary remains relatively straight. This indicates a fork in the road where a lane separates from the main path. The diverge points marked on the map show significant deviation on the left side, which is confirmed by the camera views, depicting a clear path splitting to the left. This scenario requires careful navigation, especially when deciding which path to follow, as the left lane diverges away from the main route."
+    }
+}

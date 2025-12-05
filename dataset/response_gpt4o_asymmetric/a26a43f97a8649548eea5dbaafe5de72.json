@@ -1,0 +1,7 @@
+{
+    "classification": "asymmetric",
+    "details": {
+        "asymmetry_type": "fork",
+        "reasoning": "The left boundary is straight while the right boundary diverges and curves outward, starting from the diverge points marked in green. The diverging right boundary indicates a lane split, creating a fork pattern. This is also corroborated by the camera view showing a separation on the right side of the road. The asymmetry requires careful navigation to ensure the correct lane is followed, especially with potential obstacles and changes in lane usage."
+    }
+}

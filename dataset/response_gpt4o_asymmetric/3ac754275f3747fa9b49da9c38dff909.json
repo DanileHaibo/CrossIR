@@ -1,0 +1,7 @@
+{
+    "classification": "asymmetric",
+    "details": {
+        "asymmetry_type": "fork",
+        "reasoning": "In the map visualization, the left boundary continues straight, while the right boundary curves away, showing a clear divergence and forming a fork. The diverge points are marked along the turning path of the right boundary. The camera images confirm this divergence with visible markings and a stop sign, suggesting a decision point for the driver. This geometric asymmetry indicates a fork where the road could branch off, presenting potential navigation challenges."
+    }
+}

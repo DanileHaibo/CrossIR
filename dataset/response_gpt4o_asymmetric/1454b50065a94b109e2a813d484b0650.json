@@ -1,0 +1,7 @@
+{
+    "classification": "asymmetric",
+    "details": {
+        "asymmetry_type": "turn",
+        "reasoning": "In the provided scene, the left boundary runs straight while the right boundary curves to the right, indicating an asymmetric geometry. This is confirmed by the map visualization, where the right boundary diverges at the marked points. The camera view shows the road configuration corroborating the curved right boundary, which could be part of a turn or lane diverging to the right. This asymmetric turn highlights the need for careful navigation, as the vehicle needs to adjust for the curvature shift, which could introduce potential safety considerations, especially in wet conditions as shown in the images."
+    }
+}

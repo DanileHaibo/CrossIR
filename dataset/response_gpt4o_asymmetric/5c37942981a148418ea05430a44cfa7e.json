@@ -1,0 +1,7 @@
+{
+    "classification": "asymmetric",
+    "details": {
+        "asymmetry_type": "fork",
+        "reasoning": "The left boundary diverges sharply to the left while the right boundary continues straight, creating a fork pattern. This is clearly marked by the diverge points on the map. The camera views support this analysis, as the left side opens up into a separate path. Such a road configuration may require clear decision-making from a driver or autonomous vehicle to choose the correct path, highlighting the importance of detecting this asymmetry for safe navigation."
+    }
+}

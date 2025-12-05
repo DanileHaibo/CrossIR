@@ -1,0 +1,7 @@
+{
+    "classification": "asymmetric",
+    "details": {
+        "asymmetry_type": "lane merging",
+        "reasoning": "The left boundary continues straight while the right boundary diverges sharply, curving toward the left, indicating a lane merge. This creates an asymmetric pattern in road geometry. The camera views reinforce this observation by showing the convergence of the right side road, suggesting a merging situation which could be safety-critical. The prominent diverge points on the right reinforce the lane merging scenario. Drivers must be cautious and prepared for lateral vehicle movement."
+    }
+}

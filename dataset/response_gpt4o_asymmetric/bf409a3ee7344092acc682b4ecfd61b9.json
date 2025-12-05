@@ -1,0 +1,7 @@
+{
+    "classification": "asymmetric",
+    "details": {
+        "asymmetry_type": "turn",
+        "reasoning": "The right boundary exhibits a noticeable curvature to the left while the left boundary remains straight. This creates a distinct geometric difference between the two boundaries, indicating an asymmetric road structure related to a turn on the right side. The camera view supports this as it shows the road turning to the right, aligning with the map visualization. This could impact driving safety by requiring the vehicle to adjust its path to follow the curved boundary."
+    }
+}

@@ -1,0 +1,7 @@
+{
+    "classification": "asymmetric",
+    "details": {
+        "asymmetry_type": "turn",
+        "reasoning": "The scene shows an asymmetric road geometry where the right boundary diverges by curving sharply while the left boundary remains straight. The diverging points on the right boundary indicate a significant change in direction, forming an asymmetric turn. This type of asymmetry can indicate a turn or an exit ramp on the right, which would require careful navigation. The camera view confirms this by showing the right side of the road with distinct diverging signs and lane markings. It's important for drivers or autonomous systems to prepare for the right-side curve, ensuring the vehicle follows the correct path without veering off."
+    }
+}

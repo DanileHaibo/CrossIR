@@ -1,0 +1,7 @@
+{
+    "classification": "asymmetric",
+    "details": {
+        "asymmetry_type": "turn",
+        "reasoning": "The left boundary continues straight while the right boundary exhibits a significant curve inward, forming a right turn. This is evident from the map visualization where the green dots mark the diverge points along the right boundary. The camera images further confirm the presence of a right turn with the road curving significantly rightward. This divergent behavior can pose a challenge for drivers, requiring clear signaling and navigation to ensure safety through the turn."
+    }
+}

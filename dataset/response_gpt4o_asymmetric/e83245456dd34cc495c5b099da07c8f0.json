@@ -1,0 +1,7 @@
+{
+    "classification": "asymmetric",
+    "details": {
+        "asymmetry_type": "turn",
+        "reasoning": "The scene shows the left boundary curving to the left, while the right boundary takes a sharper right turn. The divergence occurs within the highlighted area on the right boundary marked by green dots, indicating a significant change in the road geometry. This creates an asymmetric turn where the left and right boundaries don't mirror each other. The sharp right turn of the right boundary could be potentially confusing if not anticipated, requiring careful navigation to ensure safe driving."
+    }
+}

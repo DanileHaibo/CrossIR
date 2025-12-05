@@ -1,0 +1,7 @@
+{
+    "classification": "asymmetric",
+    "details": {
+        "asymmetry_type": "fork",
+        "reasoning": "The left boundary diverges sharply to the left forming a curve while the right boundary continues straight, creating a fork. This is evidenced by the diverge points concentrated on the left side. The camera view confirms the left turn while the road continues straight as well."
+    }
+}

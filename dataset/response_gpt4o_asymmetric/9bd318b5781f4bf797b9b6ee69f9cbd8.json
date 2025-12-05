@@ -1,0 +1,7 @@
+{
+    "classification": "asymmetric",
+    "details": {
+        "asymmetry_type": "fork",
+        "reasoning": "In the given scene, the left boundary diverges sharply to the left while the right boundary continues straight ahead. This creates a fork in the road. The left boundary's divergence is clearly marked with multiple diverge points, consistent with a typical fork pattern. This divergence is evident in both the ground truth map and the camera images. In the camera views, the red box highlights this divergence further, showing that the left path separates distinctly. Such asymmetric road geometry, like forks, requires careful navigation to ensure the correct path is followed."
+    }
+}

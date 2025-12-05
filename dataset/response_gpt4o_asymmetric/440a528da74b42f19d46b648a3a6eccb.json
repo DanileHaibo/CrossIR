@@ -1,0 +1,7 @@
+{
+    "classification": "asymmetric",
+    "details": {
+        "asymmetry_type": "turn",
+        "reasoning": "In the provided scene, the left boundary moves in a straight path while the right boundary curves significantly to the right. This creates an asymmetrical road geometry indicating a right turn. The diverge points along the right boundary emphasize this curving path, which is mirrored in the camera views. The right turn could potentially require additional attention from the driver or adjustments in an autonomous vehicle's navigation system to manage the directional change safely."
+    }
+}

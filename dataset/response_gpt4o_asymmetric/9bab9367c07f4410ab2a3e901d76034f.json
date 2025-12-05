@@ -1,0 +1,7 @@
+{
+    "classification": "asymmetric",
+    "details": {
+        "asymmetry_type": "fork",
+        "reasoning": "The left boundary diverges sharply to the left, while the right boundary remains straight, creating a fork. This can cause potential confusion for drivers, especially if they are not aware of the divergence. The map visualization and camera images both support this classification by showing the distinct leftward divergence of the left boundary. Diverge points are clearly identified on the left, indicating a lane split or exit."
+    }
+}

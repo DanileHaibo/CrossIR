@@ -1,0 +1,7 @@
+{
+    "classification": "asymmetric",
+    "details": {
+        "asymmetry_type": "fork",
+        "reasoning": "In the provided scene, the left boundary diverges sharply towards the left at the marked diverge points, while the right boundary curves towards the right, remaining distinct. This creates a fork in the road as indicated by a significant visual difference in the path of the left and right boundaries. The camera view further corroborates this divergence, showing the left boundary clearly splitting into a different path. This could present a navigational challenge, especially if the driver is not aware of the upcoming fork, potentially requiring timely lane or path decision-making."
+    }
+}

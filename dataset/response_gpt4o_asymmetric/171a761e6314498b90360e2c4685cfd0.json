@@ -1,0 +1,7 @@
+{
+    "classification": "asymmetric",
+    "details": {
+        "asymmetry_type": "turn",
+        "reasoning": "The left boundary proceeds straight while the right boundary curves significantly to the right, creating a clear asymmetry. The divergence is indicated by the right boundary moving outward, which is evident from both the top-down map visualization and the camera views. This pattern suggests a turn scenario, where the road curves away from the vehicle's current trajectory, potentially requiring a lane change or turn maneuver. Careful navigation is necessary to follow the curving right boundary to ensure the vehicle stays within the lane."
+    }
+}

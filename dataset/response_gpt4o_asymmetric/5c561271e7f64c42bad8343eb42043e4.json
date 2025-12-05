@@ -1,0 +1,7 @@
+{
+    "classification": "asymmetric",
+    "details": {
+        "asymmetry_type": "turn",
+        "reasoning": "The left boundary diverges significantly with a sharp turn towards the left, indicated by the green dots highlighting the diverge points. Meanwhile, the right boundary remains largely straight. This clear deviation on the left results in an asymmetric roadway configuration. From the camera view, the construction barriers and signage also suggest a transition or temporary adjustment in lane usage, impacting driving safety and requiring extra attention."
+    }
+}

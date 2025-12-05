@@ -1,0 +1,7 @@
+{
+    "classification": "asymmetric",
+    "details": {
+        "asymmetry_type": "turn",
+        "reasoning": "The left boundary diverges in a curved path forming a turn, while the right boundary extends straight ahead. The divergence is visually confirmed by the left boundary curving sharply left. The camera images indicate the presence of a sidewalk or barrier that the left boundary follows, which could impact navigation as it requires turning left. It's important for driving decisions to recognize this early to avoid confusion or abrupt maneuvers."
+    }
+}

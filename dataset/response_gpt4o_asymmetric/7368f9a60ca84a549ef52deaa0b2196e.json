@@ -1,0 +1,7 @@
+{
+    "classification": "asymmetric",
+    "details": {
+        "asymmetry_type": "turn",
+        "reasoning": "In the provided scene, the left boundary follows a relatively straight path, while the right boundary curves outward. This creates a clear asymmetry as the right boundary diverges significantly, indicating a right turn. The presence of diverge points further emphasizes this turn. This difference in boundary behavior is consistent with an asymmetric turn, posing a potential challenge for drivers needing to navigate the change in road geometry and lane alignment carefully."
+    }
+}

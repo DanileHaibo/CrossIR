@@ -1,0 +1,7 @@
+{
+    "classification": "asymmetric",
+    "details": {
+        "asymmetry_type": "fork",
+        "reasoning": "The left boundary diverges significantly toward the left with multiple turning points, while the right boundary remains mostly straight. This creates a fork-like structure. The presence of the diverge points along the left boundary further supports the classification. This configuration could potentially confuse drivers if not properly indicated, especially with the complex structure seen in the camera images."
+    }
+}

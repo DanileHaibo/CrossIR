@@ -1,0 +1,7 @@
+{
+    "classification": "asymmetric",
+    "details": {
+        "asymmetry_type": "turn",
+        "reasoning": "In this scene, the left boundary diverges significantly to the left, creating a sharp left turn. The right boundary continues mostly straight, leading to an asymmetric road geometry. This pattern is evident in the map view where multiple diverge points are present on the left boundary. The camera images confirm the left boundary's divergence, which is marked by green dots. The right boundary maintains a constant direction, causing an asymmetrical layout. Drivers should be aware of the sharp turn to the left and adjust their steering accordingly to navigate safely."
+    }
+}

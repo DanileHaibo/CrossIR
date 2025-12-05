@@ -1,0 +1,7 @@
+{
+    "classification": "asymmetric",
+    "details": {
+        "asymmetry_type": "turn",
+        "reasoning": "The left boundary is straight, while the right boundary curves sharply to the right after a certain point, indicating a significant right turn. This creates an asymmetry as the left side continues straight and the road shape changes primarily due to the right boundary's geometry. This indicates a potential right turn or lane exit, requiring careful navigation from the driver to follow the road properly."
+    }
+}

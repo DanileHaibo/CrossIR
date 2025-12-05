@@ -1,0 +1,7 @@
+{
+    "classification": "asymmetric",
+    "details": {
+        "asymmetry_type": "fork",
+        "reasoning": "In the map visualization, the left boundary continues straight upward, while the right boundary curves significantly to the right, indicating a divergence or fork. This is supported by the camera images, where the right side of the road visibly opens up, allowing for potential right-side lane usage or turning. The left remains in a relatively straight path compared to the curving right, creating an asymmetric road pattern. As a safety implication, drivers must be cautious of the diverging paths and choose the correct lane depending on their intended direction."
+    }
+}

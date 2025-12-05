@@ -1,0 +1,7 @@
+{
+    "classification": "asymmetric",
+    "details": {
+        "asymmetry_type": "fork",
+        "reasoning": "The left boundary diverges sharply to the left while the right boundary continues straight, creating a clear fork shape. The divergence of the left boundary is marked by green dots, indicating the key diverge points. In the real-world camera view, the left lane opens up, matching the map's geometry. This scenario can be challenging as it requires clear signaling and decision-making to handle the split safely."
+    }
+}

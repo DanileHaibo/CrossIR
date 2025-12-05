@@ -1,0 +1,7 @@
+{
+    "classification": "asymmetric",
+    "details": {
+        "asymmetry_type": "lane merging",
+        "reasoning": "In this scene, the right boundary diverges sharply to the right while the left boundary remains straight. This creates a lane merging scenario. From the camera images, the diverge points on the right are visible, indicating a change in road geometry. The right boundary shows significant change in direction, which suggests that the lane is merging or diverging. This asymmetry can affect driving by requiring the vehicle to adjust its path to accommodate the merging lane, making it a critical area for safety."
+    }
+}

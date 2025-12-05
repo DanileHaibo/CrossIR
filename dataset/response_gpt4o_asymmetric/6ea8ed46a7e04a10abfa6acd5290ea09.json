@@ -1,0 +1,7 @@
+{
+    "classification": "asymmetric",
+    "details": {
+        "asymmetry_type": "fork",
+        "reasoning": "In the provided map visualization, the left boundary diverges sharply to the left, forming a distinct curvature while the right boundary continues relatively straight. This creates a clear fork pattern. The diverging points highlighted in green further emphasize this curvature on the left side. The actual road scene from the camera images confirms the layout, showing the left boundary's pronounced turn with more foliage and obstacles, thereby indicating a path divergence. This asymmetry poses a potential safety challenge as it may confuse drivers or autonomous systems at the diverging point."
+    }
+}

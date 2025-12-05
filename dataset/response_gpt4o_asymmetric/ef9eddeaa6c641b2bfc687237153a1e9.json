@@ -1,0 +1,7 @@
+{
+    "classification": "asymmetric",
+    "details": {
+        "asymmetry_type": "fork",
+        "reasoning": "The left boundary diverges sharply to the left while the right boundary continues straight. This creates a 'fork' pattern where the road splits. The diverge points marked on the map confirm the change in direction on the left boundary, and the camera views show the left turn leading towards a separate path. This asymmetry creates a potential decision point for drivers where they need to choose whether to follow the left or right path."
+    }
+}
