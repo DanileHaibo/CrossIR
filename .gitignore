@@ -1,0 +1,70 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Model checkpoints
+ckpts/
+*.pth
+*.pkl
+*.ckpt
+
+# Datasets
+data
+data/
+dataset/
+*.h5
+*.hdf5
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+*.tmp
+*.temp
+.cache/
+
+# Build artifacts
+*.egg-info/
+build/
+dist/
+*.so
+*.o
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# Environment
+.env
+venv/
+env/
+ENV/
+
+# Attack results and outputs
+dataset/maptr-bevpool/
+results/
+outputs/
+
+# Geometric kernel attention build artifacts
+projects/mmdet3d_plugin/maptr/modules/ops/geometric_kernel_attn/build/
+projects/mmdet3d_plugin/maptr/modules/ops/geometric_kernel_attn/dist/
+projects/mmdet3d_plugin/maptr/modules/ops/geometric_kernel_attn/*.egg-info/

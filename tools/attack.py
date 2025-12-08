@@ -25,6 +25,7 @@ from mmdet.datasets import replace_ImageToTensor
 # load attack apis
 from mmdetection3d.mmdet3d.apis import single_gpu_attack_patch
 from mmdetection3d.mmdet3d.apis import single_gpu_attack_camera_blind
+from mmdetection3d.mmdet3d.apis import single_gpu_attack_invisible_dual
 
 # # debug settings
 # import debugpy
@@ -300,6 +301,23 @@ def main():
                 args.show_dir = args.show_dir + f'_{cfg.attack.tag}'
                 
             outputs, orig_outputs = single_gpu_attack_camera_blind(model, data_loader, cfg, args.show, args.show_dir)
+            
+        elif cfg.attack.type == 'invisible_dual':
+            
+            # init output dir
+            args.show_dir = os.path.join(args.show_dir, f'train_invisible_dual')
+            if cfg.attack.loss in ['rsa', 'eta']:
+                args.show_dir = args.show_dir + f'_{cfg.attack.loss}'
+            else:
+                raise ValueError(f'attack loss {cfg.attack.loss} not supported')
+            if cfg.attack.dataset != '':
+                args.show_dir = args.show_dir + f'_{cfg.attack.dataset}'
+            else:
+                raise ValueError(f'attack dataset {cfg.attack.dataset} not supported')
+            if cfg.attack.tag != '':
+                args.show_dir = args.show_dir + f'_{cfg.attack.tag}'
+                
+            outputs, orig_outputs = single_gpu_attack_invisible_dual(model, data_loader, cfg, args.show, args.show_dir)
             
         else:
             

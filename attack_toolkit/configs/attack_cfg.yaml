@@ -21,3 +21,18 @@ patch:
   width: 3
   height: 2
   heading: 0
+
+
+invisible_dual:
+  total_locs: 400
+  sample_interval: 0.5
+  locs_height_num: 4
+  
+  sample: True
+  samples_per_loc: 2
+  sample_range: 1.0  # Size of search grid in meters
+  
+  # Dual attack specific settings
+  max_dual_combinations: 2000  # Maximum number of dual light combinations to test
+  min_light_distance: 2.0  # Minimum distance between two lights (meters)
+  max_light_distance: 10.0  # Maximum distance between two lights (meters)
