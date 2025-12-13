@@ -33,7 +33,7 @@ invisible_dual:
   sample_range: 1.0  # Size of search grid in meters
   
   # Dual attack specific settings
-  search_combo: False  # Whether to search for best combo, if False, use clean result directly
-  max_dual_combinations: 2000  # Maximum number of dual light combinations to test
-  min_light_distance: 2.0  # Minimum distance between two lights (meters)
-  max_light_distance: 10.0  # Maximum distance between two lights (meters)
+  search_combo: True  # Whether to search for best combo, if False, use clean result directly
+  max_dual_combinations: 3000  # Maximum number of dual light combinations to test (increased for overlapping lights)
+  min_light_distance: 0  # Minimum distance between two lights (meters), 0 allows overlapping
+  max_light_distance: 15.0  # Maximum distance between two lights (meters), increased for better coverage

@@ -38,7 +38,7 @@ def generate_invisible_light_blind(imgs, img_metas, light_source_params, img_nor
     REFERENCE_DISTANCE = 1.0  # Reference distance for size calculation
     MAX_DISTANCE_FACTOR = 30  # At what multiple of reference_distance should we reach min_radius
     INTENSITY_SCALE = 0.02    # Scaling factor for intensity
-    MIN_INTENSITY = 0.5       # Minimum intensity for invisible light (slightly lower than visible)
+    MIN_INTENSITY = 0.6       # Minimum intensity for invisible light (same as blind attack)
     FALLOFF_POWER = 1.5       # Power for inverse distance law (slower than inverse square)
     
     # Purple color for invisible light (RGB)
@@ -164,6 +164,13 @@ def calculate_dual_light_score(loc1, loc2, img_metas, divergent_points,
     # Calculate distance between two light sources
     distance_2d = np.linalg.norm(loc1[:2] - loc2[:2])
     
+    # Special case: if two points are identical (or very close), treat as single point attack
+    # This ensures dual attack can at least match single point attack performance
+    if distance_2d < 1e-6:  # Essentially the same point
+        score1 = calculate_combined_score(loc1, img_metas, divergent_points, max_beam_angle)
+        # Return double the single point score (two identical lights = stronger effect)
+        return score1 * 2.0
+    
     # Distance constraint: lights should be within reasonable range
     if distance_2d < min_distance or distance_2d > max_distance:
         return -1.0  # Invalid combination
@@ -231,8 +238,18 @@ def generate_dual_light_combinations(candidate_locs, img_metas, divergent_points
     
     combinations = []
     
-    # Generate all valid combinations
+    # Generate all valid combinations (including same-point combinations for single-point equivalence)
     for i, loc1 in enumerate(candidate_locs):
+        # Include same point (for single-point attack equivalence)
+        if min_distance <= 0:  # Only if overlapping is allowed
+            score = calculate_dual_light_score(
+                loc1, loc1, img_metas, divergent_points,
+                min_distance, max_distance
+            )
+            if score > 0:
+                combinations.append((loc1, loc1, score))
+        
+        # Include different points
         for j, loc2 in enumerate(candidate_locs[i+1:], start=i+1):
             score = calculate_dual_light_score(
                 loc1, loc2, img_metas, divergent_points,
