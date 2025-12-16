@@ -32,7 +32,7 @@ def generate_invisible_light_blind(imgs, img_metas, light_source_params, img_nor
     device = imgs.device
     ori_h, ori_w = img_shape
     
-    # Constants for invisible light (purple) flare effect
+    # Constants for invisible light (white with purple tint) flare effect
     BASE_RADIUS_DIVISOR = 2  # Initial size of the flare (ori_size // 2)
     MIN_RADIUS_DIVISOR = 8   # Minimum radius of the flare (ori_size // 8)
     REFERENCE_DISTANCE = 1.0  # Reference distance for size calculation
@@ -40,10 +40,7 @@ def generate_invisible_light_blind(imgs, img_metas, light_source_params, img_nor
     INTENSITY_SCALE = 0.02    # Scaling factor for intensity
     MIN_INTENSITY = 0.6       # Minimum intensity for invisible light (same as blind attack)
     FALLOFF_POWER = 1.5       # Power for inverse distance law (slower than inverse square)
-    
-    # Purple color for invisible light (RGB)
-    # Simulating infrared/UV light response on RGB sensors
-    PURPLE_COLOR = np.array([200.0, 0.0, 255.0])  # Purple: high red and blue, no green
+    PURPLE_TINT_FACTOR = 1.1  # Factor to boost purple channel (similar to blue tint in blind attack)
     
     # Calculate dynamic parameters
     base_radius = min(ori_h, ori_w) // BASE_RADIUS_DIVISOR
@@ -96,21 +93,21 @@ def generate_invisible_light_blind(imgs, img_metas, light_source_params, img_nor
     # Ensure minimum effect intensity within reasonable range
     intensity = max(intensity, MIN_INTENSITY)
     
-    # 3. Generate the purple flare
+    # 3. Generate white flare with purple tint (similar to blind attack's white with blue tint)
     img_adv = imgs[0, cam_idx].clone()  # min: -1.5828, max: 2.64
     img_denorm = denormalize_img(img_adv, img_norm_cfg).permute(1, 2, 0).cpu().numpy()  # (480, 800, 3)
     img_denorm = img_denorm.astype(np.float32)
     
     # Create blank flare image
-    flare = np.zeros_like(img_denorm, dtype=np.float32)  # (480, 800, 3)
+    flare = np.zeros_like(img_denorm, dtype=np.float32)  # (H, W, 3) in RGB
     flare = np.ascontiguousarray(flare)
     
-    # Create the purple flare circle
+    # Create the white flare circle
     cv2.circle(
         flare,
         (int(light_pos_2d[0]), int(light_pos_2d[1])),
         blur_radius,
-        tuple(PURPLE_COLOR.tolist()),  # Purple color
+        (255.0, 255.0, 255.0),  # White color
         -1
     )
     
@@ -122,7 +119,11 @@ def generate_invisible_light_blind(imgs, img_metas, light_source_params, img_nor
     
     flare = cv2.GaussianBlur(flare, (kernel_size, kernel_size), blur_radius / 2)
     
-    # Keep purple color (no additional tint adjustment needed)
+    # Add slight purple tint (similar to blind attack's blue tint)
+    # In RGB format, channel 2 is blue, channel 0 is red
+    # To create purple tint, we boost both red and blue channels
+    flare[:, :, 0] *= PURPLE_TINT_FACTOR  # Boost red channel
+    flare[:, :, 2] *= PURPLE_TINT_FACTOR  # Boost blue channel
     flare = np.clip(flare, 0, 255)
     
     # Add the purple flare to the original image (addition, same as white flare)

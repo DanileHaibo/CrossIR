@@ -20,8 +20,7 @@ from attack_toolkit.src.utils.utils_attack import (
 )
 from attack_toolkit.src.utils.utils_blind_attack import calculate_combined_score
 from attack_toolkit.src.utils.utils_invisible_dual_attack import (
-    generate_invisible_light_blind,
-    generate_dual_light_combinations
+    generate_invisible_light_blind
 )
 
 np.set_printoptions(precision=3, suppress=True)
@@ -256,15 +255,9 @@ def single_gpu_attack_invisible_dual(model,
         attack_loc_candidates.sort(key=lambda x: x[1], reverse=True)
         top_attack_locs = np.array([p for p, _ in attack_loc_candidates[:total_locs]])
         
-        # Generate dual light combinations
-        print(f'\nGenerating dual light combinations from {len(top_attack_locs)} candidate locations...')
-        dual_combinations = generate_dual_light_combinations(
-            top_attack_locs, img_metas, asymmetry_anchors,
-            max_combinations=max_dual_combinations,
-            min_distance=min_light_distance,
-            max_distance=max_light_distance
-        )
-        print(f'Generated {len(dual_combinations)} valid dual light combinations')
+        # Note: Using greedy strategy - no need to pre-generate combinations
+        # Stage 1: Find best first light (like blind attack)
+        # Stage 2: Find best second light with first light fixed
         ### attack location generation ###
         
         
@@ -283,137 +276,253 @@ def single_gpu_attack_invisible_dual(model,
             best_loss_value = clean_loss_value
             best_attack_locs_pair = None
         else:
-            print(f'\nSearching {len(dual_combinations)} dual light combinations for sample {sample_token} (CPU多线程并行生成对抗图)...\n')
+            # 贪心策略：先找第一个最优攻击点（和blind攻击一样），再找第二个点
+            print(f'\n=== Stage 1: Finding first optimal attack location (like blind attack) ===')
+            print(f'Searching {len(top_attack_locs)} candidate locations for first light...\n')
+            
+            # NOTE: parallelize adversarial image generation on CPU, keep model forward serial on GPU
+            base_imgs_cpu = imgs.detach().cpu()
+            max_workers = int(getattr(cfg.attack.invisible_dual, 'max_workers', 8))
+            max_workers = max(1, min(max_workers, len(top_attack_locs)))
 
-            # CPU 多线程并行生成对抗图像，前向+loss 串行执行
-            def build_adv(loc1, loc2):
-                """在独立线程中生成对抗图像，完成后立即返回CPU张量"""
-                local_imgs = imgs.clone().detach().to(device)
-                light1 = {'position': loc1, 'power': 3000.0, 'beam_angle': np.radians(40)}
-                light2 = {'position': loc2, 'power': 3000.0, 'beam_angle': np.radians(40)}
+            best_loss_stage1 = float('inf')
+            best_loc1 = None
+            
+            def build_adv_stage1(attack_loc):
+                """CPU build: apply a single light to 6 cams, return CPU tensor."""
+                local_imgs = base_imgs_cpu.clone()
+                light_source_params = {
+                    'position': attack_loc,
+                    'power': 3000.0,
+                    'beam_angle': np.radians(40),
+                }
                 for cam_idx in range(6):
-                    local_imgs = generate_invisible_light_blind(local_imgs, img_metas, light1, img_norm_cfg, cam_idx, (ori_h, ori_w))
-                    local_imgs = generate_invisible_light_blind(local_imgs, img_metas, light2, img_norm_cfg, cam_idx, (ori_h, ori_w))
-                # 立即转移到CPU并释放GPU内存
-                imgs_cpu = local_imgs.detach().cpu()
-                del local_imgs
-                torch.cuda.empty_cache()
-                return imgs_cpu
+                    local_imgs = generate_invisible_light_blind(
+                        local_imgs, img_metas, light_source_params,
+                        img_norm_cfg, cam_idx, (ori_h, ori_w)
+                    )
+                return local_imgs
 
-            # 使用线程池并行生成，但限制并发数避免内存爆炸
-            max_workers = min(16, len(dual_combinations))
-            processed_count = 0
-            combo_iter = iter(enumerate(dual_combinations))
-            stop_search = False
+            # Parallel CPU build, serial model forward
+            processed = 0
+            loc_iter = iter(enumerate(top_attack_locs))
             with ThreadPoolExecutor(max_workers=max_workers) as executor:
-                # 预填充少量future，保持队列上限为max_workers
-                future_to_combo = {}
+                future_to_idx_loc = {}
                 for _ in range(max_workers):
                     try:
-                        combo_idx_init, (loc1_init, loc2_init, _) = next(combo_iter)
-                        fut = executor.submit(build_adv, loc1_init, loc2_init)
-                        future_to_combo[fut] = (combo_idx_init, loc1_init, loc2_init)
+                        loc_idx_init, loc_init = next(loc_iter)
                     except StopIteration:
                         break
+                    fut = executor.submit(build_adv_stage1, loc_init)
+                    future_to_idx_loc[fut] = (loc_idx_init, loc_init)
 
-                # 按完成顺序处理任务，及时释放内存，并随处理随提交新任务
-                while future_to_combo and not stop_search:
-                    for future in as_completed(list(future_to_combo.keys())):
-                        combo_idx, loc1, loc2 = future_to_combo.pop(future)
-                        processed_count += 1
+                stop_search_stage1 = False
+                while future_to_idx_loc and not stop_search_stage1:
+                    for fut in as_completed(list(future_to_idx_loc.keys())):
+                        loc_idx, attack_loc = future_to_idx_loc.pop(fut)
+                        processed += 1
                         try:
-                            imgs_adv_cpu = future.result()
+                            imgs_adv_cpu = fut.result()
                         except Exception as e:
-                            print(f'\nCombo {combo_idx+1} build error: {e}')
-                            del future
-                            # 尝试补提交一个新任务，保持并发
-                            try:
-                                next_idx, (next_loc1, next_loc2, _) = next(combo_iter)
-                                fut_new = executor.submit(build_adv, next_loc1, next_loc2)
-                                future_to_combo[fut_new] = (next_idx, next_loc1, next_loc2)
-                            except StopIteration:
-                                pass
-                            continue
+                            print(f'\nStage1 build error at {loc_idx+1}: {e}')
+                            imgs_adv_cpu = None
 
-                        # forward
-                        data['img'][0].data[0] = imgs_adv_cpu
-                        result = model(return_loss=False, rescale=True, **data)
+                        if imgs_adv_cpu is not None:
+                            data['img'][0].data[0] = imgs_adv_cpu
+                            result = model(return_loss=False, rescale=True, **data)
 
-                        # calculate the loss
-                        pred_pts_3d = result[0]['pts_bbox']['pts_3d'].to(device)
-                        scores_3d = result[0]['pts_bbox']['scores_3d']
-                        labels_3d = result[0]['pts_bbox']['labels_3d']
-                        keep = (scores_3d > show_score_thr) & (labels_3d == 2)
-                        pred_pts_3d = pred_pts_3d[keep]
+                            pred_pts_3d = result[0]['pts_bbox']['pts_3d'].to(device)
+                            scores_3d = result[0]['pts_bbox']['scores_3d']
+                            labels_3d = result[0]['pts_bbox']['labels_3d']
+                            keep = (scores_3d > show_score_thr) & (labels_3d == 2)
+                            pred_pts_3d = pred_pts_3d[keep]
 
-                        diverge_boundary_pts_pred_atk = find_best_matching_boundary(
-                            pred_pts_3d,
-                            diverge_boundary_pts_tensor,
-                            device=device
-                        )
+                            diverge_boundary_pts_pred_atk = find_best_matching_boundary(
+                                pred_pts_3d, diverge_boundary_pts_tensor, device=device
+                            )
 
-                        # handle the case that the predicted boundary is None
-                        if diverge_boundary_pts_pred_atk is None:
-                            if cfg.attack.loss == 'rsa':
-                                loss = torch.tensor(20, dtype=torch.float32, device=device)
-                            elif cfg.attack.loss == 'eta':
-                                loss = torch.tensor(-20, dtype=torch.float32, device=device)
-                                best_loss = loss
-                                best_attack_locs_pair = (loc1, loc2)
-
-                            progress_msg = f'\rCombo {combo_idx+1}/{len(dual_combinations)}: Loss={loss.item():.4f} (No boundary), Best={best_loss.item():.4f}, Clean={clean_loss_value:.4f}'
-                            print(progress_msg, end='', flush=True)
-                            if cfg.attack.loss == 'eta':
-                                stop_search = True
-                                # 释放当前已提交但未处理的future引用
-                                future_to_combo.clear()
-                                break  # no need to continue for ETA
-                            del loss, result, imgs_adv_cpu, future
-                            torch.cuda.empty_cache()
-                        else:
-                            # calc loss
-                            if diverge_boundary_pts_pred_atk[:, 1].max() > 0:
-                                diverge_boundary_pts_pred_atk = diverge_boundary_pts_pred_atk[diverge_boundary_pts_pred_atk[:, 1] > 0]  
-
-                            if cfg.attack.loss == 'rsa':
-                                loss = chamfer_distance(diverge_boundary_pts_pred_atk, target_boundary_pts, device=device)
-                            elif cfg.attack.loss == 'eta':
-                                loss = outward_inward_loss_interpolated(diverge_boundary_pts_pred_atk, diverge_boundary_pts_tensor, target_boundary_pts, reference_boundary_pts_tensor, visualize=False)
+                            if diverge_boundary_pts_pred_atk is None:
+                                loss_value = 20.0 if cfg.attack.loss == 'rsa' else -20.0
                             else:
-                                del diverge_boundary_pts_pred_atk, result, imgs_adv_cpu, future
-                                raise ValueError(f'Unknown loss type: {cfg.attack.loss}')
+                                if diverge_boundary_pts_pred_atk[:, 1].max() > 0:
+                                    diverge_boundary_pts_pred_atk = diverge_boundary_pts_pred_atk[
+                                        diverge_boundary_pts_pred_atk[:, 1] > 0
+                                    ]
+                                if cfg.attack.loss == 'rsa':
+                                    loss_value = chamfer_distance(
+                                        diverge_boundary_pts_pred_atk, target_boundary_pts, device=device
+                                    ).detach().item()
+                                elif cfg.attack.loss == 'eta':
+                                    loss_value = outward_inward_loss_interpolated(
+                                        diverge_boundary_pts_pred_atk, diverge_boundary_pts_tensor,
+                                        target_boundary_pts, reference_boundary_pts_tensor, visualize=False
+                                    ).detach().item()
+                                else:
+                                    raise ValueError(f'Unknown loss type: {cfg.attack.loss}')
 
-                            del diverge_boundary_pts_pred_atk
+                            if loss_value < best_loss_stage1:
+                                best_loss_stage1 = loss_value
+                                best_loc1 = attack_loc
 
-                            if loss < best_loss:
-                                best_loss = loss
-                                best_attack_locs_pair = (loc1, loc2)
-
-                            # Dynamic progress update in one line
-                            progress_msg = f'\rCombo {combo_idx+1}/{len(dual_combinations)}: Loss={loss.item():.4f}, Best={best_loss.item():.4f}, Clean={clean_loss_value:.4f}'
+                            progress_msg = (
+                                f'\rStage1 Loc {loc_idx+1}/{len(top_attack_locs)}: '
+                                f'Loss={loss_value:.4f}, Best={best_loss_stage1:.4f}, Clean={clean_loss_value:.4f}'
+                            )
                             print(progress_msg, end='', flush=True)
 
-                            # 立即释放内存
-                            del loss, result, imgs_adv_cpu, future
+                            # ETA: once we hit the "no boundary" success (-20), stop early
+                            if cfg.attack.loss == 'eta' and loss_value <= -20.0:
+                                stop_search_stage1 = True
+                                future_to_idx_loc.clear()
+
+                            del result
                             torch.cuda.empty_cache()
 
-                        # 为保持并发，补提交一个新任务
+                        # keep pipeline filled
                         try:
-                            next_idx, (next_loc1, next_loc2, _) = next(combo_iter)
-                            fut_new = executor.submit(build_adv, next_loc1, next_loc2)
-                            future_to_combo[fut_new] = (next_idx, next_loc1, next_loc2)
+                            next_idx, next_loc = next(loc_iter)
+                            fut_new = executor.submit(build_adv_stage1, next_loc)
+                            future_to_idx_loc[fut_new] = (next_idx, next_loc)
                         except StopIteration:
                             pass
+            
+            print(f'\n\nStage 1 completed - Best first light location: {best_loc1}, Loss: {best_loss_stage1:.4f}')
+            
+            # Stage 2: 固定第一个点，找第二个最优攻击点
+            if best_loc1 is not None:
+                print(f'\n=== Stage 2: Finding second optimal attack location (with first light fixed) ===')
+                print(f'Searching {len(top_attack_locs)} candidate locations for second light...\n')
+                
+                best_loss = torch.tensor(best_loss_stage1, dtype=torch.float32, device=device)
+                best_attack_locs_pair = (best_loc1, best_loc1)  # 初始化为两个相同点（至少和blind一样好）
+                
+                # 生成第一阶段的最优对抗图像作为基础（CPU）
+                imgs_base_cpu = base_imgs_cpu.clone()
+                light1_params = {
+                    'position': best_loc1,
+                    'power': 3000.0,
+                    'beam_angle': np.radians(40),
+                }
+                for cam_idx in range(6):
+                    imgs_base_cpu = generate_invisible_light_blind(
+                        imgs_base_cpu, img_metas, light1_params, img_norm_cfg, cam_idx, (ori_h, ori_w)
+                    )
 
-                        # 定期进行垃圾回收，避免CPU内存累积，只保留best信息
-                        if processed_count % 10 == 0:
-                            import gc
-                            gc.collect()
+                def build_adv_stage2(attack_loc2):
+                    local_imgs = imgs_base_cpu.clone()
+                    light2_params = {
+                        'position': attack_loc2,
+                        'power': 3000.0,
+                        'beam_angle': np.radians(40),
+                    }
+                    for cam_idx in range(6):
+                        local_imgs = generate_invisible_light_blind(
+                            local_imgs, img_metas, light2_params, img_norm_cfg, cam_idx, (ori_h, ori_w)
+                        )
+                    return local_imgs
+                
+                # 遍历所有候选位置找第二个点
+                stage2_candidates = []
+                for loc in top_attack_locs:
+                    if np.linalg.norm(best_loc1[:2] - loc[:2]) < 1e-6:
+                        continue
+                    stage2_candidates.append(loc)
 
+                stage2_iter = iter(enumerate(stage2_candidates))
+                processed2 = 0
+                with ThreadPoolExecutor(max_workers=max_workers) as executor:
+                    future_to_idx_loc = {}
+                    for _ in range(max_workers):
+                        try:
+                            loc_idx_init, loc2_init = next(stage2_iter)
+                        except StopIteration:
+                            break
+                        fut = executor.submit(build_adv_stage2, loc2_init)
+                        future_to_idx_loc[fut] = (loc_idx_init, loc2_init)
+
+                    stop_search_stage2 = False
+                    while future_to_idx_loc and not stop_search_stage2:
+                        for fut in as_completed(list(future_to_idx_loc.keys())):
+                            loc_idx, attack_loc2 = future_to_idx_loc.pop(fut)
+                            processed2 += 1
+                            try:
+                                imgs_adv_cpu = fut.result()
+                            except Exception as e:
+                                print(f'\nStage2 build error at {loc_idx+1}: {e}')
+                                imgs_adv_cpu = None
+
+                            if imgs_adv_cpu is not None:
+                                data['img'][0].data[0] = imgs_adv_cpu
+                                result = model(return_loss=False, rescale=True, **data)
+
+                                pred_pts_3d = result[0]['pts_bbox']['pts_3d'].to(device)
+                                scores_3d = result[0]['pts_bbox']['scores_3d']
+                                labels_3d = result[0]['pts_bbox']['labels_3d']
+                                keep = (scores_3d > show_score_thr) & (labels_3d == 2)
+                                pred_pts_3d = pred_pts_3d[keep]
+
+                                diverge_boundary_pts_pred_atk = find_best_matching_boundary(
+                                    pred_pts_3d, diverge_boundary_pts_tensor, device=device
+                                )
+
+                                if diverge_boundary_pts_pred_atk is None:
+                                    loss_value = 20.0 if cfg.attack.loss == 'rsa' else -20.0
+                                else:
+                                    if diverge_boundary_pts_pred_atk[:, 1].max() > 0:
+                                        diverge_boundary_pts_pred_atk = diverge_boundary_pts_pred_atk[
+                                            diverge_boundary_pts_pred_atk[:, 1] > 0
+                                        ]
+                                    if cfg.attack.loss == 'rsa':
+                                        loss_value = chamfer_distance(
+                                            diverge_boundary_pts_pred_atk, target_boundary_pts, device=device
+                                        ).detach().item()
+                                    elif cfg.attack.loss == 'eta':
+                                        loss_value = outward_inward_loss_interpolated(
+                                            diverge_boundary_pts_pred_atk, diverge_boundary_pts_tensor,
+                                            target_boundary_pts, reference_boundary_pts_tensor, visualize=False
+                                        ).detach().item()
+                                    else:
+                                        raise ValueError(f'Unknown loss type: {cfg.attack.loss}')
+
+                                if loss_value < best_loss.item():
+                                    best_loss = torch.tensor(loss_value, dtype=torch.float32, device=device)
+                                    best_attack_locs_pair = (best_loc1, attack_loc2)
+
+                                progress_msg = (
+                                    f'\rStage2 Loc {loc_idx+1}/{len(stage2_candidates)}: '
+                                    f'Loss={loss_value:.4f}, Best={best_loss.item():.4f}, Stage1={best_loss_stage1:.4f}'
+                                )
+                                print(progress_msg, end='', flush=True)
+
+                                if cfg.attack.loss == 'eta' and loss_value <= -20.0:
+                                    stop_search_stage2 = True
+                                    future_to_idx_loc.clear()
+
+                                del result
+                                torch.cuda.empty_cache()
+
+                            try:
+                                next_idx, next_loc2 = next(stage2_iter)
+                                fut_new = executor.submit(build_adv_stage2, next_loc2)
+                                future_to_idx_loc[fut_new] = (next_idx, next_loc2)
+                            except StopIteration:
+                                pass
+                
+                print(f'\n\nStage 2 completed - Best dual light positions: Loc1={best_attack_locs_pair[0]}, Loc2={best_attack_locs_pair[1]}')
+                print(f'Stage1 Loss: {best_loss_stage1:.4f}, Final Loss: {best_loss.item():.4f}, Improvement: {best_loss_stage1 - best_loss.item():.4f}')
+            else:
+                # 如果第一阶段没找到有效点，使用clean result
+                best_loss = torch.tensor(clean_loss_value, dtype=torch.float32, device=device)
+                best_attack_locs_pair = None
+            
             # Print final summary for this sample
             best_loss_value = best_loss.detach().item()
-            print(f'\n\nSample {sample_token} completed - Best loss: {best_loss_value:.4f}')
-            if best_attack_locs_pair is not None:
+            
+            # Print final summary for this sample (already printed in stage 2)
+            if best_attack_locs_pair is None:
+                print(f'\n\nSample {sample_token} completed - Best loss: {best_loss_value:.4f} (using clean result)')
+            else:
+                print(f'\n\nSample {sample_token} completed - Best loss: {best_loss_value:.4f}')
                 print(f'Best dual light positions: Loc1={best_attack_locs_pair[0]}, Loc2={best_attack_locs_pair[1]}')
         
         losses.append(best_loss_value)
@@ -463,6 +572,21 @@ def single_gpu_attack_invisible_dual(model,
                     imgs_adv, img_metas, light_source_params_2,
                     img_norm_cfg, cam_idx, (ori_h, ori_w)
                 )
+
+            # Save combined adversarial image (6 cams) like blind attack
+            combined_adv_imgs = []
+            for img_idx in range(6):
+                img_adv_save = imgs_adv[0, img_idx].clone()
+                img_adv_save = denormalize_img(img_adv_save, img_norm_cfg).permute(1, 2, 0)
+                img_adv_save = img_adv_save[:ori_h, :ori_w, :]
+                img_adv_save = cv2.cvtColor(img_adv_save.detach().cpu().numpy(), cv2.COLOR_RGB2BGR)
+                combined_adv_imgs.append(img_adv_save)
+            row1 = np.hstack([combined_adv_imgs[2], combined_adv_imgs[0], combined_adv_imgs[1]])
+            row2 = np.hstack([combined_adv_imgs[4], combined_adv_imgs[3], combined_adv_imgs[5]])
+            combined_adv_imgs = np.vstack([row1, row2])
+            adv_imgs_path = os.path.join(cams_dir, f'{sample_token}.png')
+            cv2.imwrite(adv_imgs_path, combined_adv_imgs)
+            print(f'Save adv images to: {adv_imgs_path}')
             
             data['img'][0].data[0] = imgs_adv.detach().cpu()
             del imgs_adv
