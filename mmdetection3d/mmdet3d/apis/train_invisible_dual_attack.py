@@ -621,6 +621,16 @@ def single_gpu_attack_invisible_dual(model,
         results.extend(result_cpu)
         clean_results.extend(clean_result_cpu)
         
+        # save ground truth map for planning
+        gt_bboxes = [bbox.tolist() for bbox in gt_bboxes_3d.fixed_num_sampled_points]
+        gt_labels = [label.item() for label in gt_labels_3d]
+        gt_data = {
+            'bboxes': gt_bboxes,
+            'labels': gt_labels
+        }
+        with open(os.path.join(gt_dir, f'{sample_token}.json'), 'w') as f:
+            json.dump(gt_data, f)
+        
         # 定期清理内存，避免累积
         if (i + 1) % 10 == 0:
             import gc

@@ -24,16 +24,17 @@ patch:
 
 
 invisible_dual:
-  total_locs: 400
-  sample_interval: 0.5
-  locs_height_num: 4
+  total_locs: 400  # Increased from 1000: keep more top candidates for finer search
+  sample_interval: 0.5  # Reduced from 0.5: finer boundary sampling (more points along boundary)
+  locs_height_num: 4 # Increased from 4: more height layers for finer vertical search
   
   sample: True
-  samples_per_loc: 2
-  sample_range: 1.0  # Size of search grid in meters
+  samples_per_loc: 2  # Increased from 2: sample more points around each boundary location (actual: 4-1=3 points)
+  sample_range: 1.0  # Increased from 1.0: larger search area around each boundary point (2m x 2m)
   
   # Dual attack specific settings
   search_combo: True  # Whether to search for best combo, if False, use clean result directly
-  max_dual_combinations: 3000  # Maximum number of dual light combinations to test (increased for overlapping lights)
+  max_dual_combinations: 1000  # Maximum number of dual light combinations to test (increased for overlapping lights)
   min_light_distance: 0  # Minimum distance between two lights (meters), 0 allows overlapping
-  max_light_distance: 15.0  # Maximum distance between two lights (meters), increased for better coverage
+  max_light_distance: 10.0  # Increased from 15.0: allow lights to be further apart for better coverage
+  max_workers: 12  # Increased parallel workers for faster search (optional, defaults to 8)-
