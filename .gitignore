@@ -68,3 +68,14 @@ outputs/
 projects/mmdet3d_plugin/maptr/modules/ops/geometric_kernel_attn/build/
 projects/mmdet3d_plugin/maptr/modules/ops/geometric_kernel_attn/dist/
 projects/mmdet3d_plugin/maptr/modules/ops/geometric_kernel_attn/*.egg-info/
+
+# MGMap specific ignores
+external_models/MGMap/test/
+external_models/MGMap/**/build/
+external_models/MGMap/**/dist/
+external_models/MGMap/**/__pycache__/
+external_models/MGMap/**/*.pyc
+external_models/MGMap/**/*.o
+external_models/MGMap/**/*.so
+external_models/MGMap/ckpts/
+external_models/MGMap/checkpoints/
