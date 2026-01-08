@@ -1,0 +1,15 @@
+lyft_dataset_sdk
+networkx>=2.2,<2.3
+# we may unlock the verion of numba in the future
+# numba==0.48.0  # Original requirement - incompatible with numpy >= 1.24
+# Updated to numba >= 0.56.0 for numpy compatibility (works with numpy 1.23.5)
+numba>=0.56.0
+# numpy: Use 1.23.5 for compatibility with networkx 2.2 (which uses deprecated np.int)
+# numpy 1.24+ removes np.int, causing networkx 2.2 to fail
+numpy>=1.22.0,<1.24.0
+nuscenes-devkit
+plyfile
+scikit-image
+# by default we also use tensorboard to log results
+tensorboard
+trimesh>=2.35.39,<2.35.40

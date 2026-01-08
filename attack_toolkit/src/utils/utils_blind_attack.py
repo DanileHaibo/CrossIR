@@ -242,11 +242,11 @@ def generate_lens_flare(imgs, img_metas, light_source_params, img_norm_cfg, cam_
     )
     
     # Project light source position to image plane
-    light_pos_3d = torch.tensor(light_source_params['position']).to(device)
+    light_pos_3d = torch.tensor(light_source_params['position'], dtype=torch.float32).to(device)
     light_pos_2d = project_3d_to_2d(
         light_pos_3d,
-        torch.tensor(img_metas['lidar2global']).to(device),
-        torch.tensor(img_metas['global2img'][cam_idx]).to(device),
+        torch.tensor(img_metas['lidar2global'], dtype=torch.float32).to(device),
+        torch.tensor(img_metas['global2img'][cam_idx], dtype=torch.float32).to(device),
         ground=False
     )
     

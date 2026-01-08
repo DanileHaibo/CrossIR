@@ -16,16 +16,19 @@ from mmcv.parallel import MMDataParallel, MMDistributedDataParallel
 from mmcv.runner import (get_dist_info, init_dist, load_checkpoint,
                          wrap_fp16_model)
 from mmdet3d.datasets import build_dataset
-from projects.mmdet3d_plugin.datasets.builder import build_dataloader
 from mmdet3d.models import build_model
 from mmdet.apis import set_random_seed
-from projects.mmdet3d_plugin.bevformer.apis.test import custom_multi_gpu_test
 from mmdet.datasets import replace_ImageToTensor
+
+# These will be imported dynamically based on config to avoid conflicts
+# from projects.mmdet3d_plugin.datasets.builder import build_dataloader
+# from projects.mmdet3d_plugin.bevformer.apis.test import custom_multi_gpu_test
 
 # load attack apis
 from mmdetection3d.mmdet3d.apis import single_gpu_attack_patch
 from mmdetection3d.mmdet3d.apis import single_gpu_attack_camera_blind
 from mmdetection3d.mmdet3d.apis import single_gpu_attack_invisible_dual
+from mmdetection3d.mmdet3d.apis import single_gpu_attack_invisible_dual_mgmap
 
 # # debug settings
 # import debugpy
@@ -64,6 +67,9 @@ def parse_args():
     parser.add_argument('--show', action='store_true', help='show results')
     parser.add_argument(
         '--show-dir', help='directory where results will be saved')
+    parser.add_argument(
+        '--eval-only', action='store_true',
+        help='Skip attack and only evaluate clean predictions (no attack search)')
     parser.add_argument(
         '--gpu-collect',
         action='store_true',
@@ -159,9 +165,34 @@ def main():
         import_modules_from_strings(**cfg['custom_imports'])
 
     # import modules from plguin/xx, registry will be updated
+    # Also handle MGMap path conflicts
+    import sys
+    is_mgmap = False
+    mgmap_root = None
+    
     if hasattr(cfg, 'plugin'):
         if cfg.plugin:
             import importlib
+            
+            # Check if config is from MGMap (in external_models/MGMap)
+            config_path = os.path.abspath(args.config)
+            if 'external_models/MGMap' in config_path:
+                is_mgmap = True
+                # Extract MGMap root directory
+                mgmap_root = config_path.split('external_models/MGMap')[0] + 'external_models/MGMap'
+                mgmap_root = os.path.abspath(mgmap_root)
+                
+                # Add MGMap root to sys.path if not already there (at the beginning)
+                if mgmap_root not in sys.path:
+                    sys.path.insert(0, mgmap_root)
+                    print(f'[MGMap] Added MGMap root to sys.path: {mgmap_root}')
+                
+                # Also add MGMap's mmdetection3d to path (for compatibility)
+                mgmap_mmdet3d = os.path.join(mgmap_root, 'mmdetection3d')
+                if mgmap_mmdet3d not in sys.path:
+                    sys.path.insert(0, mgmap_mmdet3d)
+                    print(f'[MGMap] Added MGMap mmdetection3d to sys.path: {mgmap_mmdet3d}')
+            
             if hasattr(cfg, 'plugin_dir'):
                 plugin_dir = cfg.plugin_dir
                 _module_dir = os.path.dirname(plugin_dir)
@@ -170,7 +201,7 @@ def main():
 
                 for m in _module_dir[1:]:
                     _module_path = _module_path + '.' + m
-                print(_module_path)
+                print(f'Importing plugin module: {_module_path}')
                 plg_lib = importlib.import_module(_module_path)
             else:
                 # import dir is the dirpath for the config file
@@ -179,8 +210,28 @@ def main():
                 _module_path = _module_dir[0]
                 for m in _module_dir[1:]:
                     _module_path = _module_path + '.' + m
-                print(_module_path)
+                print(f'Importing plugin module from config dir: {_module_path}')
                 plg_lib = importlib.import_module(_module_path)
+    
+    # Dynamically import build_dataloader and custom_multi_gpu_test based on config
+    if is_mgmap:
+        # Use MGMap's projects
+        from projects.mmdet3d_plugin.datasets.builder import build_dataloader
+        from projects.mmdet3d_plugin.bevformer.apis.test import custom_multi_gpu_test
+        print('[MGMap] Using MGMap projects modules')
+    else:
+        # Use main project's projects (for MapTR, etc.)
+        try:
+            from projects.mmdet3d_plugin.datasets.builder import build_dataloader
+            from projects.mmdet3d_plugin.bevformer.apis.test import custom_multi_gpu_test
+        except ImportError:
+            # Fallback: try to import from current directory
+            current_dir = os.path.dirname(os.path.abspath(__file__))
+            project_root = os.path.dirname(current_dir)
+            if project_root not in sys.path:
+                sys.path.insert(0, project_root)
+            from projects.mmdet3d_plugin.datasets.builder import build_dataloader
+            from projects.mmdet3d_plugin.bevformer.apis.test import custom_multi_gpu_test
 
     # set cudnn_benchmark
     if cfg.get('cudnn_benchmark', False):
@@ -217,6 +268,50 @@ def main():
         set_random_seed(args.seed, deterministic=args.deterministic)
 
     # build the dataloader
+    # For attack, use asymmetric dataset (100 samples) if specified
+    # Parse attack_options early to check if we need to use asymmetric dataset
+    attack_dataset = None
+    if hasattr(args, 'attack_options') and args.attack_options is not None:
+        # args.attack_options is a dict from DictAction
+        attack_dataset = args.attack_options.get('attack.dataset', '')
+    
+    if attack_dataset == 'asymmetric' and hasattr(cfg.data.test, 'ann_file'):
+        # Override ann_file to use asymmetric dataset (100 samples)
+        original_ann_file = cfg.data.test.ann_file
+        # Check if it's a relative path or absolute path
+        if 'nuscenes_infos_temporal_val.pkl' in original_ann_file:
+            # Replace with asymmetric dataset
+            asymmetric_ann_file = original_ann_file.replace(
+                'nuscenes_infos_temporal_val.pkl',
+                'nuscenes_infos_temporal_val_maptr_asymmetric.pkl'
+            )
+            # Try to find the file in dataset directory if not found in original location
+            project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+            dataset_ann_file = os.path.join(project_root, 'dataset', 'nuscenes_infos_temporal_val_maptr_asymmetric.pkl')
+            if os.path.exists(dataset_ann_file):
+                cfg.data.test.ann_file = dataset_ann_file
+                print(f'[Attack] Using asymmetric dataset (100 samples): {dataset_ann_file}')
+            elif os.path.exists(asymmetric_ann_file):
+                cfg.data.test.ann_file = asymmetric_ann_file
+                print(f'[Attack] Using asymmetric dataset (100 samples): {asymmetric_ann_file}')
+            else:
+                print(f'[Attack] Warning: Asymmetric dataset not found, using original: {original_ann_file}')
+        
+        # Also update map_ann_file if it exists
+        if hasattr(cfg.data.test, 'map_ann_file') and 'nuscenes_map_anns_val.json' in cfg.data.test.map_ann_file:
+            original_map_ann_file = cfg.data.test.map_ann_file
+            asymmetric_map_ann_file = original_map_ann_file.replace(
+                'nuscenes_map_anns_val.json',
+                'nuscenes_map_anns_val_asymmetric.json'
+            )
+            dataset_map_ann_file = os.path.join(project_root, 'dataset', 'nuscenes_map_anns_val_asymmetric.json')
+            if os.path.exists(dataset_map_ann_file):
+                cfg.data.test.map_ann_file = dataset_map_ann_file
+                print(f'[Attack] Using asymmetric map annotations: {dataset_map_ann_file}')
+            elif os.path.exists(asymmetric_map_ann_file):
+                cfg.data.test.map_ann_file = asymmetric_map_ann_file
+                print(f'[Attack] Using asymmetric map annotations: {asymmetric_map_ann_file}')
+    
     dataset = build_dataset(cfg.data.test)
     dataset.is_vis_on_test = True
     data_loader = build_dataloader(
@@ -316,8 +411,15 @@ def main():
                 raise ValueError(f'attack dataset {cfg.attack.dataset} not supported')
             if cfg.attack.tag != '':
                 args.show_dir = args.show_dir + f'_{cfg.attack.tag}'
-                
-            outputs, orig_outputs = single_gpu_attack_invisible_dual(model, data_loader, cfg, args.show, args.show_dir)
+            
+            # Check if model is MGMap (by checking model type or config)
+            if is_mgmap or (hasattr(cfg.model, 'type') and 'MGMap' in cfg.model.type):
+                print('Detected MGMap model, using MGMap-specific attack function')
+                outputs, orig_outputs = single_gpu_attack_invisible_dual_mgmap(
+                    model, data_loader, cfg, args.show, args.show_dir, eval_only=args.eval_only
+                )
+            else:
+                outputs, orig_outputs = single_gpu_attack_invisible_dual(model, data_loader, cfg, args.show, args.show_dir)
             
         else:
             

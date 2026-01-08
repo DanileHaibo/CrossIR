@@ -59,11 +59,11 @@ def generate_invisible_light_blind(imgs, img_metas, light_source_params, img_nor
     )
     
     # Project light source position to image plane
-    light_pos_3d = torch.tensor(light_source_params['position']).to(device)
+    light_pos_3d = torch.tensor(light_source_params['position'], dtype=torch.float32).to(device)
     light_pos_2d = project_3d_to_2d(
         light_pos_3d,
-        torch.tensor(img_metas['lidar2global']).to(device),
-        torch.tensor(img_metas['global2img'][cam_idx]).to(device),
+        torch.tensor(img_metas['lidar2global'], dtype=torch.float32).to(device),
+        torch.tensor(img_metas['global2img'][cam_idx], dtype=torch.float32).to(device),
         ground=False
     )
     
@@ -130,8 +130,9 @@ def generate_invisible_light_blind(imgs, img_metas, light_source_params, img_nor
     result = cv2.addWeighted(img_denorm, 1.0, flare, intensity, 0)
     result = np.clip(result, 0, 255)
     
-    # Convert back to normalized tensor
+    # Convert back to normalized tensor (ensure float32)
     result = torch.from_numpy(result).permute(2, 0, 1).to(device)
+    result = result.float()  # Ensure float32 dtype
     result = normalize_img(result, img_norm_cfg)
     
     # Update the image
