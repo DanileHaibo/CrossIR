@@ -165,16 +165,18 @@ def main():
         import_modules_from_strings(**cfg['custom_imports'])
 
     # import modules from plguin/xx, registry will be updated
-    # Also handle MGMap path conflicts
+    # Also handle MGMap and Mask2Map path conflicts
     import sys
     is_mgmap = False
+    is_mask2map = False
     mgmap_root = None
+    mask2map_root = None
     
     if hasattr(cfg, 'plugin'):
         if cfg.plugin:
             import importlib
             
-            # Check if config is from MGMap (in external_models/MGMap)
+            # Check if config is from MGMap or Mask2Map (in external_models/)
             config_path = os.path.abspath(args.config)
             if 'external_models/MGMap' in config_path:
                 is_mgmap = True
@@ -192,6 +194,22 @@ def main():
                 if mgmap_mmdet3d not in sys.path:
                     sys.path.insert(0, mgmap_mmdet3d)
                     print(f'[MGMap] Added MGMap mmdetection3d to sys.path: {mgmap_mmdet3d}')
+            elif 'external_models/Mask2Map' in config_path:
+                is_mask2map = True
+                # Extract Mask2Map root directory
+                mask2map_root = config_path.split('external_models/Mask2Map')[0] + 'external_models/Mask2Map'
+                mask2map_root = os.path.abspath(mask2map_root)
+                
+                # Add Mask2Map root to sys.path if not already there (at the beginning)
+                if mask2map_root not in sys.path:
+                    sys.path.insert(0, mask2map_root)
+                    print(f'[Mask2Map] Added Mask2Map root to sys.path: {mask2map_root}')
+                
+                # Also add Mask2Map's mmdetection3d to path (for compatibility)
+                mask2map_mmdet3d = os.path.join(mask2map_root, 'mmdetection3d')
+                if mask2map_mmdet3d not in sys.path:
+                    sys.path.insert(0, mask2map_mmdet3d)
+                    print(f'[Mask2Map] Added Mask2Map mmdetection3d to sys.path: {mask2map_mmdet3d}')
             
             if hasattr(cfg, 'plugin_dir'):
                 plugin_dir = cfg.plugin_dir
@@ -219,6 +237,11 @@ def main():
         from projects.mmdet3d_plugin.datasets.builder import build_dataloader
         from projects.mmdet3d_plugin.bevformer.apis.test import custom_multi_gpu_test
         print('[MGMap] Using MGMap projects modules')
+    elif is_mask2map:
+        # Use Mask2Map's projects
+        from projects.mmdet3d_plugin.datasets.builder import build_dataloader
+        from projects.mmdet3d_plugin.bevformer.apis.test import custom_multi_gpu_test
+        print('[Mask2Map] Using Mask2Map projects modules')
     else:
         # Use main project's projects (for MapTR, etc.)
         try:
@@ -279,23 +302,36 @@ def main():
         # Override ann_file to use asymmetric dataset (100 samples)
         original_ann_file = cfg.data.test.ann_file
         # Check if it's a relative path or absolute path
+        # Handle different pkl file names: nuscenes_infos_temporal_val.pkl, nuscenes_maptrv2_temporal_val.pkl, etc.
+        project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+        dataset_ann_file = os.path.join(project_root, 'dataset', 'nuscenes_infos_temporal_val_maptr_asymmetric.pkl')
+        
         if 'nuscenes_infos_temporal_val.pkl' in original_ann_file:
             # Replace with asymmetric dataset
             asymmetric_ann_file = original_ann_file.replace(
                 'nuscenes_infos_temporal_val.pkl',
                 'nuscenes_infos_temporal_val_maptr_asymmetric.pkl'
             )
-            # Try to find the file in dataset directory if not found in original location
-            project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-            dataset_ann_file = os.path.join(project_root, 'dataset', 'nuscenes_infos_temporal_val_maptr_asymmetric.pkl')
-            if os.path.exists(dataset_ann_file):
-                cfg.data.test.ann_file = dataset_ann_file
-                print(f'[Attack] Using asymmetric dataset (100 samples): {dataset_ann_file}')
-            elif os.path.exists(asymmetric_ann_file):
-                cfg.data.test.ann_file = asymmetric_ann_file
-                print(f'[Attack] Using asymmetric dataset (100 samples): {asymmetric_ann_file}')
-            else:
-                print(f'[Attack] Warning: Asymmetric dataset not found, using original: {original_ann_file}')
+        elif 'nuscenes_maptrv2_temporal_val.pkl' in original_ann_file:
+            # Mask2Map uses maptrv2 format, but we use maptr asymmetric dataset
+            asymmetric_ann_file = original_ann_file.replace(
+                'nuscenes_maptrv2_temporal_val.pkl',
+                'nuscenes_infos_temporal_val_maptr_asymmetric.pkl'
+            )
+        else:
+            # Try to replace any nuscenes temporal val pkl with asymmetric version
+            import re
+            asymmetric_ann_file = re.sub(r'nuscenes.*temporal_val\.pkl', 'nuscenes_infos_temporal_val_maptr_asymmetric.pkl', original_ann_file)
+        
+        # Try to find the file in dataset directory if not found in original location
+        if os.path.exists(dataset_ann_file):
+            cfg.data.test.ann_file = dataset_ann_file
+            print(f'[Attack] Using asymmetric dataset (100 samples): {dataset_ann_file}')
+        elif os.path.exists(asymmetric_ann_file):
+            cfg.data.test.ann_file = asymmetric_ann_file
+            print(f'[Attack] Using asymmetric dataset (100 samples): {asymmetric_ann_file}')
+        else:
+            print(f'[Attack] Warning: Asymmetric dataset not found, using original: {original_ann_file}')
         
         # Also update map_ann_file if it exists
         if hasattr(cfg.data.test, 'map_ann_file') and 'nuscenes_map_anns_val.json' in cfg.data.test.map_ann_file:
@@ -412,10 +448,16 @@ def main():
             if cfg.attack.tag != '':
                 args.show_dir = args.show_dir + f'_{cfg.attack.tag}'
             
-            # Check if model is MGMap (by checking model type or config)
+            # Check if model is MGMap or Mask2Map (by checking model type or config)
             if is_mgmap or (hasattr(cfg.model, 'type') and 'MGMap' in cfg.model.type):
                 print('Detected MGMap model, using MGMap-specific attack function')
                 outputs, orig_outputs = single_gpu_attack_invisible_dual_mgmap(
+                    model, data_loader, cfg, args.show, args.show_dir, eval_only=args.eval_only
+                )
+            elif is_mask2map or (hasattr(cfg.model, 'type') and 'Mask2Map' in cfg.model.type):
+                print('Detected Mask2Map model, using Mask2Map-specific attack function')
+                from mmdetection3d.mmdet3d.apis import single_gpu_attack_invisible_dual_mask2map
+                outputs, orig_outputs = single_gpu_attack_invisible_dual_mask2map(
                     model, data_loader, cfg, args.show, args.show_dir, eval_only=args.eval_only
                 )
             else:

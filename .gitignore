@@ -79,3 +79,15 @@ external_models/MGMap/**/*.o
 external_models/MGMap/**/*.so
 external_models/MGMap/ckpts/
 external_models/MGMap/checkpoints/
+
+# Mask2Map specific ignores
+external_models/Mask2Map/test/
+external_models/Mask2Map/**/build/
+external_models/Mask2Map/**/dist/
+external_models/Mask2Map/**/__pycache__/
+external_models/Mask2Map/**/*.pyc
+external_models/Mask2Map/**/*.o
+external_models/Mask2Map/**/*.so
+external_models/Mask2Map/ckpts/
+external_models/Mask2Map/checkpoints/
+external_models/Mask2Map/work_dirs/

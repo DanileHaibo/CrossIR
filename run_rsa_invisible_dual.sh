@@ -31,6 +31,7 @@ python -W ignore tools/attack.py $config_file $checkpoint_file \
     --attack_config_file $attack_config_file \
     --attack-options $attack_options \
     --show-dir $show_dir \
+    --show \
     --device-id $device_id \
     --eval chamfer
 ### attack ###

@@ -603,20 +603,27 @@ def single_gpu_attack_invisible_dual(model,
         torch.cuda.empty_cache()
 
         # visualization (在添加到列表之前进行，使用 CPU 版本的数据)
-        if show:
+        # Enable visualization if show is True or if out_dir is provided (for backward compatibility)
+        if show or out_dir is not None:
             # 准备可视化所需的数据
             gt_data = (gt_bboxes_3d, gt_labels_3d)
-            visualize_attack_results(
-                gt_data, clean_result_cpu[0], result_cpu[0], 
-                vis_seg_dir, sample_token,
-                pc_range, car_img, colors_plt, 
-                segment=None, show_score_thr=show_score_thr
-            )
-            # 清理 matplotlib 缓存
-            import matplotlib
-            matplotlib.pyplot.close('all')
-            import gc
-            gc.collect()
+            # Ensure we have valid results for visualization
+            if len(clean_result_cpu) > 0 and len(result_cpu) > 0:
+                try:
+                    visualize_attack_results(
+                        gt_data, clean_result_cpu[0], result_cpu[0], 
+                        vis_seg_dir, sample_token,
+                        pc_range, car_img, colors_plt, 
+                        segment=None, show_score_thr=show_score_thr
+                    )
+                    # 清理 matplotlib 缓存
+                    import matplotlib
+                    matplotlib.pyplot.close('all')
+                    import gc
+                    gc.collect()
+                except Exception as e:
+                    print(f'\nWarning: Failed to visualize results for sample {sample_token}: {e}')
+                    print('Continuing without visualization...')
 
         results.extend(result_cpu)
         clean_results.extend(clean_result_cpu)
