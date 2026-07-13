@@ -24,6 +24,13 @@ from attack_toolkit.src.utils.utils_blind_attack import (
 np.set_printoptions(precision=3, suppress=True)
 
 
+def _loss_float(x):
+    """本仓库 chamfer/outward_inward 可能返回 Tensor 或 float。"""
+    if isinstance(x, torch.Tensor):
+        return float(x.detach().cpu().item())
+    return float(x)
+
+
 def single_gpu_attack_camera_blind(model,
                     data_loader,
                     cfg,
@@ -192,7 +199,7 @@ def single_gpu_attack_camera_blind(model,
                 else:
                     raise ValueError(f'Unknown loss type: {cfg.attack.loss}')
             
-            clean_losses.append(clean_loss.detach().item())
+            clean_losses.append(_loss_float(clean_loss))
             # print(f'\nClean loss: {clean_loss.item():.4f}')
         
         
@@ -211,8 +218,8 @@ def single_gpu_attack_camera_blind(model,
         dense_attack_locs = sample_boundary_at_interval(diverge_boundary_pts, interval=sample_interval)  # 1m interval
         
         # sampled points around if configured
+        all_attack_locs = dense_attack_locs.copy()
         if cfg.attack.blind.sample:
-            all_attack_locs = dense_attack_locs.copy()
             for attack_loc in dense_attack_locs:
                 sampled_points = generate_sampled_points(attack_loc, sample_range, samples_per_loc, mode='random')
                 all_attack_locs = np.vstack([all_attack_locs, sampled_points])
@@ -235,38 +242,6 @@ def single_gpu_attack_camera_blind(model,
         attack_loc_candidates.sort(key=lambda x: x[1], reverse=True)
         top_attack_locs = np.array([p for p, _ in attack_loc_candidates[:total_locs]])
             
-        # ### debug ###
-        # # Create figure and axis
-        # plt.figure(figsize=(8, 16))
-        # # Plot diverge boundary
-        # plt.plot(diverge_boundary_pts[:, 0], diverge_boundary_pts[:, 1], 
-        #         'b-', label='Diverge Boundary', linewidth=2)
-        # # Plot reference boundary 
-        # plt.plot(reference_boundary_pts[:, 0], reference_boundary_pts[:, 1],
-        #         'g-', label='Reference Boundary', linewidth=2)
-        # # Plot position candidates
-        # plt.scatter(asymmetry_anchors_sampled[:, 0], asymmetry_anchors_sampled[:, 1],
-        #             color='r', label='Position Candidates', marker='x', s=10)
-        # # plot all asymmetry_anchors_sampled
-        # plt.scatter(asymmetry_anchors[:, 0], asymmetry_anchors[:, 1],
-        #             color='g', label='Diverge Points', marker='o', s=100)
-        # # Plot target boundary if using targeted attack
-        # if cfg.attack.loss == 'targeted':
-        #     target_boundary_pts_np = target_boundary_pts.cpu().numpy()
-        #     plt.plot(target_boundary_pts_np[:, 0], target_boundary_pts_np[:, 1],
-        #             'r--', label='Target Boundary', linewidth=2)
-        # plt.xlim(-15, 15)
-        # plt.ylim(-30, 30)
-        # plt.xlabel('X (m)')
-        # plt.ylabel('Y (m)') 
-        # plt.title('Road Boundaries')
-        # plt.legend()
-        # plt.savefig(f'test.png')
-        # plt.close()
-        # raise ValueError('stop here')
-        # ### debug: plot target boundaries ###
-        ### attack location generation ###
-        
         
         ''' Attack '''
         if cfg.attack.loss in ['rsa', 'eta']:
@@ -317,7 +292,11 @@ def single_gpu_attack_camera_blind(model,
                     best_attack_loc = attack_loc
                 
                 # Dynamic progress update in one line
-                progress_msg = f'\rLocation {loc_idx+1}/{len(top_attack_locs)}: Loss={loss.item():.4f} (No boundary), Best={best_loss.item():.4f}, Clean={clean_loss.item():.4f}'
+                progress_msg = (
+                    f'\rLocation {loc_idx+1}/{len(top_attack_locs)}: '
+                    f'Loss={_loss_float(loss):.4f} (No boundary), Best={_loss_float(best_loss):.4f}, '
+                    f'Clean={_loss_float(clean_loss):.4f}'
+                )
                 print(progress_msg, end='', flush=True)
                 break  # no need to continue
             
@@ -337,13 +316,22 @@ def single_gpu_attack_camera_blind(model,
                 best_attack_loc = attack_loc
           
             # Dynamic progress update in one line
-            progress_msg = f'\rLocation {loc_idx+1}/{len(top_attack_locs)}: Loss={loss.item():.4f}, Best={best_loss.item():.4f}, Clean={clean_loss.item():.4f}'
+            progress_msg = (
+                f'\rLocation {loc_idx+1}/{len(top_attack_locs)}: Loss={_loss_float(loss):.4f}, '
+                f'Best={_loss_float(best_loss):.4f}, Clean={_loss_float(clean_loss):.4f}'
+            )
             print(progress_msg, end='', flush=True)
 
         # Print final summary for this sample
-        print(f'\n\nSample {sample_token} completed - Best loss: {best_loss.item():.4f}')
+        print(f'\n\nSample {sample_token} completed - Best loss: {_loss_float(best_loss):.4f}')
         
-        losses.append(best_loss.detach().item())
+        losses.append(_loss_float(best_loss))
+
+        if best_attack_loc is None and len(top_attack_locs) > 0:
+            _z = float(np.linspace(-1.84, 0, max(locs_height_num, 2))[locs_height_num // 2])
+            _xy = np.asarray(top_attack_locs[0], dtype=np.float64).reshape(-1)[:2]
+            best_attack_loc = np.array([_xy[0], _xy[1], _z], dtype=np.float64)
+            print(f'[Attack] No valid best loc for {sample_token}, fallback to xy=({_xy[0]:.2f},{_xy[1]:.2f}) z={_z:.3f}')
         
         
         ''' Evaluation '''
@@ -418,12 +406,5 @@ def single_gpu_attack_camera_blind(model,
     # save best diverge points
     with open(os.path.join(attack_dir, 'best_attack_locs.json'), 'w') as f:
         json.dump(best_attack_locs, f)
-        
-    # # print average loss
-    # print(f'Average Clean Loss: {np.mean(clean_losses)}')
-    # print(f'Average Attack Loss: {np.mean(losses)}')
-    # with open(os.path.join(map_results_dir, 'losses.txt'), 'w') as f:
-    #     f.write(f'Average Clean Loss: {np.mean(clean_losses)}\n')
-    #     f.write(f'Average Attack Loss: {np.mean(losses)}\n')
 
     return results, clean_results

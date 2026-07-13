@@ -242,11 +242,11 @@ def generate_lens_flare(imgs, img_metas, light_source_params, img_norm_cfg, cam_
     )
     
     # Project light source position to image plane
-    light_pos_3d = torch.tensor(light_source_params['position'], dtype=torch.float32).to(device)
+    light_pos_3d = torch.tensor(light_source_params['position']).to(device)
     light_pos_2d = project_3d_to_2d(
         light_pos_3d,
-        torch.tensor(img_metas['lidar2global'], dtype=torch.float32).to(device),
-        torch.tensor(img_metas['global2img'][cam_idx], dtype=torch.float32).to(device),
+        torch.tensor(img_metas['lidar2global']).to(device),
+        torch.tensor(img_metas['global2img'][cam_idx]).to(device),
         ground=False
     )
     
@@ -318,3 +318,69 @@ def generate_lens_flare(imgs, img_metas, light_source_params, img_norm_cfg, cam_
     imgs[0, cam_idx] = result
     
     return imgs
+
+
+# --- helpers for dual/viz (thin wrappers over generate_lens_flare logic) ---
+def compute_lens_flare_blur_intensity(distance, ori_h, ori_w, power=2000.0):
+    BASE_RADIUS_DIVISOR = 2
+    MIN_RADIUS_DIVISOR = 8
+    REFERENCE_DISTANCE = 1.0
+    MAX_DISTANCE_FACTOR = 30
+    INTENSITY_SCALE = 0.02
+    MIN_INTENSITY = 0.6
+    FALLOFF_POWER = 1.5
+    base_radius = min(ori_h, ori_w) // BASE_RADIUS_DIVISOR
+    min_radius = min(ori_h, ori_w) // MIN_RADIUS_DIVISOR
+    normalized_distance = min(distance / REFERENCE_DISTANCE, MAX_DISTANCE_FACTOR)
+    log_factor = 1 - (np.log(normalized_distance) / np.log(MAX_DISTANCE_FACTOR))
+    blur_radius = int(min_radius + (base_radius - min_radius) * max(0, log_factor))
+    max_intensity = float(power)
+    effective_distance = max(float(distance), REFERENCE_DISTANCE)
+    intensity = max_intensity / (effective_distance ** FALLOFF_POWER)
+    intensity = min(1.0, intensity * INTENSITY_SCALE)
+    intensity = max(intensity, MIN_INTENSITY)
+    return blur_radius, intensity
+
+
+def blend_lens_flare_into_denorm_rgb_hwc(img_denorm_rgb_hwc, light_pos_2d, blur_radius, intensity, ori_h, ori_w):
+    BLUE_TINT_FACTOR = 1.1
+    img_denorm = np.ascontiguousarray(img_denorm_rgb_hwc.astype(np.float32))
+    flare = np.zeros_like(img_denorm, dtype=np.float32)
+    cv2.circle(flare, (int(light_pos_2d[0]), int(light_pos_2d[1])), int(blur_radius), (255.0, 255.0, 255.0), -1)
+    kernel_size = min(2 * int(blur_radius) + 1, min(ori_h, ori_w) - 1)
+    kernel_size = max(3, kernel_size)
+    if kernel_size % 2 == 0:
+        kernel_size += 1
+    flare = cv2.GaussianBlur(flare, (kernel_size, kernel_size), blur_radius / 2)
+    flare[:, :, 0] *= BLUE_TINT_FACTOR
+    flare = np.clip(flare, 0, 255)
+    result = cv2.addWeighted(img_denorm, 1.0, flare, float(intensity), 0)
+    return np.clip(result, 0, 255)
+
+
+def apply_maptr_blind_lens_flare_bgr_u8(img_bgr, cx, cy, distance, power=3000.0):
+    ori_h, ori_w = img_bgr.shape[:2]
+    img_rgb = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2RGB).astype(np.float32)
+    lp = np.array([cx, cy], dtype=np.int32)
+    lp[0] = int(np.clip(lp[0], 0, ori_w - 1))
+    lp[1] = int(np.clip(lp[1], 0, ori_h - 1))
+    blur_radius, intensity = compute_lens_flare_blur_intensity(distance, ori_h, ori_w, power=power)
+    out_rgb = blend_lens_flare_into_denorm_rgb_hwc(img_rgb, lp, blur_radius, intensity, ori_h, ori_w)
+    return cv2.cvtColor(out_rgb.astype(np.uint8), cv2.COLOR_RGB2BGR)
+
+
+def stage1_feasibility_with_turn_bias(attack_loc_3d, combined_score, asymmetry_anchors, attack_loss, id_cfg):
+    if attack_loss != 'eta':
+        return float(combined_score)
+    if not getattr(id_cfg, 'stage1_prioritize_turn_region', True):
+        return float(combined_score)
+    if asymmetry_anchors is None or len(asymmetry_anchors) == 0:
+        return float(combined_score)
+    sigma = float(getattr(id_cfg, 'stage1_turn_sigma_m', 8.0))
+    boost = float(getattr(id_cfg, 'stage1_turn_score_boost', 1.8))
+    xy = np.asarray(attack_loc_3d[:2], dtype=np.float64)
+    anc = np.asarray(asymmetry_anchors[:, :2], dtype=np.float64)
+    d_min = float(np.min(np.linalg.norm(anc - xy, axis=1)))
+    sigma = max(sigma, 1e-3)
+    turn_term = np.exp(-0.5 * (d_min / sigma) ** 2)
+    return float(combined_score * (1.0 + boost * turn_term))

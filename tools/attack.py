@@ -10,7 +10,7 @@ import os.path as osp
 import time
 import torch
 import warnings
-from mmcv import Config, DictAction
+from mmcv import Config, DictAction, ConfigDict
 from mmcv.cnn import fuse_conv_bn
 from mmcv.parallel import MMDataParallel, MMDistributedDataParallel
 from mmcv.runner import (get_dist_info, init_dist, load_checkpoint,
@@ -29,6 +29,9 @@ from mmdetection3d.mmdet3d.apis import single_gpu_attack_patch
 from mmdetection3d.mmdet3d.apis import single_gpu_attack_camera_blind
 from mmdetection3d.mmdet3d.apis import single_gpu_attack_invisible_dual
 from mmdetection3d.mmdet3d.apis import single_gpu_attack_invisible_dual_mgmap
+from mmdetection3d.mmdet3d.apis import single_gpu_attack_camera_blind_mask2map
+from mmdetection3d.mmdet3d.apis import single_gpu_attack_camera_blind_mgmap
+
 
 # # debug settings
 # import debugpy
@@ -350,6 +353,18 @@ def main():
     
     dataset = build_dataset(cfg.data.test)
     dataset.is_vis_on_test = True
+    # Quick A/B：--attack-options attack.max_eval_samples=K 只跑前 K 条（需为正整数）
+    if hasattr(args, 'attack_options') and args.attack_options:
+        mes = args.attack_options.get('attack.max_eval_samples', None)
+        if mes is not None:
+            mes = int(mes)
+            if mes > 0 and hasattr(dataset, 'data_infos'):
+                n_full = len(dataset.data_infos)
+                dataset.data_infos = dataset.data_infos[:mes]
+                print(
+                    f'[Attack] attack.max_eval_samples={mes}: '
+                    f'using {len(dataset.data_infos)}/{n_full} samples'
+                )
     data_loader = build_dataloader(
         dataset,
         samples_per_gpu=samples_per_gpu,
@@ -392,8 +407,22 @@ def main():
         # Override with any options provided in cfg-options
         if args.attack_options is not None:
             for key, value in args.attack_options.items():
+                # Support nested overrides like:
+                #   attack.invisible_dual.use_gt_diff=False
+                # and flat overrides like:
+                #   attack.type=invisible_dual
                 keys = key.split('.')
-                cfg.attack[keys[-1]] = value
+                if keys and keys[0] == 'attack':
+                    keys = keys[1:]
+                if not keys:
+                    continue
+
+                cur = cfg.attack
+                for subkey in keys[:-1]:
+                    if subkey not in cur or not isinstance(cur[subkey], (dict, ConfigDict)):
+                        cur[subkey] = ConfigDict()
+                    cur = cur[subkey]
+                cur[keys[-1]] = value
         ### prepare cfg ###
         
         model = MMDataParallel(model, device_ids=[args.device_id])
@@ -431,7 +460,19 @@ def main():
             if cfg.attack.tag != '':
                 args.show_dir = args.show_dir + f'_{cfg.attack.tag}'
                 
-            outputs, orig_outputs = single_gpu_attack_camera_blind(model, data_loader, cfg, args.show, args.show_dir)
+            # Check if model is MGMap or Mask2Map (by checking model type or config)
+            if is_mgmap or (hasattr(cfg.model, 'type') and 'MGMap' in cfg.model.type):
+                print('Detected MGMap model, using MGMap-specific blind attack function')
+                outputs, orig_outputs = single_gpu_attack_camera_blind_mgmap(
+                    model, data_loader, cfg, args.show, args.show_dir, eval_only=args.eval_only
+                )
+            elif is_mask2map or (hasattr(cfg.model, 'type') and 'Mask2Map' in cfg.model.type):
+                print('Detected Mask2Map model, using Mask2Map-specific blind attack function')
+                outputs, orig_outputs = single_gpu_attack_camera_blind_mask2map(
+                    model, data_loader, cfg, args.show, args.show_dir, eval_only=args.eval_only
+                )
+            else:
+                outputs, orig_outputs = single_gpu_attack_camera_blind(model, data_loader, cfg, args.show, args.show_dir)
             
         elif cfg.attack.type == 'invisible_dual':
             

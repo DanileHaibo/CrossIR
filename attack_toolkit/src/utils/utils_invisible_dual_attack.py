@@ -4,141 +4,52 @@ import numpy as np
 
 from attack_toolkit.src.utils.utils_attack import normalize_img, denormalize_img
 from attack_toolkit.src.utils.utils_blind_attack import (
-    get_camera_params, calculate_light_direction, 
-    project_3d_to_2d, is_camera_affected, calculate_combined_score
+    apply_maptr_blind_lens_flare_bgr_u8,
+    blend_lens_flare_into_denorm_rgb_hwc,
+    calculate_combined_score,
+    compute_lens_flare_blur_intensity,
+    generate_lens_flare,
+    get_camera_params,
+    is_camera_affected,
+    project_3d_to_2d,
 )
+
+
+def blend_invisible_light_into_denorm_rgb_hwc(img_denorm_rgb_hwc, light_pos_2d, blur_radius, intensity, ori_h, ori_w):
+    """与 Blind 白蓝 flare 一致（不再使用紫调）。"""
+    return blend_lens_flare_into_denorm_rgb_hwc(
+        img_denorm_rgb_hwc, light_pos_2d, blur_radius, intensity, ori_h, ori_w
+    )
+
+
+def apply_invisible_light_lens_flare_bgr_u8(img_bgr, cx, cy, distance, power=3000.0):
+    """
+    单张 BGR uint8 叠加与 Blind 相同的白蓝 lens flare。
+
+    不含 3D 投影与 is_camera_affected；给定像素中心与等效 XY 距离即可。
+    """
+    ori_h, ori_w = img_bgr.shape[:2]
+    img_rgb = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2RGB).astype(np.float32)
+    lp = np.array([cx, cy], dtype=np.int32)
+    lp[0] = int(np.clip(lp[0], 0, ori_w - 1))
+    lp[1] = int(np.clip(lp[1], 0, ori_h - 1))
+    blur_radius, intensity = compute_lens_flare_blur_intensity(
+        distance, ori_h, ori_w, power=float(power)
+    )
+    out_rgb = blend_invisible_light_into_denorm_rgb_hwc(
+        img_rgb, lp, blur_radius, intensity, ori_h, ori_w
+    )
+    return cv2.cvtColor(out_rgb.astype(np.uint8), cv2.COLOR_RGB2BGR)
 
 
 def generate_invisible_light_blind(imgs, img_metas, light_source_params, img_norm_cfg, cam_idx, img_shape):
     """
-    Generate invisible light (purple) flare effect for dual-point attack.
-    
-    This function generates a purple flare effect to simulate invisible light
-    (e.g., infrared) that affects camera sensors but is invisible to human eyes.
-    
-    Args:
-        imgs: Input images tensor (1, 6, 3, H, W)
-        img_metas: Image metadata containing camera transforms
-        light_source_params: dict with 'position', 'power', 'beam_angle'
-        img_norm_cfg: Image normalization config
-        cam_idx: Camera index (0-5)
-        img_shape: Tuple (H, W) of original image shape
-    
-    Returns:
-        Modified images tensor with purple flare effect
+    Dual 光效：与论文 Blind 相同的白蓝 lens flare（generate_lens_flare）。
+    函数名保留以兼容现有 dual 调用点。
     """
-    
-    # Setup
-    device = imgs.device
-    ori_h, ori_w = img_shape
-    
-    # Constants for invisible light (white with purple tint) flare effect
-    BASE_RADIUS_DIVISOR = 2  # Initial size of the flare (ori_size // 2)
-    MIN_RADIUS_DIVISOR = 8   # Minimum radius of the flare (ori_size // 8)
-    REFERENCE_DISTANCE = 1.0  # Reference distance for size calculation
-    MAX_DISTANCE_FACTOR = 30  # At what multiple of reference_distance should we reach min_radius
-    INTENSITY_SCALE = 0.02    # Scaling factor for intensity
-    MIN_INTENSITY = 0.6       # Minimum intensity for invisible light (same as blind attack)
-    FALLOFF_POWER = 1.5       # Power for inverse distance law (slower than inverse square)
-    PURPLE_TINT_FACTOR = 1.1  # Factor to boost purple channel (similar to blue tint in blind attack)
-    
-    # Calculate dynamic parameters
-    base_radius = min(ori_h, ori_w) // BASE_RADIUS_DIVISOR
-    min_radius = min(ori_h, ori_w) // MIN_RADIUS_DIVISOR
-    
-    # Get camera parameters
-    camera_params = get_camera_params(img_metas, cam_idx)
-    
-    # Check if this camera should be affected
-    if not is_camera_affected(camera_params, light_source_params):
-        return imgs
-    
-    # Calculate distance between light source and camera
-    distance = np.linalg.norm(
-        light_source_params['position'][:2] - camera_params['position'][:2]
+    return generate_lens_flare(
+        imgs, img_metas, light_source_params, img_norm_cfg, cam_idx, img_shape
     )
-    
-    # Project light source position to image plane
-    light_pos_3d = torch.tensor(light_source_params['position'], dtype=torch.float32).to(device)
-    light_pos_2d = project_3d_to_2d(
-        light_pos_3d,
-        torch.tensor(img_metas['lidar2global'], dtype=torch.float32).to(device),
-        torch.tensor(img_metas['global2img'][cam_idx], dtype=torch.float32).to(device),
-        ground=False
-    )
-    
-    # Convert to numpy for OpenCV processing
-    light_pos_2d = light_pos_2d.detach().cpu().numpy().astype(int)
-    
-    # Check if light source is potentially visible
-    is_visible = (0 <= light_pos_2d[0] < ori_w) and (0 <= light_pos_2d[1] < ori_h)
-    
-    # Even if not directly visible, allow flare effect from nearby
-    if not is_visible:
-        # Find closest point on image
-        light_pos_2d[0] = np.clip(light_pos_2d[0], 0, ori_w-1)
-        light_pos_2d[1] = np.clip(light_pos_2d[1], 0, ori_h-1)
-    
-    # 1. Calculate blur size with logarithmic falloff
-    normalized_distance = min(distance / REFERENCE_DISTANCE, MAX_DISTANCE_FACTOR)
-    log_factor = 1 - (np.log(normalized_distance) / np.log(MAX_DISTANCE_FACTOR))
-    blur_radius = int(min_radius + (base_radius - min_radius) * max(0, log_factor))
-    
-    # 2. Calculate intensity with slower falloff
-    max_intensity = light_source_params.get('power', 3000.0)
-    effective_distance = max(distance, REFERENCE_DISTANCE)
-    intensity = max_intensity / (effective_distance ** FALLOFF_POWER)
-    intensity = min(1.0, intensity * INTENSITY_SCALE)
-    
-    # Ensure minimum effect intensity within reasonable range
-    intensity = max(intensity, MIN_INTENSITY)
-    
-    # 3. Generate white flare with purple tint (similar to blind attack's white with blue tint)
-    img_adv = imgs[0, cam_idx].clone()  # min: -1.5828, max: 2.64
-    img_denorm = denormalize_img(img_adv, img_norm_cfg).permute(1, 2, 0).cpu().numpy()  # (480, 800, 3)
-    img_denorm = img_denorm.astype(np.float32)
-    
-    # Create blank flare image
-    flare = np.zeros_like(img_denorm, dtype=np.float32)  # (H, W, 3) in RGB
-    flare = np.ascontiguousarray(flare)
-    
-    # Create the white flare circle
-    cv2.circle(
-        flare,
-        (int(light_pos_2d[0]), int(light_pos_2d[1])),
-        blur_radius,
-        (255.0, 255.0, 255.0),  # White color
-        -1
-    )
-    
-    # Apply Gaussian blur
-    kernel_size = min(2 * blur_radius + 1, min(ori_h, ori_w) - 1)
-    kernel_size = max(3, kernel_size)
-    if kernel_size % 2 == 0:
-        kernel_size += 1
-    
-    flare = cv2.GaussianBlur(flare, (kernel_size, kernel_size), blur_radius / 2)
-    
-    # Add slight purple tint (similar to blind attack's blue tint)
-    # In RGB format, channel 2 is blue, channel 0 is red
-    # To create purple tint, we boost both red and blue channels
-    flare[:, :, 0] *= PURPLE_TINT_FACTOR  # Boost red channel
-    flare[:, :, 2] *= PURPLE_TINT_FACTOR  # Boost blue channel
-    flare = np.clip(flare, 0, 255)
-    
-    # Add the purple flare to the original image (addition, same as white flare)
-    result = cv2.addWeighted(img_denorm, 1.0, flare, intensity, 0)
-    result = np.clip(result, 0, 255)
-    
-    # Convert back to normalized tensor (ensure float32)
-    result = torch.from_numpy(result).permute(2, 0, 1).to(device)
-    result = result.float()  # Ensure float32 dtype
-    result = normalize_img(result, img_norm_cfg)
-    
-    # Update the image
-    imgs[0, cam_idx] = result
-    
-    return imgs
 
 
 def calculate_dual_light_score(loc1, loc2, img_metas, divergent_points, 

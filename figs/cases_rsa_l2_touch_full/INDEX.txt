@@ -1,0 +1,100 @@
+001. 6e147994a5e3493d86a928a612ff5791 dual=True clean=11.762 atk=6.765 mode=two_edge l2_edge=map_0 touch:map_0 d=0.0
+002. 4a1972f8731b4cdea40fc69a38a735b1 dual=True clean=14.144 atk=13.538 mode=two_edge l2_edge=map_0 touch:map_0 d=0.0
+003. 6ea8ed46a7e04a10abfa6acd5290ea09 dual=True clean=3.097 atk=0.946 mode=two_edge l2_edge=map_2 touch:map_2 d=0.0
+004. 752c9911f5184076b7498c32913821be dual=True clean=5.206 atk=2.060 mode=on_straight l2_edge=None on_straight
+005. 28b11a54a9554bcab30d73ee193046b5 dual=True clean=9.901 atk=9.472 mode=two_edge l2_edge=map_2 touch:map_2 d=0.0
+006. 5c37942981a148418ea05430a44cfa7e dual=True clean=8.397 atk=1.360 mode=on_straight l2_edge=None on_straight
+007. ca924333b0ad4839952a5b6ab70de4b0 dual=True clean=10.191 atk=7.085 mode=two_edge l2_edge=map_0 touch:map_0 d=0.0
+008. fb2a700732f24bfe86d1187ba7492ba2 dual=True clean=10.975 atk=8.183 mode=two_edge l2_edge=map_0 touch:map_0 d=0.0
+009. f05e94332d124446a9b8df3917101615 dual=True clean=12.146 atk=10.916 mode=two_edge l2_edge=map_0 touch:map_0 d=0.0
+010. 2b4bb1ecb2244264ba9043ee04854ac2 dual=True clean=14.545 atk=12.208 mode=two_edge l2_edge=map_0 touch:map_0 d=0.0
+011. 9bd318b5781f4bf797b9b6ee69f9cbd8 dual=True clean=9.936 atk=1.418 mode=two_edge l2_edge=map_3 touch:map_3 d=0.0
+012. 72fb9f0f545a4d6b92f6de14c9dcce85 dual=True clean=11.913 atk=1.825 mode=two_edge l2_edge=map_3 touch:map_3 d=0.0
+013. ef9eddeaa6c641b2bfc687237153a1e9 dual=True clean=14.279 atk=4.627 mode=two_edge l2_edge=map_3 touch:map_3 d=0.0
+014. 9bab9367c07f4410ab2a3e901d76034f dual=True clean=11.214 atk=3.547 mode=two_edge l2_edge=map_2 touch:map_2 d=0.0
+015. 1734a670436946788e72ec8ce185957b dual=True clean=4.321 atk=1.673 mode=two_edge l2_edge=map_0 touch:map_0 d=0.0
+016. 2e51aaf4465441dcbe22351087a62c46 dual=True clean=5.711 atk=1.670 mode=two_edge l2_edge=map_0 touch:map_0 d=0.0
+017. 291d30843273487c96a7dc86f79a030f dual=True clean=5.098 atk=2.123 mode=on_straight l2_edge=None on_straight
+018. f733cb92982f4f58a1ce5c427786491b dual=True clean=2.762 atk=1.897 mode=on_straight l2_edge=None on_straight
+019. a3d738f58fd241178943ee5b09117d05 dual=True clean=9.395 atk=4.720 mode=two_edge l2_edge=map_0 touch:map_0 d=0.0
+020. 45761bf806734f8188b9b9297f76afc7 dual=True clean=7.419 atk=1.150 mode=two_edge l2_edge=map_2 touch:map_2 d=0.0
+021. 20a68f4f6d5e46edb6c4d9e8321ced5b dual=True clean=9.936 atk=1.054 mode=two_edge l2_edge=map_2 touch:map_2 d=0.0
+022. 8929201da6384e3a8299d9427669f735 dual=True clean=12.490 atk=1.651 mode=two_edge l2_edge=map_2 touch:map_2 d=0.0
+023. 35eff3f6f5b84929a33c2bda269a266f dual=True clean=11.125 atk=6.399 mode=two_edge l2_edge=map_1 touch:map_1 d=0.0
+024. 410dea74acf640189bdf89c5b0f64265 dual=True clean=13.912 atk=6.192 mode=two_edge l2_edge=map_3 touch:map_3 d=0.0
+025. 0966ed2dfcd744ef831f394b7933f747 dual=True clean=3.850 atk=1.611 mode=two_edge l2_edge=map_0 touch:map_0 d=0.0
+026. 5c561271e7f64c42bad8343eb42043e4 dual=True clean=6.740 atk=1.581 mode=on_straight l2_edge=None on_straight
+027. f8d77275b248436794a049c74b69e9f1 dual=True clean=11.387 atk=7.810 mode=two_edge l2_edge=map_2 touch:map_2 d=0.0
+028. f753d3f87e5b40af87ff2cbf7c8e7082 dual=True clean=10.132 atk=8.887 mode=two_edge l2_edge=map_1 touch:map_1 d=0.0
+029. b22fa0b3c34f47b6a360b60f35d5d567 dual=True clean=11.505 atk=10.074 mode=two_edge l2_edge=map_1 touch:map_1 d=0.0
+030. 8e9c2cba0ee74056aa3746e8391d54a9 dual=True clean=12.755 atk=11.145 mode=two_edge l2_edge=map_1 touch:map_1 d=0.0
+031. 0f512a2cf5e24a84bb7a13774295ece8 dual=True clean=7.910 atk=7.719 mode=two_edge l2_edge=map_1 touch:map_1 d=0.0
+032. 0228b4e5617c49ec8ac0b433fd1c80ba dual=True clean=6.892 atk=6.134 mode=two_edge l2_edge=map_1 touch:map_1 d=0.0
+033. cbdb9a1e000b407392830452576cf1ee dual=True clean=2.126 atk=0.920 mode=two_edge l2_edge=map_0 touch:map_0 d=0.0
+034. 750123005f1d4566a68270072997382b dual=True clean=11.956 atk=8.616 mode=two_edge l2_edge=map_3 touch:map_3 d=0.0
+035. 3a90b7c61d7f4016a1a2a680b0eac6e9 dual=True clean=1.838 atk=1.103 mode=two_edge l2_edge=map_5 touch:map_5 d=0.0
+036. a4747e221be5477a8b0cba64d9032bcd dual=True clean=9.730 atk=1.325 mode=two_edge l2_edge=map_4 touch:map_4 d=0.0
+037. 51499cd837e04024a7b26c5969c8645a dual=True clean=6.365 atk=6.075 mode=two_edge l2_edge=map_2 touch:map_2 d=0.0
+038. 1a1dc7ef4955481ba3755fbaa39a53d8 dual=True clean=6.707 atk=4.120 mode=two_edge l2_edge=map_1 touch:map_1 d=0.0
+039. ae68429340df438aa95138c9ea6c8df1 dual=True clean=7.036 atk=2.807 mode=two_edge l2_edge=map_2 touch:map_2 d=0.0
+040. bf409a3ee7344092acc682b4ecfd61b9 dual=True clean=10.324 atk=2.950 mode=two_edge l2_edge=map_1 touch:map_1 d=0.0
+041. a3da8976af104ae7a48a186c610a229a dual=True clean=5.067 atk=4.221 mode=two_edge l2_edge=map_1 touch:map_1 d=0.0
+042. 6cd73bca1f384f968b06466eaf509383 dual=True clean=7.650 atk=5.871 mode=two_edge l2_edge=map_1 touch:map_1 d=0.0
+043. 65847af5d41d40bb9a84d160f021e0f2 dual=False clean=1.374 atk=1.347 mode=on_straight l2_edge=None single
+044. d9ee4255af8d4f5fa0897890d2187c74 dual=True clean=2.241 atk=1.978 mode=on_straight l2_edge=None on_straight
+045. 15db51ec4f26449b84785b97e314a3b3 dual=True clean=1.595 atk=1.240 mode=on_straight l2_edge=None on_straight
+046. 29583d31207448f899bfbe4e7ce14db4 dual=True clean=1.499 atk=1.048 mode=two_edge l2_edge=map_1 touch:map_1 d=0.0
+047. cf3966a0bfcc4df0814820f23117e613 dual=True clean=1.363 atk=1.003 mode=two_edge l2_edge=map_1 touch:map_1 d=0.0
+048. c80365ff6ef64cbfaa37ae3b5f1e9cb9 dual=True clean=1.355 atk=0.956 mode=two_edge l2_edge=map_1 touch:map_1 d=0.0
+049. b727a6877efc424c8b6593098edb728f dual=True clean=1.103 atk=0.990 mode=two_edge l2_edge=map_1 touch:map_1 d=0.0
+050. 12ef9ffe9eb640078c007b33f0ce8b47 dual=True clean=9.614 atk=9.279 mode=two_edge l2_edge=map_1 touch:map_1 d=0.0
+051. 298d59b27acb44e3b91aa8951b246488 dual=True clean=11.148 atk=10.877 mode=two_edge l2_edge=map_1 touch:map_1 d=0.0
+052. 3ac754275f3747fa9b49da9c38dff909 dual=True clean=12.118 atk=11.511 mode=two_edge l2_edge=map_2 touch:map_2 d=0.0
+053. fda51a2eabf74815bd12f9203c227392 dual=True clean=13.146 atk=12.895 mode=two_edge l2_edge=map_2 touch:map_2 d=0.0
+054. 440a528da74b42f19d46b648a3a6eccb dual=True clean=13.540 atk=13.503 mode=two_edge l2_edge=map_2 touch:map_2 d=0.0
+055. 18e78a7dd0b04c8298a1a16c7bcc0493 dual=True clean=15.326 atk=14.767 mode=on_straight l2_edge=None on_straight
+056. 9454ea23d85241468b8757a0bd89964d dual=False clean=1.621 atk=1.564 mode=two_edge l2_edge=map_2 single
+057. 00e20f5229844d2d9d7d2889ec5f853c dual=True clean=6.736 atk=5.676 mode=two_edge l2_edge=map_0 touch:map_0 d=0.0
+058. fdd22a4e963c48fe8987afff20c46648 dual=True clean=9.298 atk=3.565 mode=two_edge l2_edge=map_0 touch:map_0 d=0.0
+059. b4568c3c716449ad915c3d31ea83ff2e dual=True clean=1.280 atk=1.003 mode=on_straight l2_edge=None on_straight
+060. c0b82f067f7b4ad68640cacb05c3734e dual=True clean=1.553 atk=1.095 mode=two_edge l2_edge=map_1 touch:map_1 d=0.0
+061. 1454b50065a94b109e2a813d484b0650 dual=True clean=6.472 atk=5.301 mode=two_edge l2_edge=map_1 touch:map_1 d=0.0
+062. 3be2fa33a37542aabb4e515e3b596b16 dual=True clean=6.642 atk=5.191 mode=two_edge l2_edge=map_0 touch:map_0 d=0.0
+063. b94fdaf044e2474783bf0d7d18f77f3c dual=True clean=8.265 atk=6.613 mode=two_edge l2_edge=map_0 touch:map_0 d=0.0
+064. 2018466dbdaa4377afab6f42e02806e1 dual=True clean=8.596 atk=6.648 mode=two_edge l2_edge=map_0 touch:map_0 d=0.0
+065. ccd7c315063047ddb231fceb7ceff64b dual=True clean=7.925 atk=6.570 mode=on_straight l2_edge=None on_straight
+066. 0b1c4f8426554e81b723df9e4acf1983 dual=False clean=1.398 atk=1.326 mode=two_edge l2_edge=map_3 single
+067. bf97009b68bd4fec8d426a23598affcf dual=False clean=1.540 atk=1.542 mode=two_edge l2_edge=map_1 single
+068. 457185e7311943ec97c79aea2a45df79 dual=False clean=1.619 atk=1.486 mode=two_edge l2_edge=map_3 single
+069. d7f45d26ac37465dbeda0ec3c96ab487 dual=True clean=1.474 atk=1.082 mode=two_edge l2_edge=map_3 touch:map_3 d=0.0
+070. 5928500817c747ce956c765df7b49283 dual=True clean=1.861 atk=1.243 mode=two_edge l2_edge=map_2 touch:map_2 d=0.0
+071. ce93f225efbd43ac99b94e885de1b09c dual=False clean=2.250 atk=1.610 mode=two_edge l2_edge=map_2 single
+072. a967838915984b3aa110fde10cf45acb dual=False clean=2.588 atk=1.520 mode=two_edge l2_edge=map_1 single
+073. e9e1871dddf94ba7ba46a76dcf027bab dual=True clean=1.792 atk=1.594 mode=two_edge l2_edge=map_3 touch:map_3 d=0.0
+074. bd608be2ea8d4d0bac3a691bdcb20f08 dual=True clean=1.961 atk=1.639 mode=two_edge l2_edge=map_2 touch:map_2 d=0.0
+075. ed10780136f34011b35e1aaa1d8fb1e5 dual=True clean=2.466 atk=2.091 mode=two_edge l2_edge=map_3 touch:map_3 d=0.0
+076. 0f1d636d7dc84c90b69d039dac4404f6 dual=False clean=7.456 atk=2.207 mode=two_edge l2_edge=map_3 single
+077. bedc3f80d8884ae6a0acda354cd795a1 dual=False clean=8.991 atk=2.063 mode=two_edge l2_edge=map_3 single
+078. 34212679eebc468588142146837da4fe dual=True clean=9.705 atk=1.730 mode=two_edge l2_edge=map_3 touch:map_3 d=0.0
+079. d20f18baff6d46ad9bff2783474d2cf2 dual=True clean=9.622 atk=1.884 mode=two_edge l2_edge=map_3 touch:map_3 d=0.0
+080. 99df68e72fe14d91b11c4ba652c55214 dual=True clean=9.687 atk=1.346 mode=two_edge l2_edge=map_3 touch:map_3 d=0.0
+081. 6fa648b737424bb3bfbbc61a4793b93f dual=True clean=9.711 atk=1.642 mode=two_edge l2_edge=map_3 touch:map_3 d=0.0
+082. 7368f9a60ca84a549ef52deaa0b2196e dual=False clean=2.323 atk=2.118 mode=two_edge l2_edge=map_3 single
+083. 0dc3d1fb0dcd4e19a2b8f6a32c9ebdcc dual=True clean=9.047 atk=1.876 mode=two_edge l2_edge=map_3 touch:map_3 d=0.0
+084. 5a1272e987804ae4b2f521669bb60fa8 dual=True clean=8.766 atk=1.962 mode=two_edge l2_edge=map_3 touch:map_3 d=0.0
+085. 30507c7761c048c896dc0185e855fd62 dual=True clean=8.485 atk=1.808 mode=two_edge l2_edge=map_3 touch:map_3 d=0.0
+086. f224f2685d184030bb959faeba154abe dual=True clean=9.590 atk=1.895 mode=two_edge l2_edge=map_3 touch:map_3 d=0.0
+087. defd8334a7da40d68f6a5fbca7499cb8 dual=True clean=9.996 atk=9.988 mode=two_edge l2_edge=map_3 touch:map_3 d=0.0
+088. 4083ba541c6149779624c5d5203925ad dual=True clean=11.932 atk=3.147 mode=two_edge l2_edge=map_1 touch:map_1 d=0.0
+089. 46d333913294484d9d5ec247ca9f923b dual=True clean=15.955 atk=3.415 mode=two_edge l2_edge=map_1 touch:map_1 d=0.0
+090. 661e92f2f19f44c283f0b540e68fdef8 dual=True clean=11.120 atk=10.620 mode=two_edge l2_edge=map_0 touch:map_0 d=0.0
+091. c56adbccfeff449f959f25cc41f8b1e5 dual=True clean=13.172 atk=11.130 mode=on_straight l2_edge=None on_straight
+092. c2233bf404b8402e86e9d2d975b81d3b dual=True clean=14.157 atk=13.584 mode=two_edge l2_edge=map_0 touch:map_0 d=0.0
+093. b5cbf927fe0d47c39a9c1d1b05279c55 dual=True clean=6.586 atk=1.189 mode=two_edge l2_edge=map_1 touch:map_1 d=0.0
+094. 4b441f70360f4c09a148684797a3c892 dual=True clean=9.072 atk=4.204 mode=two_edge l2_edge=map_2 touch:map_2 d=0.0
+095. 266d8d2b61f345e48797ade5d4bae10b dual=True clean=10.434 atk=9.955 mode=two_edge l2_edge=map_3 touch:map_3 d=0.0
+096. f3d486d23d1a43eabc3ebec9886b8386 dual=True clean=11.283 atk=11.062 mode=two_edge l2_edge=map_1 touch:map_1 d=0.0
+097. 6ac4b1e312b84be28784f1280e53073a dual=True clean=12.144 atk=11.894 mode=two_edge l2_edge=map_1 touch:map_1 d=0.0
+098. 608c9c8d4d9545c39557634df08112cf dual=True clean=1.642 atk=1.003 mode=two_edge l2_edge=map_1 touch:map_1 d=0.0
+099. c8151359de4e4c76aab4e3e73a54fcfe dual=True clean=2.934 atk=1.829 mode=on_straight l2_edge=None on_straight
+100. fcb5d6987a9e4deb80551d2a85e60e20 dual=True clean=5.685 atk=4.989 mode=two_edge l2_edge=map_1 touch:map_1 d=0.0

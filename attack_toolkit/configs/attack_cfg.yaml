@@ -1,8 +1,10 @@
+# blind / patch：与 physical-online-map-attack 上游一致
+# https://github.com/kyrie-louy/physical-online-map-attack
 blind:
   total_locs: 400
   sample_interval: 0.5
   locs_height_num: 4
-  
+
   sample: True
   samples_per_loc: 2
   sample_range: 1.0  # Size of search grid in meters
@@ -12,7 +14,7 @@ patch:
   total_locs: 400
   sample_interval: 0.5
   step_per_loc: 20  # pso
-  
+
   sample: True
   samples_per_loc: 2
   sample_range: 1.0
@@ -22,19 +24,54 @@ patch:
   height: 2
   heading: 0
 
-
+# 以下为本仓库扩展（上游无 invisible_dual）
+# 第二光按攻击类型自适应（Stage1 定 L1 之后再采样）：
+#   RSA → 拉直 GT 接触的另一条边（无对边则在拉直 GT 线上）
+#   ETA → L1 附近对侧、曲率差接近 0（直线段 / scene reference）
 invisible_dual:
-  total_locs: 400  # Increased from 1000: keep more top candidates for finer search
-  sample_interval: 0.5  # Reduced from 0.5: finer boundary sampling (more points along boundary)
-  locs_height_num: 4 # Increased from 4: more height layers for finer vertical search
-  
+  total_locs: 400
+  sample_interval: 0.5
+  locs_height_num: 4
+
   sample: True
-  samples_per_loc: 2  # Increased from 2: sample more points around each boundary location (actual: 4-1=3 points)
-  sample_range: 1.0  # Increased from 1.0: larger search area around each boundary point (2m x 2m)
-  
-  # Dual attack specific settings
-  search_combo: True  # Whether to search for best combo, if False, use clean result directly
-  max_dual_combinations: 1000  # Maximum number of dual light combinations to test (increased for overlapping lights)
-  min_light_distance: 0  # Minimum distance between two lights (meters), 0 allows overlapping
-  max_light_distance: 10.0  # Increased from 15.0: allow lights to be further apart for better coverage
-  max_workers: 12  # Increased parallel workers for faster search (optional, defaults to 8)-
+  samples_per_loc: 2
+  sample_range: 1.0
+
+  stage1_prioritize_turn_region: True
+  stage1_turn_sigma_m: 8.0
+  stage1_turn_score_boost: 2.0
+
+  use_gt_diff: True
+  num_lights_from_diff: 2
+  min_light_distance: 3.0
+  fixed_height: -1.84
+  lane_offset: 0.3
+  num_candidates_second_light: 400
+  second_light_mode: attack_adaptive
+  # Stage2 near-L1:
+  #   RSA → edge touched by RSA straight GT (else sample on the straight GT line)
+  #   ETA → opposite straight edge (E1 / reference), corresponding to L1
+  stage2_near_radius_m: 22.0
+  stage2_expand_rounds: 2
+  stage2_expand_radius_factor: 1.5
+  rsa_curv_diff_rel_tol: 1.0
+  rsa_curv_diff_abs_tol: 0.08
+  eta_straight_percentile: 35.0
+  map_anns_json: null  # default: dataset/nuscenes_map_anns_val_{dataset}.json
+  # legacy fork-window fallbacks (only if first_light_xy unavailable)
+  rsa_bend_half_window_m: 10.0
+  eta_straight_curvature_percentile: 40.0
+  eta_min_arc_away_from_fork_m: 4.0
+  # Dual 现已走 Blind 白蓝 flare；power 与 train_blind_attack 默认一致
+  invisible_light_power: 3000.0
+
+  search_combo: True
+  max_dual_combinations: 1000
+  max_light_distance: 10.0
+  max_workers: 4
+
+  # 以 Blind RSA official_ds 为基线：L1 固定 Blind 最优点；
+  # 仅当双点 attack loss 严格低于 Blind 时才采纳双点，否则保留 Blind 单点。
+  baseline_best_locs_json: dataset/maptr-bevpool/train_blind_rsa_asymmetric_official_ds/results/map/attack/best_attack_locs.json
+  stage1_from_baseline: True
+  require_beat_baseline: True
