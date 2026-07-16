@@ -168,18 +168,20 @@ def main():
         import_modules_from_strings(**cfg['custom_imports'])
 
     # import modules from plguin/xx, registry will be updated
-    # Also handle MGMap and Mask2Map path conflicts
+    # Also handle external-model path conflicts.
     import sys
     is_mgmap = False
     is_mask2map = False
+    is_damap = False
     mgmap_root = None
     mask2map_root = None
+    damap_root = None
     
     if hasattr(cfg, 'plugin'):
         if cfg.plugin:
             import importlib
             
-            # Check if config is from MGMap or Mask2Map (in external_models/)
+            # Check whether the config belongs to a vendored external model.
             config_path = os.path.abspath(args.config)
             if 'external_models/MGMap' in config_path:
                 is_mgmap = True
@@ -213,6 +215,19 @@ def main():
                 if mask2map_mmdet3d not in sys.path:
                     sys.path.insert(0, mask2map_mmdet3d)
                     print(f'[Mask2Map] Added Mask2Map mmdetection3d to sys.path: {mask2map_mmdet3d}')
+            elif 'external_models/DAMap' in config_path:
+                is_damap = True
+                damap_root = config_path.split('external_models/DAMap')[0] + 'external_models/DAMap'
+                damap_root = os.path.abspath(damap_root)
+
+                if damap_root not in sys.path:
+                    sys.path.insert(0, damap_root)
+                    print(f'[DAMap] Added DAMap root to sys.path: {damap_root}')
+
+                damap_mmdet3d = os.path.join(damap_root, 'mmdetection3d')
+                if damap_mmdet3d not in sys.path:
+                    sys.path.insert(0, damap_mmdet3d)
+                    print(f'[DAMap] Added DAMap mmdetection3d to sys.path: {damap_mmdet3d}')
             
             if hasattr(cfg, 'plugin_dir'):
                 plugin_dir = cfg.plugin_dir
@@ -245,6 +260,11 @@ def main():
         from projects.mmdet3d_plugin.datasets.builder import build_dataloader
         from projects.mmdet3d_plugin.bevformer.apis.test import custom_multi_gpu_test
         print('[Mask2Map] Using Mask2Map projects modules')
+    elif is_damap:
+        # DAMap is MapTRv2-based and exposes the same project builders.
+        from projects.mmdet3d_plugin.datasets.builder import build_dataloader
+        from projects.mmdet3d_plugin.bevformer.apis.test import custom_multi_gpu_test
+        print('[DAMap] Using DAMap projects modules')
     else:
         # Use main project's projects (for MapTR, etc.)
         try:
@@ -307,7 +327,12 @@ def main():
         # Check if it's a relative path or absolute path
         # Handle different pkl file names: nuscenes_infos_temporal_val.pkl, nuscenes_maptrv2_temporal_val.pkl, etc.
         project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-        dataset_ann_file = os.path.join(project_root, 'dataset', 'nuscenes_infos_temporal_val_maptr_asymmetric.pkl')
+        asymmetric_info_name = (
+            'nuscenes_map_infos_temporal_val_asymmetric.pkl'
+            if is_damap
+            else 'nuscenes_infos_temporal_val_maptr_asymmetric.pkl'
+        )
+        dataset_ann_file = os.path.join(project_root, 'dataset', asymmetric_info_name)
         
         if 'nuscenes_infos_temporal_val.pkl' in original_ann_file:
             # Replace with asymmetric dataset
@@ -472,7 +497,10 @@ def main():
                     model, data_loader, cfg, args.show, args.show_dir, eval_only=args.eval_only
                 )
             else:
-                outputs, orig_outputs = single_gpu_attack_camera_blind(model, data_loader, cfg, args.show, args.show_dir)
+                outputs, orig_outputs = single_gpu_attack_camera_blind(
+                    model, data_loader, cfg, args.show, args.show_dir,
+                    eval_only=args.eval_only
+                )
             
         elif cfg.attack.type == 'invisible_dual':
             
@@ -502,7 +530,10 @@ def main():
                     model, data_loader, cfg, args.show, args.show_dir, eval_only=args.eval_only
                 )
             else:
-                outputs, orig_outputs = single_gpu_attack_invisible_dual(model, data_loader, cfg, args.show, args.show_dir)
+                outputs, orig_outputs = single_gpu_attack_invisible_dual(
+                    model, data_loader, cfg, args.show, args.show_dir,
+                    eval_only=args.eval_only
+                )
             
         else:
             

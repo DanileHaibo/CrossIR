@@ -26,6 +26,7 @@ from attack_toolkit.src.utils.utils_attack import (
 )
 from attack_toolkit.src.utils.utils_blind_attack import (
     calculate_combined_score,
+    ensure_global2img,
     stage1_feasibility_with_turn_bias,
 )
 from attack_toolkit.src.utils.utils_invisible_dual_attack import (
@@ -40,7 +41,8 @@ def single_gpu_attack_invisible_dual(model,
                     cfg,
                     show=False,
                     out_dir=None,
-                    show_score_thr=0.3):
+                    show_score_thr=0.3,
+                    eval_only=False):
     """Test model with single gpu using invisible light dual-point attack.
 
     This method tests model with single gpu and gives the 'show' option.
@@ -140,6 +142,7 @@ def single_gpu_attack_invisible_dual(model,
         #           'lidar2ego', 'global2img']
         imgs = data['img'][0].data[0]  # shape (1, 6, 3, 480, 800), ori_shape (450, 800, 3)
         img_metas = data['img_metas'][0].data[0][0]
+        ensure_global2img(img_metas)
         
         ### image related ###
         img_h, img_w, img_c = img_metas['img_shape'][0]  # (h, w, c)
@@ -246,6 +249,22 @@ def single_gpu_attack_invisible_dual(model,
             # Release clean loss tensor to avoid holding GPU memory
             del clean_loss
             # print(f'\nClean loss: {clean_loss_value:.4f}')
+
+        if eval_only:
+            print(f'\nEval-only mode: Skipping attack for sample {sample_token}')
+            losses.append(clean_loss_value)
+            best_attack_locs[sample_token] = None
+            results.extend(clean_result)
+            clean_results.extend(clean_result)
+
+            gt_bboxes = [bbox.tolist() for bbox in gt_bboxes_3d.fixed_num_sampled_points]
+            gt_labels = [label.item() for label in gt_labels_3d]
+            with open(os.path.join(gt_dir, f'{sample_token}.json'), 'w') as f:
+                json.dump({'bboxes': gt_bboxes, 'labels': gt_labels}, f)
+
+            for _ in range(len(clean_result)):
+                prog_bar.update()
+            continue
         
         
         ''' inference w attack '''
@@ -260,6 +279,10 @@ def single_gpu_attack_invisible_dual(model,
         # Dual attack specific settings
         max_dual_combinations = cfg.attack.invisible_dual.max_dual_combinations
         min_light_distance = cfg.attack.invisible_dual.min_light_distance
+        if cfg.attack.loss == 'eta':
+            min_light_distance = float(
+                getattr(cfg.attack.invisible_dual, 'eta_min_light_distance', 0.0)
+            )
         max_light_distance = cfg.attack.invisible_dual.max_light_distance
         ### attack settings ###
         
@@ -271,7 +294,7 @@ def single_gpu_attack_invisible_dual(model,
             # 基于GT差异分析：第一个点用blind方式找，第二个点沿target boundary找
             print(f'\n=== Using GT Difference Analysis for Light Placement ===')
             num_lights = getattr(cfg.attack.invisible_dual, 'num_lights_from_diff', 2)
-            min_distance = getattr(cfg.attack.invisible_dual, 'min_light_distance', 3.0)
+            min_distance = min_light_distance
             fixed_height = getattr(cfg.attack.invisible_dual, 'fixed_height', -1.84)
             lane_offset = getattr(cfg.attack.invisible_dual, 'lane_offset', 0.3)
             num_candidates = getattr(cfg.attack.invisible_dual, 'num_candidates_second_light', 400)
@@ -918,9 +941,7 @@ def single_gpu_attack_invisible_dual(model,
                         near_radius_m=float(
                             getattr(cfg.attack.invisible_dual, 'stage2_near_radius_m', 18.0)
                         ),
-                        min_distance_m=float(
-                            getattr(cfg.attack.invisible_dual, 'min_light_distance', 3.0)
-                        ),
+                        min_distance_m=float(min_light_distance),
                         rsa_curv_diff_rel_tol=float(
                             getattr(cfg.attack.invisible_dual, 'rsa_curv_diff_rel_tol', 0.5)
                         ),
@@ -1232,9 +1253,7 @@ def single_gpu_attack_invisible_dual(model,
                             height=fh,
                             first_light_xy=np.asarray(best_loc1[:2], dtype=np.float64),
                             near_radius_m=near_r,
-                            min_distance_m=float(
-                                getattr(cfg.attack.invisible_dual, 'min_light_distance', 3.0)
-                            ),
+                            min_distance_m=float(min_light_distance),
                             rsa_curv_diff_rel_tol=float(
                                 getattr(cfg.attack.invisible_dual, 'rsa_curv_diff_rel_tol', 0.5)
                             ),

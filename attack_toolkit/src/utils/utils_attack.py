@@ -1963,7 +1963,8 @@ def sample_second_light_near_l1_by_curvature_diff(
     RSA: L2 on the *other edge touched by the RSA straight GT* (usually a map_ann
          boundary), NOT scene reference (that is ETA). If only one edge is touched,
          sample on the straight GT itself.
-    ETA: L2 on the opposite reference edge (E1-like), preferring straight segments.
+    ETA: L2 sampled uniformly on the complete reference edge, with no other
+         geometric restriction.
     """
     ref = np.asarray(reference_boundary_pts, dtype=np.float64)
     div = np.asarray(diverge_boundary_pts, dtype=np.float64)
@@ -1998,77 +1999,24 @@ def sample_second_light_near_l1_by_curvature_diff(
             )
         return np.zeros((0, 3), dtype=np.float64)
 
-    # ETA: opposite straight edge (reference / E1), horizontal correspondence to L1.
-    # Primary constraint = same-y band on E1 (lateral map). Do NOT use a large
-    # Euclidean ball first — on near-vertical E1 that spreads y too far.
-    y_t = float(first_xy[1])
+    # ETA: the only geometric requirement is that L2 lies on the complete
+    # reference edge. Do not constrain distance to L1, same-y correspondence,
+    # curvature, fork offset, or a near-L1 radius.
     ref_xy = ref[:, :2]
-    iy = int(np.argmin(np.abs(ref_xy[:, 1] - y_t)))
-    corr_xy = ref_xy[iy].copy()
-    for i in range(len(ref_xy) - 1):
-        y0, y1 = float(ref_xy[i, 1]), float(ref_xy[i + 1, 1])
-        if (y0 - y_t) * (y1 - y_t) <= 0 and abs(y1 - y0) > 1e-9:
-            t = (y_t - y0) / (y1 - y0)
-            corr_xy = (1.0 - t) * ref_xy[i] + t * ref_xy[i + 1]
-            break
-
-    horiz_half_window_m = float(max(5.0, min(8.0, 0.35 * float(near_radius_m))))
     line_ref = LineString(ref_xy)
     line_len = float(line_ref.length)
     if line_len < 1e-6:
-        return sample_second_light_candidates_opposite_straight(
-            ref, div, n_goal, height=height
-        )
-    n_dense = max(n_goal * 6, 300)
-    dens = np.array(
+        return np.zeros((0, 3), dtype=np.float64)
+    candidates = np.array(
         [
             [line_ref.interpolate(float(s)).x, line_ref.interpolate(float(s)).y]
-            for s in np.linspace(0.0, line_len - 1e-6, num=n_dense, endpoint=True)
+            for s in np.linspace(0.0, line_len, num=n_goal, endpoint=True)
         ],
         dtype=np.float64,
     )
-    dy = np.abs(dens[:, 1] - y_t)
-    band = dy <= horiz_half_window_m
-    if band.sum() < max(6, n_goal // 5):
-        band = dy <= (horiz_half_window_m * 1.6)
-    if band.sum() < 4:
-        band = dy <= max(horiz_half_window_m * 2.5, 12.0)
-
-    reg = calculate_region_curvature(ref_xy, region_size=5)
-    curv_v = np.zeros(len(ref_xy), dtype=np.float64)
-    for i in range(len(reg)):
-        center = min(len(ref_xy) - 1, i + 2)
-        curv_v[center] = max(curv_v[center], float(reg[i]))
-    j = np.argmin(((dens[:, None, :] - ref_xy[None, :, :]) ** 2).sum(axis=2), axis=1)
-    curv = curv_v[j]
-    chosen_mask = band.copy()
-    if np.any(band):
-        thr = float(np.percentile(curv[band], float(eta_straight_percentile)))
-        straight = band & (curv <= thr)
-        if straight.sum() >= max(4, n_goal // 6):
-            chosen_mask = straight
-
-    chosen = dens[chosen_mask]
-    if chosen.shape[0] == 0:
-        return sample_second_light_candidates_opposite_straight(
-            ref, div, n_goal, height=height
-        )
-    d_l1 = np.linalg.norm(chosen - first_xy[None, :], axis=1)
-    keep = d_l1 >= float(min_distance_m)
-    if keep.sum() >= 2:
-        chosen = chosen[keep]
-    uniq = {}
-    for row in chosen:
-        uniq[(round(float(row[0]), 2), round(float(row[1]), 2))] = row
-    arr = np.array(list(uniq.values()), dtype=np.float64)
-    d_corr = np.linalg.norm(arr - corr_xy[None, :], axis=1)
-    order = np.argsort(d_corr)
-    if arr.shape[0] > n_goal:
-        pick = np.linspace(0, len(order) - 1, num=n_goal).astype(int)
-        arr = arr[order[pick]]
-    else:
-        arr = arr[order]
-    return np.column_stack([arr, np.full(len(arr), float(height))])
+    return np.column_stack(
+        [candidates, np.full(len(candidates), float(height), dtype=np.float64)]
+    )
 
 
 def sample_second_light_candidates_by_attack_loss(
@@ -2093,7 +2041,7 @@ def sample_second_light_candidates_by_attack_loss(
 
     若提供 first_light_xy（Stage1 之后）：
       RSA → 拉直 GT 接触的另一条边（非 ETA reference）；否则在直线上采样
-      ETA → L1 对应的对侧直道边（E1 / reference）
+      ETA → 完整 reference edge（无其他几何限制）
     否则回退到旧的 fork 窗口启发式（仅作 Stage1 前的占位）。
     """
     if first_light_xy is not None:
@@ -2140,12 +2088,12 @@ def sample_second_light_candidates_by_attack_loss(
             height=height,
             bend_half_window_m=rsa_bend_half_window_m,
         )
-    return sample_second_light_candidates_opposite_straight(
+    return sample_second_light_near_l1_by_curvature_diff(
+        attack_loss,
         reference_boundary_pts,
         diverge_boundary_pts,
+        first_light_xy=np.zeros(2, dtype=np.float64),
         num_candidates=num_candidates,
         height=height,
-        straight_curvature_percentile=eta_straight_curvature_percentile,
-        min_arc_away_from_fork_m=eta_min_arc_away_from_fork_m,
     )
 

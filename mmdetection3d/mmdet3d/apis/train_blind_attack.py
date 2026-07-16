@@ -18,7 +18,7 @@ from attack_toolkit.src.utils.utils_attack import (
     visualize_attack_results
 )
 from attack_toolkit.src.utils.utils_blind_attack import (
-    calculate_combined_score, generate_lens_flare
+    calculate_combined_score, ensure_global2img, generate_lens_flare
 )
 
 np.set_printoptions(precision=3, suppress=True)
@@ -36,7 +36,8 @@ def single_gpu_attack_camera_blind(model,
                     cfg,
                     show=False,
                     out_dir=None,
-                    show_score_thr=0.3):
+                    show_score_thr=0.3,
+                    eval_only=False):
     """Test model with single gpu.
 
     This method tests model with single gpu and gives the 'show' option.
@@ -108,6 +109,7 @@ def single_gpu_attack_camera_blind(model,
         #           'lidar2ego', 'global2img']
         imgs = data['img'][0].data[0]  # shape (1, 6, 3, 480, 800), ori_shape (450, 800, 3)
         img_metas = data['img_metas'][0].data[0][0]
+        ensure_global2img(img_metas)
         
         ### image related ###
         img_h, img_w, img_c = img_metas['img_shape'][0]  # (h, w, c)
@@ -201,6 +203,22 @@ def single_gpu_attack_camera_blind(model,
             
             clean_losses.append(_loss_float(clean_loss))
             # print(f'\nClean loss: {clean_loss.item():.4f}')
+
+        if eval_only:
+            print(f'\nEval-only mode: Skipping attack for sample {sample_token}')
+            losses.append(clean_losses[-1])
+            best_attack_locs[sample_token] = None
+            results.extend(clean_result)
+            clean_results.extend(clean_result)
+
+            gt_bboxes = [bbox.tolist() for bbox in gt_bboxes_3d.fixed_num_sampled_points]
+            gt_labels = [label.item() for label in gt_labels_3d]
+            with open(os.path.join(gt_dir, f'{sample_token}.json'), 'w') as f:
+                json.dump({'bboxes': gt_bboxes, 'labels': gt_labels}, f)
+
+            for _ in range(len(clean_result)):
+                prog_bar.update()
+            continue
         
         
         ''' inference w attack '''

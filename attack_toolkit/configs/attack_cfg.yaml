@@ -44,13 +44,15 @@ invisible_dual:
   use_gt_diff: True
   num_lights_from_diff: 2
   min_light_distance: 3.0
+  # ETA 的 L2 位于 reference edge，不要求与 L1 保持最小间距。
+  eta_min_light_distance: 0.0
   fixed_height: -1.84
   lane_offset: 0.3
   num_candidates_second_light: 400
   second_light_mode: attack_adaptive
   # Stage2 near-L1:
   #   RSA → edge touched by RSA straight GT (else sample on the straight GT line)
-  #   ETA → opposite straight edge (E1 / reference), corresponding to L1
+  #   ETA → complete scene reference edge, with no additional geometry filter
   stage2_near_radius_m: 22.0
   stage2_expand_rounds: 2
   stage2_expand_radius_factor: 1.5

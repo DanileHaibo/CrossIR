@@ -61,6 +61,7 @@ ENV/
 
 # Attack results and outputs
 dataset/maptr-bevpool/
+result/
 results/
 outputs/
 
@@ -79,6 +80,18 @@ external_models/MGMap/**/*.o
 external_models/MGMap/**/*.so
 external_models/MGMap/ckpts/
 external_models/MGMap/checkpoints/
+
+# DAMap specific ignores
+external_models/DAMap/test/
+external_models/DAMap/**/build/
+external_models/DAMap/**/dist/
+external_models/DAMap/**/__pycache__/
+external_models/DAMap/**/*.pyc
+external_models/DAMap/**/*.o
+external_models/DAMap/**/*.so
+external_models/DAMap/ckpts/
+external_models/DAMap/checkpoints/
+external_models/DAMap/work_dirs/
 
 # Mask2Map specific ignores
 external_models/Mask2Map/test/

@@ -62,6 +62,21 @@ def calculate_combined_score(point, img_metas, divergent_points, max_beam_angle=
 
 
 ''' lens flare utils '''
+def ensure_global2img(img_metas):
+    """Populate global-to-image matrices when a model only provides lidar2img."""
+    if img_metas.get('global2img') is not None:
+        return
+    lidar2img = img_metas.get('lidar2img')
+    lidar2global = img_metas.get('lidar2global')
+    if lidar2img is None or lidar2global is None:
+        raise KeyError('Attack rendering requires global2img or lidar2img+lidar2global')
+    global2lidar = np.linalg.inv(np.asarray(lidar2global, dtype=np.float64))
+    img_metas['global2img'] = [
+        np.asarray(matrix, dtype=np.float64) @ global2lidar
+        for matrix in lidar2img
+    ]
+
+
 def get_camera_params(img_metas, cam_idx):
     """
     Get camera parameters from NuScenes metadata and convert to LiDAR coordinates
@@ -135,6 +150,12 @@ def project_3d_to_2d(points_3d, lidar2global, global2img, ground=False):
     if points_3d.dim() == 1:
         points_3d = points_3d.unsqueeze(0)
         single_point = True
+
+    # MGMap/Mask2Map metas can yield Double matrices while points are Float.
+    dtype = points_3d.dtype
+    device = points_3d.device
+    lidar2global = lidar2global.to(device=device, dtype=dtype)
+    global2img = global2img.to(device=device, dtype=dtype)
 
     # Transform points from lidar to global coordinates
     points_global = rotate(points_3d, lidar2global[:3, :3])
