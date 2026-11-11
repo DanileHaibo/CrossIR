@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "fork",
-        "reasoning": "The left boundary diverges sharply to the left, as indicated by the green diverge points, while the right boundary continues straight. This divergence is clear in both the map and camera views, creating a fork. This geometric asymmetry could affect driving decisions, especially if the autonomous vehicle needs to choose a path at the fork. The sharp turn on the left boundary requires careful navigation to avoid potential conflicts with paths intersecting at varied angles."
-    }
-}

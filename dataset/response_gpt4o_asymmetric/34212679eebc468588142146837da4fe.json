@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "fork",
-        "reasoning": "The left boundary remains mostly straight, while the right boundary diverges to the right, indicating a branching path. The diverge points and the camera view confirm this divergence, which is characteristic of a fork. The divergence occurs at various points along the right boundary, as indicated by the marked diverge points."
-    }
-}

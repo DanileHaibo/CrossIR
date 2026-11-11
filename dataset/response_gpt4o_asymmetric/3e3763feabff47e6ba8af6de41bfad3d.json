@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "fork",
-        "reasoning": "In the provided scene, the right boundary diverges sharply to the right, forming a clear fork, while the left boundary continues in a relatively straight path. This distinct change in direction of the right boundary compared to the left one creates asymmetry. The camera image further supports this observation, showing a separation in the road towards the right. This configuration can present safety challenges as it requires clear signaling and decision-making for navigation through the fork."
-    }
-}

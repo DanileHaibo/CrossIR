@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "fork",
-        "reasoning": "The left boundary diverges significantly to the left, while the right boundary continues straight, indicating a fork. From the map view, the divergence is emphasized by the left boundary's curve away from the path of the ego vehicle, with diverge points plotted. The camera images corroborate this by showing the leftward lane as a potential left turn lane, supporting the fork classification. This geometry suggests that safe navigation requires attention to the diverging left boundary to choose the correct path."
-    }
-}

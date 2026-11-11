@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "turn",
-        "reasoning": "In the provided map visualization, the left boundary (in red) maintains a straight path, while the right boundary (in blue) curves sharply to the right. This distinct difference between the behaviors of the left and right boundaries creates an asymmetric configuration, resembling a turn.\n\nThe camera images further corroborate this, as they show the right boundary deviating through the divergent green dot points highlighted in red boxes. \n\nSafety Consideration: Drivers need to be aware of the right boundary's curvature, which could potentially lead to lane departure if not navigated carefully. Special attention should be given to maintaining the vehicle's position in its lane during the turn."
-    }
-}

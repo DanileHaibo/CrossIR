@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "turn",
-        "reasoning": "The right boundary diverges to the right while the left boundary remains relatively straight, indicating an asymmetric turn to the right. This is evident from the map view where the right boundary curves, marked by diverge points. The camera image confirms the right turn with visual indicators like the road diverging, providing clear guidance for the vehicle. This asymmetrical divergence can assist in navigation by guiding the vehicle through the changing roadway layout."
-    }
-}

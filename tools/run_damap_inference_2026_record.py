@@ -31,7 +31,23 @@ def parse_args():
         default=str(ROOT / "result" / "damap"),
     )
     parser.add_argument("--max-samples", type=int, default=0)
+    parser.add_argument("--start-index", type=int, default=0)
+    parser.add_argument("--score-threshold", type=float, default=0.3)
     parser.add_argument("--device-id", type=int, default=0)
+    parser.add_argument(
+        "--mask-cameras",
+        default="",
+        help=(
+            "Comma-separated camera names/indices to zero out before inference, "
+            "e.g. CAM_FRONT_RIGHT,CAM_FRONT_LEFT,CAM_BACK_LEFT,CAM_BACK_RIGHT"
+        ),
+    )
+    parser.add_argument(
+        "--mask-fill",
+        default="black",
+        choices=("black", "zero"),
+        help="Fill value for masked cameras after normalization",
+    )
     return parser.parse_args()
 
 
@@ -106,6 +122,17 @@ def main():
         cfg.data.test.pipeline = replace_ImageToTensor(cfg.data.test.pipeline)
 
     dataset = build_dataset(cfg.data.test)
+    start = min(max(args.start_index, 0), total)
+    available = total - start
+    limit = (
+        min(available, args.max_samples)
+        if args.max_samples > 0
+        else available
+    )
+    if start > 0 or limit < total:
+        dataset.data_infos = dataset.data_infos[start : start + limit]
+        if hasattr(dataset, "flag"):
+            dataset.flag = dataset.flag[start : start + limit]
     data_loader = build_dataloader(
         dataset,
         samples_per_gpu=1,
@@ -121,9 +148,13 @@ def main():
     model = MMDataParallel(model.cuda(args.device_id), device_ids=[args.device_id])
     model.eval()
 
+    from tools.mask_multiview_cameras import mask_img_batch, parse_mask_cameras
+
     car_path = ROOT / "figs" / "lidar_car.png"
     car_img = Image.open(car_path) if car_path.is_file() else None
-    limit = min(total, args.max_samples) if args.max_samples > 0 else total
+    mask_indices = parse_mask_cameras(args.mask_cameras)
+    if mask_indices:
+        print(f"[mask] cameras indices={mask_indices} fill={args.mask_fill}")
     completed = skipped = 0
 
     for index, data in enumerate(itertools.islice(data_loader, limit)):
@@ -132,6 +163,8 @@ def main():
         if destination.is_file():
             skipped += 1
             continue
+        if mask_indices:
+            mask_img_batch(data["img"][0], mask_indices, fill=args.mask_fill)
         with torch.no_grad():
             result = model(return_loss=False, rescale=True, **data)
         visualize_results(
@@ -141,7 +174,7 @@ def main():
             cfg.point_cloud_range,
             car_img,
             ["orange", "b", "g"],
-            show_score_thr=0.3,
+            show_score_thr=args.score_threshold,
         )
         completed += 1
         print(f"[DAMap {index + 1}/{limit}] {sample_token}")
@@ -149,11 +182,15 @@ def main():
     summary = {
         "model": "DAMap",
         "input_samples": total,
+        "start_index": start,
         "requested_samples": limit,
+        "score_threshold": args.score_threshold,
         "generated": completed,
         "skipped_existing": skipped,
         "metadata_source": "nuScenes template",
         "camera_source": str(record_root),
+        "mask_cameras": args.mask_cameras,
+        "mask_fill": args.mask_fill,
     }
     (out_dir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     print(f"Done. {completed} generated, {skipped} skipped -> {out_dir}")

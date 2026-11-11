@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "turn",
-        "reasoning": "In this scene, the right boundary diverges significantly, forming a curved path, while the left boundary remains relatively straight. This creates an asymmetric scenario characterized by a right turn. The diverge points on the right boundary indicate a sharp change in direction, which is clearly visible in both the map visualization and the camera images. This could pose navigation challenges, especially in maintaining lane discipline and anticipating vehicle behavior from adjacent lanes. Special attention should be given to these diverge points to ensure safe passage."
-    }
-}

@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "turn",
-        "reasoning": "The right boundary clearly diverges to the right while the left boundary continues straight. This creates a potential turn scenario. The diverge points and the camera images confirm that the road geometry changes with a noticeable turn on the right, affecting lane navigation and requiring attention for safe driving."
-    }
-}

@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "turn",
-        "reasoning": "The left boundary diverges sharply to the left while the right boundary continues straight. This creates an asymmetric turn where the road geometry is not mirrored between the two boundaries. The diverge region marked with green dots emphasizes the turn, which could lead to potential confusion or difficulty for drivers as one side of the road changes direction while the other does not. This necessitates careful attention to ensure safe navigation."
-    }
-}

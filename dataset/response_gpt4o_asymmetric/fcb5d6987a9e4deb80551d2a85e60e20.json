@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "turn",
-        "reasoning": "In the provided map visualization, the right boundary curves sharply while the left boundary remains relatively straight. This creates an asymmetric road geometry indicative of a right turn. The diverge points marked on the right support this turning motion. Camera images confirm a visible right turn with clear road markings guiding the vehicle to follow the curve. This type of asymmetry requires careful attention to maintain vehicle position within the lane, especially with potential obstacles or curbs on the right."
-    }
-}

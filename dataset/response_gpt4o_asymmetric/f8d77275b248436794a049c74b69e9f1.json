@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "fork",
-        "reasoning": "In the provided road layout, the left boundary diverges sharply to the left after the initial segment while the right boundary continues straight. This is indicative of a fork where the left boundary marks a path diverging from the main road. The camera images support this by showing physical barriers along the left boundary, highlighting the asymmetric nature of the road. This geometric change requires drivers to pay attention to potential changes in available lanes and navigate according to lane markings, ensuring they stay on the desired path."
-    }
-}

@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "turn",
-        "reasoning": "The left boundary remains mostly straight, while the right boundary curves significantly. This creates an asymmetric road structure as the right side diverges from the path of the left. The camera images confirm the presence of a right-side curve, highlighted in the diverge region. This type of asymmetry can affect vehicle navigation, requiring adjustments in steering and attention to maintain lane position through the curve."
-    }
-}

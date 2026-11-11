@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "turn",
-        "reasoning": "In the provided scene, the left boundary remains straight throughout, whereas the right boundary experiences an inward bend between the diverge points, creating an evident asymmetry. This bend indicates a turn or lane adjustment on the road. The camera images confirm this, showing the road shifting to the right within the designated diverge region. This change in road geometry might require attention from drivers to maintain lane position, hence classifying the scenario as asymmetric with a turning structure."
-    }
-}

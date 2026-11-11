@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "turn",
-        "reasoning": "In this scene, the right boundary diverges outward with a pronounced curve while the left boundary remains relatively straight. This creates an asymmetric pattern indicative of a road turning to the right. The map view shows the right boundary bending away, and the camera images confirm this geometry as they depict a road curving to the right. This type of asymmetry suggests a significant change in road direction, requiring careful navigation to maintain lane discipline."
-    }
-}

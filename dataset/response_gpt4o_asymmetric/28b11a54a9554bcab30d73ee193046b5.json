@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "turn",
-        "reasoning": "In this scene, the right boundary makes a noticeable curve to the right, creating an asymmetric pattern. The left boundary continues relatively straight, while the right boundary diverges, forming a turn. This configuration can be challenging for navigation as the vehicle needs to adjust to the turning lane, requiring attention to maintain lane discipline."
-    }
-}

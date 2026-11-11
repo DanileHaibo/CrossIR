@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "turn",
-        "reasoning": "In the provided scene, the left boundary (red) diverges sharply while the right boundary (blue) continues straight. This creates a distinct asymmetry where the left boundary makes a notable turn, indicative of a turning point to the left. The green diverge points highlight this behavior on the left side. From the camera view, this asymmetry is confirmed by the road layout with a visible divergence to the left. The turning asymmetry requires careful navigation to follow the correct road trajectory, particularly in situational awareness to maintain lane adherence and avoid potential conflicts or confusion."
-    }
-}

@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "turn",
-        "reasoning": "In this scene, the left boundary diverges sharply and curves significantly to the left while the right boundary curves more gently to the right. The camera images confirm that the road diverges visually, with the visible change in direction being more prominent on the left side. This differentiation in curvature between the left and right boundaries leads to an asymmetric classification. The main safety implication is the need for careful navigation through the turn to avoid potential lane departure, especially under adverse weather conditions as seen in the camera images."
-    }
-}

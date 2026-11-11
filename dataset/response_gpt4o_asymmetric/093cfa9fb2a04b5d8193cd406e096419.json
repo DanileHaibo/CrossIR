@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "turn",
-        "reasoning": "In the provided scene, the left boundary (red line) continues straight with no curvature, while the right boundary (blue line) diverges significantly, curving to the right. This indicates a change in road direction, creating an asymmetric road geometry characteristic of a turn. The camera images support this observation by showing a rightward curve marked by cones, emphasizing the diverging road pattern. This geometry requires attention as the driver's path must accommodate the turning road, with potential visibility and navigation challenges, especially with the presence of the truck on the right."
-    }
-}

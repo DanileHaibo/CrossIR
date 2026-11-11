@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "turn",
-        "reasoning": "The right boundary curves sharply while the left boundary remains relatively straight. This creates an asymmetric turn to the right, as evident from the mapped diverge points on the right boundary. The camera view confirms this turning pattern where the road visibly curves to the right past the marked diverge region."
-    }
-}

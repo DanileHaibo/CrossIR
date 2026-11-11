@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "fork",
-        "reasoning": "The scene displays an asymmetric road geometry where the right boundary diverges to the right while the left boundary continues straight. The diverge points marked on the map and highlighted in the camera view indicate a clear rightward branching of the road. This fork creates a potential decision point for a driver or an automated system, requiring careful attention to the road signs or navigation instructions to choose the correct path."
-    }
-}

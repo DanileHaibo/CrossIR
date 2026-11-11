@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "turn",
-        "reasoning": "The left boundary diverges to form a curve while the right boundary continues mostly straight, indicating an asymmetric turn. The annotated diverge points on the map coincide with visual markings in the camera view, confirming a change in road direction predominantly on the left side. This geometry might require the driver to prepare for a leftward adjustment to maintain lane position."
-    }
-}

@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "fork",
-        "reasoning": "The left boundary diverges sharply to the left while the right boundary continues straight. This creates an asymmetric fork situation, where the road is splitting towards the left direction. The diverge points are located along this left boundary, confirming the fork nature. From a safety perspective, this could require attention for lane change or navigation decisions."
-    }
-}

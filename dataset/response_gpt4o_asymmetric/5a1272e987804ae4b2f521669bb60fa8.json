@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "turn",
-        "reasoning": "In the provided scene, the left boundary (red) remains relatively straight, while the right boundary (blue) exhibits a prominent curve to the right. This creates an asymmetric turn where the right side diverges more significantly. The map visualization clearly shows the asymmetry with the right boundary curving distinctly compared to the almost straight left side. The camera view corroborates this observation by showing a rightward turn with diverge points evident along the right boundary. This type of road geometry may require careful navigation to ensure safe driving, particularly in wet conditions as shown in the images."
-    }
-}

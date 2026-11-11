@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "fork",
-        "reasoning": "The left boundary diverges sharply to the left while the right boundary continues straight, creating a fork. This is evidenced by the curvature of the left boundary shown in the map visualization, which is consistent with the camera view where the left side of the road opens outward."
-    }
-}

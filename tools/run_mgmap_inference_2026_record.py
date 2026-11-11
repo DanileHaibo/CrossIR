@@ -25,7 +25,23 @@ def main():
         default=os.path.join(ROOT, 'result', 'mgmap'),
     )
     parser.add_argument('--max-samples', type=int, default=0)
+    parser.add_argument('--start-index', type=int, default=0)
+    parser.add_argument('--score-threshold', type=float, default=0.3)
     parser.add_argument('--device-id', type=int, default=0)
+    parser.add_argument(
+        '--mask-cameras',
+        default='',
+        help=(
+            'Comma-separated camera names/indices to zero out before inference, '
+            'e.g. CAM_FRONT_RIGHT,CAM_FRONT_LEFT,CAM_BACK_LEFT,CAM_BACK_RIGHT'
+        ),
+    )
+    parser.add_argument(
+        '--mask-fill',
+        default='black',
+        choices=('black', 'zero'),
+        help='Fill value for masked cameras after normalization',
+    )
     args = parser.parse_args()
 
     import torch
@@ -40,6 +56,7 @@ def main():
 
     from projects.mmdet3d_plugin.datasets.builder import build_dataloader
     from attack_toolkit.src.utils.utils_attack import visualize_results
+    from tools.mask_multiview_cameras import mask_img_batch, parse_mask_cameras
 
     rec = os.path.abspath(args.record_root)
     out_dir = os.path.abspath(args.out_dir)
@@ -73,6 +90,13 @@ def main():
 
     dataset = build_dataset(cfg.data.test)
     n = len(dataset)
+    start = min(max(args.start_index, 0), n)
+    available = n - start
+    limit = min(available, args.max_samples) if args.max_samples > 0 else available
+    if start > 0 or limit < n:
+        dataset.data_infos = dataset.data_infos[start : start + limit]
+        if hasattr(dataset, 'flag'):
+            dataset.flag = dataset.flag[start : start + limit]
     data_loader = build_dataloader(
         dataset,
         samples_per_gpu=1,
@@ -93,7 +117,10 @@ def main():
     car_img = Image.open(car_path) if os.path.isfile(car_path) else None
     colors_plt = ['orange', 'b', 'g']
 
-    limit = min(n, args.max_samples) if args.max_samples > 0 else n
+    mask_indices = parse_mask_cameras(args.mask_cameras)
+    if mask_indices:
+        print(f'[mask] cameras indices={mask_indices} fill={args.mask_fill}')
+
     completed = skipped = 0
     for i, data in enumerate(itertools.islice(data_loader, limit)):
         sample_token = data['img_metas'][0].data[0][0]['sample_idx']
@@ -101,21 +128,33 @@ def main():
         if os.path.isfile(destination):
             skipped += 1
             continue
+        if mask_indices:
+            mask_img_batch(data['img'][0], mask_indices, fill=args.mask_fill)
         with torch.no_grad():
             result = model(return_loss=False, rescale=True, **data)
         visualize_results(
-            result, out_dir, sample_token, pc_range, car_img, colors_plt, show_score_thr=0.3
+            result,
+            out_dir,
+            sample_token,
+            pc_range,
+            car_img,
+            colors_plt,
+            show_score_thr=args.score_threshold,
         )
         completed += 1
         print(f'[MGMap {i + 1}/{limit}] {sample_token}')
     summary = {
         'model': 'MGMap',
         'input_samples': n,
+        'start_index': start,
         'requested_samples': limit,
+        'score_threshold': args.score_threshold,
         'generated': completed,
         'skipped_existing': skipped,
         'metadata_source': 'nuScenes template',
         'camera_source': rec,
+        'mask_cameras': args.mask_cameras,
+        'mask_fill': args.mask_fill,
     }
     with open(os.path.join(out_dir, 'summary.json'), 'w') as f:
         json.dump(summary, f, indent=2)

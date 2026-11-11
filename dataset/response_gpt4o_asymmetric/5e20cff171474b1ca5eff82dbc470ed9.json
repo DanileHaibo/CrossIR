@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "turn",
-        "reasoning": "In the map visualization, the right boundary clearly diverges and turns to the right, while the left boundary continues mostly straight. This creates an asymmetric pathway where the road geometry changes direction on one side. This pattern suggests a turn formation, which is confirmed by the camera images displaying the right-side road opening for a potential turn. Such geometric layout might require the driver to pay extra attention to the right side to safely navigate through the turn."
-    }
-}

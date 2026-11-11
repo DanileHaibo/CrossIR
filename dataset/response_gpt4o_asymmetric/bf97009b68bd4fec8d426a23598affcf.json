@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "turn",
-        "reasoning": "The left boundary continues straight while the right boundary curves to the right, leading to a noticeable directional difference. This creates an asymmetric road layout typically indicative of a turn. The diverge points on the right boundary also confirm this observation. This asymmetric geometry may require attention due to the potential need for lane adjustment, especially at the curve's entry and exit points."
-    }
-}

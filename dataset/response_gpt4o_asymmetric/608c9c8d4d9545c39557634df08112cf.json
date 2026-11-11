@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "lane merging",
-        "reasoning": "The right boundary exhibits a complex path, moving inwards and then returning to its original trajectory, while the left boundary remains relatively straight. This creates an apparent lane merging situation where the right section narrows and then expands. The camera view supports this observation, showing a road section with the right side narrowing. This geometry could potentially confuse drivers if not well-marked, as the road width fluctuates, requiring careful navigation."
-    }
-}

@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "turn",
-        "reasoning": "In the analyzed scene, the left boundary remains straight, consistently following a vertical path, while the right boundary diverges sharply to the right, forming a turn. This creates a significant asymmetry in the map view. The diverge points marked with green dots reinforce the change in direction of the right boundary. In the camera images, the right lane is observed turning. This divergence impacts the road geometry by introducing a right turn, which demands attention for safe vehicular navigation. The ego vehicle will need to adjust its trajectory to accommodate this rightward turn, highlighting the potential safety implication of ensuring proper lane change and speed adjustment."
-    }
-}

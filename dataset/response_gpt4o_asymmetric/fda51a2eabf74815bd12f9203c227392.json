@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "turn",
-        "reasoning": "In the scene, the left boundary continues straight while the right boundary curves significantly. This typical pattern indicates an asymmetric turn, where one side diverges while the other remains constant. The divergence is highlighted by the green dots, and the camera images confirm a rightward curve, affecting driving decisions by requiring attention to the right-side path."
-    }
-}

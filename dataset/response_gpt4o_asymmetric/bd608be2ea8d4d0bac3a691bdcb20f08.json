@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "turn",
-        "reasoning": "In the provided scene, the right boundary clearly diverges and curves significantly to the right while the left boundary remains mostly straight. This creates an asymmetric turn. The map visualization highlights the right boundary's change in direction, and the diverge points are concentrated along this bend. The camera images confirm the geometric layout, showing a clear line of diverge towards the right accompanied by visible surroundings, indicating potential continuation or splitting of the path. Such asymmetric geometry indicates the road design demands careful navigation as the vehicle approaches and maneuvers through the turn."
-    }
-}

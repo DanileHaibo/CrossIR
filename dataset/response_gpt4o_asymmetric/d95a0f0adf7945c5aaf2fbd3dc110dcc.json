@@ -1,7 +1,0 @@
-{
-    "classification": "symmetric",
-    "details": {
-        "asymmetry_type": null,
-        "reasoning": "In the provided scene, both the left and right boundaries curve outward in opposite directions, creating a symmetrical pattern typical of a crossroad. The map visualization shows the left boundary turning left and the right boundary turning right, forming a mirrored geometry around the road center. The camera view supports this by showing a road configuration consistent with such an intersection, where both sides of the road curve away. No significant difference in behavior of the boundaries indicates an asymmetric case."
-    }
-}

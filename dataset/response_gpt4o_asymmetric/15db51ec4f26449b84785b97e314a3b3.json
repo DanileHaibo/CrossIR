@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "lane merging",
-        "reasoning": "The left boundary remains relatively straight, while the right boundary exhibits significant changes in curvature, indicating multiple potential diverge points and a more complex path. The road geometry suggests lane merging, where lanes on the right may be merging into a main lane. The camera images corroborate this, showing road signs and potential points for merging traffic, which adds complexity and potential safety considerations for navigation."
-    }
-}

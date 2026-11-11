@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "turn",
-        "reasoning": "In the map visualization, the left boundary is relatively straight while the right boundary curves outward. This creates an asymmetric pattern where one side diverges significantly more than the other. The camera view corroborates this, showing a right turn with diverging boundary points marked on the right side. This may require the vehicle to adjust its path to navigate the turn properly and safely."
-    }
-}

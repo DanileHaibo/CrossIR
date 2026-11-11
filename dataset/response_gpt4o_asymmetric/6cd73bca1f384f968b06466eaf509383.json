@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "turn",
-        "reasoning": "The left boundary is mostly straight, continuing directly upwards. In contrast, the right boundary exhibits a significant curve to the right. This creates an asymmetrical layout indicating a right turn. The diverge points further emphasize this pulling away of the right boundary, creating a distinct path that diverges from the straight path of the left boundary. Visually, from the camera views, you can see an area on the right emphasizing the turning lane. This pattern is common in roads that direct vehicles into separate paths, such as a right exit or turn lane."
-    }
-}

@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "turn",
-        "reasoning": "The right boundary shows a significant turn with a complex pattern of bends, while the left boundary remains largely straight. This significant discrepancy between the boundaries indicates an asymmetric layout. The divergences on the right boundary are marked, showing areas with potential navigation challenges. From the camera views, these right boundary changes align with visible road features that suggest a rightward deviation, impacting safe navigation decisions."
-    }
-}

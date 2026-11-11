@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "turn",
-        "reasoning": "The left boundary sharply diverges to the left while the right boundary continues straight. This change creates an asymmetric pattern resembling a turn. The green diverge points align with the left boundary turning, indicating a significant geometry change. This could pose challenges for navigation and lane positioning, especially in maintaining lane discipline and managing potential obstacles, such as traffic or unexpected obstructions visible in the camera images."
-    }
-}

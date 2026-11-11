@@ -77,3 +77,15 @@ invisible_dual:
   baseline_best_locs_json: dataset/maptr-bevpool/train_blind_rsa_asymmetric_official_ds/results/map/attack/best_attack_locs.json
   stage1_from_baseline: True
   require_beat_baseline: True
+
+  # ---- 边缘对消融（rebuttal） ----
+  # 主设置（不设 = 自动）：RSA -> 'bc'（B+C）；ETA -> 'ab'（B+A）。
+  # 对照：'bb'（两点都在 B）、RSA 还可 'ab'（B+A）、ETA 还可 'bc'（B+C）。
+  edge_pair: ''
+
+  # ---- 多点搜索（rebuttal）----
+  # 保持 Eq.1 lexicographic 目标不变，仅在两条目标相关边上搜索：
+  #   RSA -> Road B(目标) ∪ Road C(补偿)；ETA -> Road B(目标) ∪ Road A(补偿)。
+  # 约束：两条边都至少有一个点。k_max<=2 时回退为现有双点流程。
+  multipoint_k_max: 2
+  multipoint_candidates: 40

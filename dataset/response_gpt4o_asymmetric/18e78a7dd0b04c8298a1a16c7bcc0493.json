@@ -1,8 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "turn",
-        "reasoning": "In this scene, the right boundary turns sharply to the right while the left boundary continues straight. This creates an asymmetric pattern, identified as a 'turn'. The camera images confirm the road geometry, indicating a right turn that drivers must navigate. This type of asymmetry requires attention from the driver or autonomous system to safely execute the turn.",
-    "safety_implications": "The sharp right boundary turn indicates the presence of a side road or lane. Drivers need to be aware of this change to adjust their speed and steering accordingly. Failing to recognize the turn can lead to confusion or lane departure, especially in poor weather conditions as shown in the camera images."
-  }
-}

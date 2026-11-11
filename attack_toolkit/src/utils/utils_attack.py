@@ -2019,6 +2019,171 @@ def sample_second_light_near_l1_by_curvature_diff(
     )
 
 
+def _polyline_mean_distance(src_xy, dst_xy):
+    """Mean distance from dst vertices to the src polyline."""
+    src = np.asarray(src_xy, dtype=np.float64)[:, :2]
+    dst = np.asarray(dst_xy, dtype=np.float64)[:, :2]
+    if len(src) < 2 or len(dst) == 0:
+        return 1e9
+    line = LineString(src)
+    step = max(1, len(dst) // 12)
+    return float(np.mean([
+        line.distance(Point(float(p[0]), float(p[1]))) for p in dst[::step]
+    ]))
+
+
+def uniform_sample_polyline(
+    pts,
+    num_candidates,
+    height=-1.84,
+    exclude_xy=None,
+    min_distance_m=0.0,
+):
+    """Uniform arc-length samples on one boundary, optionally away from a point."""
+    xy = np.asarray(pts, dtype=np.float64)[:, :2]
+    n_goal = max(2, int(num_candidates))
+    if xy.shape[0] < 2:
+        return np.zeros((0, 3), dtype=np.float64)
+    line = LineString(xy)
+    length = float(line.length)
+    if length < 1e-6:
+        return np.zeros((0, 3), dtype=np.float64)
+    ex = None if exclude_xy is None else np.asarray(exclude_xy, dtype=np.float64).reshape(-1)[:2]
+    rows = []
+    for s in np.linspace(0.0, length, num=max(n_goal * 4, 32), endpoint=True):
+        p = line.interpolate(float(s))
+        if ex is not None and float(np.hypot(p.x - ex[0], p.y - ex[1])) < float(min_distance_m):
+            continue
+        rows.append([p.x, p.y, float(height)])
+    if not rows:
+        return np.zeros((0, 3), dtype=np.float64)
+    arr = np.asarray(rows, dtype=np.float64)
+    if arr.shape[0] > n_goal:
+        idx = np.linspace(0, arr.shape[0] - 1, num=n_goal).astype(int)
+        arr = arr[idx]
+    return arr
+
+
+def resolve_roads_abc(
+    attack_loss,
+    diverge_boundary_pts,
+    reference_boundary_pts,
+    target_boundary_pts=None,
+    extra_boundaries=None,
+    first_light_xy=None,
+):
+    """Name the three fork edges. Labels do not depend on the attack.
+
+    Road B: diverge boundary (Stage-1).
+    Road A: scene reference boundary (ETA's second light).
+    Road C: the other edge touched by the RSA straight target
+            (RSA's second light; not the reference unless that is the only partner).
+    """
+    div = np.asarray(diverge_boundary_pts, dtype=np.float64)[:, :2]
+    ref = np.asarray(reference_boundary_pts, dtype=np.float64)[:, :2]
+    info = find_edges_touched_by_rsa_straight(
+        target_boundary_pts,
+        div,
+        ref,
+        extra_boundaries=extra_boundaries,
+        first_light_xy=first_light_xy,
+    )
+    if info.get('l2_edge') is not None:
+        road_c = np.asarray(info['l2_edge']['pts'], dtype=np.float64)[:, :2]
+        c_name = str(info['l2_edge'].get('name', 'l2_edge'))
+    else:
+        road_c = np.asarray(info.get('target_xy', ref), dtype=np.float64)[:, :2]
+        c_name = 'rsa_straight_target'
+    # If the touched partner collapses onto the reference, keep that name explicit.
+    if _polyline_mean_distance(ref, road_c) < 1.5:
+        c_name = 'scene_reference'
+        road_c = ref
+    return {
+        'B': div,
+        'A': ref,
+        'C': road_c,
+        'A_name': 'scene_reference',
+        'C_name': c_name,
+        'A_sep_m': float(_polyline_mean_distance(div, ref)),
+    }
+
+
+def sample_second_light_for_edge_pair(
+    edge_pair,
+    attack_loss,
+    reference_boundary_pts,
+    diverge_boundary_pts,
+    num_candidates,
+    height=-1.84,
+    first_light_xy=None,
+    near_radius_m=18.0,
+    min_distance_m=3.0,
+    extra_boundaries=None,
+    target_boundary_pts=None,
+    rsa_bend_half_window_m=10.0,
+    eta_straight_curvature_percentile=40.0,
+    eta_min_arc_away_from_fork_m=4.0,
+    rsa_curv_diff_rel_tol=0.5,
+    rsa_curv_diff_abs_tol=0.04,
+    eta_straight_percentile=35.0,
+):
+    """Stage-2 pool for an edge-pair ablation.
+
+    RSA 主设置是 B+C，对照是 A+B 与 B+B。
+    ETA 主设置是 A+B，对照是 B+C 与 B+B。
+    主设置走现有选点；对照只改第二点所在边。
+    """
+    loss = str(attack_loss).lower()
+    pair = str(edge_pair or '').lower().replace('+', '')
+    if pair in ('', 'ours', 'default'):
+        pair = 'ab' if loss == 'eta' else 'bc'
+    native = (loss == 'rsa' and pair == 'bc') or (loss == 'eta' and pair in ('ab', 'ba'))
+    if native:
+        return sample_second_light_candidates_by_attack_loss(
+            attack_loss,
+            reference_boundary_pts,
+            diverge_boundary_pts,
+            num_candidates=num_candidates,
+            height=height,
+            rsa_bend_half_window_m=rsa_bend_half_window_m,
+            eta_straight_curvature_percentile=eta_straight_curvature_percentile,
+            eta_min_arc_away_from_fork_m=eta_min_arc_away_from_fork_m,
+            first_light_xy=first_light_xy,
+            near_radius_m=near_radius_m,
+            min_distance_m=min_distance_m,
+            rsa_curv_diff_rel_tol=rsa_curv_diff_rel_tol,
+            rsa_curv_diff_abs_tol=rsa_curv_diff_abs_tol,
+            eta_straight_percentile=eta_straight_percentile,
+            extra_boundaries=extra_boundaries,
+            target_boundary_pts=target_boundary_pts,
+        )
+    roads = resolve_roads_abc(
+        attack_loss,
+        diverge_boundary_pts,
+        reference_boundary_pts,
+        target_boundary_pts=target_boundary_pts,
+        extra_boundaries=extra_boundaries,
+        first_light_xy=first_light_xy,
+    )
+    if pair in ('bb', 'b'):
+        key = 'B'
+    elif pair in ('ab', 'ba'):
+        key = 'A'
+    else:
+        key = 'C'
+    print(
+        f'[edge_pair={pair}] Road A={roads["A_name"]}, Road C={roads["C_name"]} '
+        f'(A-B sep={roads["A_sep_m"]:.1f}m), sampling second light on Road {key}'
+    )
+    return uniform_sample_polyline(
+        roads[key],
+        num_candidates,
+        height=height,
+        exclude_xy=first_light_xy,
+        min_distance_m=min_distance_m,
+    )
+
+
 def sample_second_light_candidates_by_attack_loss(
     attack_loss,
     reference_boundary_pts,

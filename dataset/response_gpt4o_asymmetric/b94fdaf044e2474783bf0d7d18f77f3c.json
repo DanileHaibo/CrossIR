@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "fork",
-        "reasoning": "In this scene, the left boundary continues straight while the right boundary curves noticeably to the right, creating a fork-like divergence. The map visualization confirms the divergence at multiple points on the right boundary, as indicated by the green dots. The camera images show the real-world appearance of the road with a clear divergence region highlighted in the red box. This geometric setup indicates a classic asymmetric fork pattern, which can influence navigation decisions by requiring the ego vehicle to choose a path at the fork point."
-    }
-}

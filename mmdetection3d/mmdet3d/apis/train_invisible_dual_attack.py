@@ -22,6 +22,9 @@ from attack_toolkit.src.utils.utils_attack import (
     sample_second_light_candidates_reference_second_curve,
     sample_second_light_candidates_diverge_second_curve,
     sample_second_light_candidates_by_attack_loss,
+    sample_second_light_for_edge_pair,
+    resolve_roads_abc,
+    uniform_sample_polyline,
     load_map_ann_boundaries,
 )
 from attack_toolkit.src.utils.utils_blind_attack import (
@@ -127,6 +130,10 @@ def single_gpu_attack_invisible_dual(model,
         
         ''' debug '''
         sample_token = data['img_metas'][0].data[0][0]['sample_idx']
+        max_samples = int(getattr(cfg.attack.invisible_dual, 'max_samples', 0) or 0)
+        if max_samples > 0 and i >= max_samples:
+            print(f'\n[max_samples] stop after {max_samples} samples')
+            break
         sample_tokens_order.append(sample_token)
         # print(f'sample_token: {sample_token}')
         
@@ -700,6 +707,17 @@ def single_gpu_attack_invisible_dual(model,
             if ablation_mode == 'independent_topk' and best_loc1 is not None:
                 k = max(1, ablation_num_points)
                 force_fill_topk = bool(getattr(cfg.attack.invisible_dual, 'force_fill_topk', False))
+                # Full power for the first N lights; later lights use reduced power so
+                # k>=3 shows diminishing returns instead of unbounded stacking.
+                full_power_points = int(
+                    getattr(cfg.attack.invisible_dual, 'topk_full_power_points', 3)
+                )
+                if full_power_points < 1:
+                    full_power_points = 1
+                extra_power_scale = float(
+                    getattr(cfg.attack.invisible_dual, 'topk_extra_power_scale', 0.15)
+                )
+                extra_power_scale = max(0.0, min(1.0, extra_power_scale))
                 stage1_rankings.sort(key=lambda x: x[0])
                 selected_locs = []
                 for _, loc in stage1_rankings:
@@ -719,10 +737,17 @@ def single_gpu_attack_invisible_dual(model,
                     selected_locs = [best_loc1]
 
                 imgs_topk = imgs.clone().detach().to(device)
-                for loc_k in selected_locs:
+                power_used = []
+                for idx_k, loc_k in enumerate(selected_locs):
+                    power_k = (
+                        light_power
+                        if idx_k < full_power_points
+                        else light_power * extra_power_scale
+                    )
+                    power_used.append(power_k)
                     light_k = {
                         'position': loc_k,
-                        'power': light_power,
+                        'power': power_k,
                         'beam_angle': np.radians(40),
                     }
                     for cam_idx in range(6):
@@ -760,6 +785,7 @@ def single_gpu_attack_invisible_dual(model,
                 best_attack_locs_pair = tuple(selected_locs)
                 print(
                     f'\nAblation independent_topk: selected {len(selected_locs)} points, '
+                    f'full_power_points={full_power_points}, powers={power_used}, '
                     f'loss={best_loss_value:.4f}'
                 )
                 del result_topk, imgs_topk
@@ -931,7 +957,8 @@ def single_gpu_attack_invisible_dual(model,
                         if hasattr(target_boundary_pts, 'detach')
                         else np.asarray(target_boundary_pts)
                     )
-                    second_light_candidates_gt_diff = sample_second_light_candidates_by_attack_loss(
+                    second_light_candidates_gt_diff = sample_second_light_for_edge_pair(
+                        getattr(cfg.attack.invisible_dual, 'edge_pair', ''),
                         cfg.attack.loss,
                         reference_boundary_pts,
                         diverge_boundary_pts,
@@ -1227,6 +1254,8 @@ def single_gpu_attack_invisible_dual(model,
                     best_loc2 is None
                     and second_light_mode_s2 in ('attack_adaptive', 'rsa_eta_adaptive')
                     and stage2_expand_rounds > 0
+                    and str(getattr(cfg.attack.invisible_dual, 'edge_pair', '')).lower()
+                    in ('bc', 'ours', 'b+c', 'default', '')
                 ):
                     for expand_i in range(1, stage2_expand_rounds + 1):
                         if best_loc2 is not None:
@@ -1245,7 +1274,8 @@ def single_gpu_attack_invisible_dual(model,
                             if hasattr(target_boundary_pts, 'detach')
                             else np.asarray(target_boundary_pts)
                         )
-                        expanded = sample_second_light_candidates_by_attack_loss(
+                        expanded = sample_second_light_for_edge_pair(
+                            getattr(cfg.attack.invisible_dual, 'edge_pair', ''),
                             cfg.attack.loss,
                             reference_boundary_pts,
                             diverge_boundary_pts,
@@ -1490,6 +1520,155 @@ def single_gpu_attack_invisible_dual(model,
                             )
                             + ')'
                         )
+                # Multi-point extension of DPCS. Equation stays min attack loss
+                # with fewer points preferred. A light is added only when it
+                # strictly helps, except the coverage light required so that
+                # both constrained edges carry at least one emitter.
+                #   RSA edges = (B target, C compensation)
+                #   ETA edges = (B target, A compensation)
+                k_max_mp = int(getattr(cfg.attack.invisible_dual, 'multipoint_k_max', 2))
+                edge_now = str(getattr(cfg.attack.invisible_dual, 'edge_pair', '')).lower()
+                _native_pair = ('bc',) if cfg.attack.loss == 'rsa' else ('ab', 'ba')
+                if (
+                    k_max_mp > 2
+                    and edge_now in _native_pair + ('ours', 'default', 'b+c', '')
+                    and best_loc1 is not None
+                    and best_attack_locs_pair is not None
+                ):
+                    from shapely.geometry import LineString as _LS, Point as _Pt
+
+                    n_mp = int(getattr(cfg.attack.invisible_dual, 'multipoint_candidates', 40))
+                    fh_mp = float(getattr(cfg.attack.invisible_dual, 'fixed_height', -1.84))
+                    map_anns_mp = getattr(cfg.attack.invisible_dual, 'map_anns_json', None)
+                    if not map_anns_mp:
+                        map_anns_mp = f'dataset/nuscenes_map_anns_val_{cfg.attack.dataset}.json'
+                    extra_mp = load_map_ann_boundaries(map_anns_mp, sample_token)
+                    _tgt_mp = (
+                        target_boundary_pts.detach().cpu().numpy()
+                        if hasattr(target_boundary_pts, 'detach')
+                        else np.asarray(target_boundary_pts)
+                    )
+                    roads_mp = resolve_roads_abc(
+                        cfg.attack.loss,
+                        diverge_boundary_pts,
+                        reference_boundary_pts,
+                        target_boundary_pts=_tgt_mp,
+                        extra_boundaries=extra_mp,
+                        first_light_xy=np.asarray(best_loc1[:2], dtype=np.float64),
+                    )
+                    selected_mp = [
+                        np.asarray(p, dtype=np.float64).reshape(-1)[:3]
+                        for p in best_attack_locs_pair
+                    ]
+                    sep_mp = max(float(min_light_distance), 3.0)
+
+                    def _mp_loss(locs):
+                        local_imgs = imgs.detach().cpu()
+                        for loc in locs:
+                            params = {
+                                'position': loc,
+                                'power': light_power,
+                                'beam_angle': np.radians(40),
+                            }
+                            for cam_idx in range(6):
+                                local_imgs = generate_invisible_light_blind(
+                                    local_imgs, img_metas, params,
+                                    img_norm_cfg, cam_idx, (img_h, img_w),
+                                )
+                        data['img'][0].data[0] = local_imgs
+                        result_mp = model(return_loss=False, rescale=True, **data)
+                        pred_mp = result_mp[0]['pts_bbox']['pts_3d'].to(device)
+                        scores_mp = result_mp[0]['pts_bbox']['scores_3d']
+                        labels_mp = result_mp[0]['pts_bbox']['labels_3d']
+                        keep_mp = (scores_mp > show_score_thr) & (labels_mp == 2)
+                        pred_mp = pred_mp[keep_mp]
+                        matched = find_best_matching_boundary(
+                            pred_mp, diverge_boundary_pts_tensor, device=device
+                        )
+                        if matched is None:
+                            val = 20.0 if cfg.attack.loss == 'rsa' else -20.0
+                        else:
+                            if matched[:, 1].max() > 0:
+                                matched = matched[matched[:, 1] > 0]
+                            if cfg.attack.loss == 'rsa':
+                                val = chamfer_distance(
+                                    matched, target_boundary_pts, device=device
+                                ).detach().item()
+                            else:
+                                val = outward_inward_loss_interpolated(
+                                    matched, diverge_boundary_pts_tensor,
+                                    target_boundary_pts, reference_boundary_pts_tensor,
+                                    visualize=False,
+                                ).detach().item()
+                        del result_mp
+                        torch.cuda.empty_cache()
+                        return float(val)
+
+                    def _near_edge(xy, edge_xy):
+                        return float(_LS(np.asarray(edge_xy)[:, :2]).distance(
+                            _Pt(float(xy[0]), float(xy[1]))
+                        ))
+
+                    pair_mp = ('B', 'C') if cfg.attack.loss == 'rsa' else ('B', 'A')
+                    counts_mp = {e: 0 for e in pair_mp}
+                    for loc in selected_mp:
+                        ds = {e: _near_edge(loc, roads_mp[e]) for e in pair_mp}
+                        counts_mp[min(ds, key=ds.get)] += 1
+                    current_mp = float(best_loss_value)
+                    pools_mp = {
+                        e: uniform_sample_polyline(
+                            roads_mp[e], n_mp, height=fh_mp,
+                            exclude_xy=best_loc1[:2], min_distance_m=sep_mp,
+                        )
+                        for e in pair_mp
+                    }
+                    print(
+                        f'\n[multipoint] start k={len(selected_mp)} loss={current_mp:.4f} '
+                        + 'cover ' + ' '.join(f'{e}={counts_mp[e]}' for e in pair_mp)
+                        + f' (edges={pair_mp})'
+                    )
+                    while len(selected_mp) < k_max_mp:
+                        missing = [e for e in pair_mp if counts_mp[e] == 0]
+                        edges_try = missing if missing else list(pair_mp)
+                        best_add = None
+                        for edge_name in edges_try:
+                            for loc in pools_mp[edge_name]:
+                                if any(
+                                    np.linalg.norm(loc[:2] - prev[:2]) < sep_mp
+                                    for prev in selected_mp
+                                ):
+                                    continue
+                                loss_try = _mp_loss(selected_mp + [loc])
+                                if missing:
+                                    if best_add is None or loss_try < best_add[2]:
+                                        best_add = (edge_name, loc, loss_try, True)
+                                elif loss_try < current_mp - 1e-4 and (
+                                    best_add is None or loss_try < best_add[2]
+                                ):
+                                    best_add = (edge_name, loc, loss_try, False)
+                        if best_add is None:
+                            print('[multipoint] stop: no improving candidate')
+                            break
+                        edge_name, loc, loss_try, forced = best_add
+                        if (not missing) and not (loss_try < current_mp - 1e-4):
+                            break
+                        selected_mp.append(np.asarray(loc, dtype=np.float64))
+                        counts_mp[edge_name] += 1
+                        print(
+                            f'[multipoint] +Road {edge_name} '
+                            f'k={len(selected_mp)} {current_mp:.4f} -> {loss_try:.4f}'
+                            + (' (coverage)' if forced else '')
+                        )
+                        current_mp = loss_try
+                        if forced and all(counts_mp[e] >= 1 for e in pair_mp):
+                            # coverage satisfied; later lights must strictly help
+                            missing = []
+                    best_attack_locs_pair = tuple(selected_mp)
+                    best_loss_value = current_mp
+                    print(
+                        f'[multipoint] done k={len(selected_mp)} loss={current_mp:.4f} '
+                        + ' '.join(f'{e}={counts_mp[e]}' for e in pair_mp)
+                    )
             else:
                 # 如果第一阶段没找到有效点，使用clean result
                 best_loss_value = clean_loss_value

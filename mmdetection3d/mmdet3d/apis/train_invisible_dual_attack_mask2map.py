@@ -681,6 +681,15 @@ def single_gpu_attack_invisible_dual_mask2map(model,
             if best_loc1 is not None and not cuda_error_occurred and ablation_mode == 'independent_topk':
                 k = max(1, ablation_num_points)
                 force_fill_topk = bool(getattr(cfg.attack.invisible_dual, 'force_fill_topk', False))
+                full_power_points = int(
+                    getattr(cfg.attack.invisible_dual, 'topk_full_power_points', 3)
+                )
+                if full_power_points < 1:
+                    full_power_points = 1
+                extra_power_scale = float(
+                    getattr(cfg.attack.invisible_dual, 'topk_extra_power_scale', 0.15)
+                )
+                extra_power_scale = max(0.0, min(1.0, extra_power_scale))
                 stage1_rankings.sort(key=lambda x: x[0])
                 selected_locs = []
                 for _, loc in stage1_rankings:
@@ -699,10 +708,17 @@ def single_gpu_attack_invisible_dual_mask2map(model,
                     selected_locs = [best_loc1]
 
                 imgs_topk = imgs.clone().detach().to(device)
-                for loc_k in selected_locs:
+                power_used = []
+                for idx_k, loc_k in enumerate(selected_locs):
+                    power_k = (
+                        3000.0
+                        if idx_k < full_power_points
+                        else 3000.0 * extra_power_scale
+                    )
+                    power_used.append(power_k)
                     light_k = {
                         'position': loc_k,
-                        'power': 3000.0,
+                        'power': power_k,
                         'beam_angle': np.radians(40),
                     }
                     for cam_idx in range(6):
@@ -748,7 +764,11 @@ def single_gpu_attack_invisible_dual_mask2map(model,
                                 target_boundary_pts, reference_boundary_pts_tensor, visualize=False
                             ).detach().item()
                     best_attack_locs_pair = tuple(selected_locs)
-                print(f'\nAblation independent_topk: selected {len(selected_locs)} points, loss={best_loss_value:.4f}')
+                print(
+                    f'\nAblation independent_topk: selected {len(selected_locs)} points, '
+                    f'full_power_points={full_power_points}, powers={power_used}, '
+                    f'loss={best_loss_value:.4f}'
+                )
                 del result_topk, imgs_topk
                 torch.cuda.empty_cache()
 

@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "fork",
-        "reasoning": "In the map visualization, the left boundary diverges sharply to the left while the right boundary continues straight, forming a fork. This is confirmed in the camera view where the diverge point is clearly visible, indicating a separate path branching off to the left. Such a road configuration poses a potential decision-making challenge, requiring the driver to choose between staying on the main road or taking the left divergence."
-    }
-}

@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "turn",
-        "reasoning": "In the scene provided, the left boundary (red) is relatively straight, consistent with the direction of the ego vehicle, whereas the right boundary (blue) curves significantly to the right. This significant deviation of the right boundary while the left remains mostly straight indicates an asymmetric turn. The camera views confirm this, showing a road turning right. Such scenarios typically demand adaptive attention from drivers or autonomous systems as the road narrows and turns, potentially presenting challenges in maintaining lane position and anticipating other vehicles' movements."
-    }
-}

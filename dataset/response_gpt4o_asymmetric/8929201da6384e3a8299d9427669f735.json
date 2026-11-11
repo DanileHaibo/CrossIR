@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "turn",
-        "reasoning": "In the map visualization, the left boundary is straight, while the right boundary curves sharply to the right, creating an asymmetric turn. This turn can be considered significant given the diverge points marked along the curve, indicating a distinct change in direction. The camera images confirm this geometry with visible curving of the road to the right in the highlighted region. Such a turn requires careful navigation from the driver and may necessitate speed adjustment to safely handle the curve."
-    }
-}

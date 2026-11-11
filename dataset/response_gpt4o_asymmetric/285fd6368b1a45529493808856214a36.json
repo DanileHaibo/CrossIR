@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "turn",
-        "reasoning": "In the map visualization, the right boundary displays a significant divergence with a clear turning pattern, while the left boundary remains mostly straight. This creates a noticeable asymmetry. The diverge points along the right boundary further indicate that it veers more than the left side. The camera images confirm this pattern by showing the turn occurring primarily along the right lane. This configuration impacts driving decisions by requiring attention to changing road dynamics, particularly on the right side, where the potential for lane changes or merging traffic may require vigilance."
-    }
-}

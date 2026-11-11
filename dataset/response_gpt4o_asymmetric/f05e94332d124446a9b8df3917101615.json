@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "road_type": "fork",
-        "reasoning": "The left boundary diverges sharply to the left, indicating a branching off, while the right boundary continues straight. This forms an asymmetric fork pattern. The camera view confirms the divergence on the left side. This layout is typical of a lane splitting scenario where the vehicle needs to decide which path to take. The right path is the main continuation, while the left path branches off, potentially leading to a different area. The asymmetry requires careful attention to avoid unintended lane departure."
-    }
-}

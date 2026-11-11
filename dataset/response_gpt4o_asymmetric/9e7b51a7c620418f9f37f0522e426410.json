@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "turn",
-        "reasoning": "The right boundary shows a series of sharp curves and protrusions that do not have a mirrored behavior on the left side, which remains straight. These changes create an asymmetric pattern. This scenario indicates a complex path to navigate on the right, such as a series of turns or lane changes. This asymmetry requires careful attention for safe navigation, particularly on the right side where road geometry varies significantly."
-    }
-}

@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "turn",
-        "reasoning": "The left boundary curves gently to the left, while the right boundary takes a sharp right turn. This creates clear asymmetry as the right boundary diverges significantly, indicating a right-turn in the road. This divergence requires careful navigation, especially in adverse weather conditions as seen in the camera images, to avoid confusion or missing the turn."
-    }
-}

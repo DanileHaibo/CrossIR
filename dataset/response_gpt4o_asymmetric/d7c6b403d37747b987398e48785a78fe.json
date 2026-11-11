@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "turn",
-        "reasoning": "In the provided map view, the left boundary remains mostly straight while the right boundary exhibits a distinct rightward turn. This results in asymmetry as one side maintains its course and the other curves. This pattern is confirmed in the camera view, where the road veers right. Such turns require careful navigation to maintain lane discipline, especially in inclement weather like the observed rainy conditions, which can decrease visibility and road traction."
-    }
-}

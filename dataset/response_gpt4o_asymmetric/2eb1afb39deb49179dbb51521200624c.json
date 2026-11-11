@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "fork",
-        "reasoning": "The right boundary shows significant divergence, curving sharply to create a clear fork while the left boundary continues straight. This is confirmed in the camera images where the road forks, creating a potential decision point. The diverge points marked in green further indicate this divergence. Such sharp divergence can pose challenges for navigation, requiring the driver to choose a path quickly and adjust speed and steering accordingly."
-    }
-}

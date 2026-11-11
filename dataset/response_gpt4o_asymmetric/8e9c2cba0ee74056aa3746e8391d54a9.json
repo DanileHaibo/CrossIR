@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "turn",
-        "reasoning": "The left boundary diverges sharply to the left, while the right boundary starts straight and then slightly curves, indicating an uneven geometry. The divergence is marked by the diverge points on the left boundary, indicating a left turn. The camera images corroborate this with visual confirmation of the left turn setup. This creates an asymmetry due to one side turning while the other remains relatively straight. This road pattern requires careful attention as it might pose navigational challenges, particularly with regard to yielding to oncoming traffic from the diverging path."
-    }
-}

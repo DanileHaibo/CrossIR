@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "turn",
-        "reasoning": "The left boundary follows a relatively straight path, while the right boundary diverges significantly outward and curves to the right. This creates a noticeable asymmetry typical of a turn or lane expansion scenario, where the right lane extends or curves more than the left. The diverge points and the highlighted region in the camera view coincide with this observation, indicating a turn on the right side which could require careful navigation to avoid entering the diverging path unintentionally. The right camera image also shows the road curving with potential lane divergence, confirming this assessment."
-    }
-}

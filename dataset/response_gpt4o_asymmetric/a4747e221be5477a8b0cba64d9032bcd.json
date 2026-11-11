@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "turn",
-        "reasoning": "In the provided scene, the left boundary remains straight while the right boundary diverges sharply to the right, indicating an asymmetric turn. The diverge points show the distinct change in the right boundary, forming a right turn path, whereas the left boundary continues without deviation. This asymmetry could affect driving decisions, requiring additional caution in navigating the right turn while monitoring both lanes for other vehicles."
-    }
-}

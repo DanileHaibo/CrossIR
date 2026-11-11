@@ -9,47 +9,26 @@ dist/
 build/
 *.egg
 
-# Model checkpoints
+# Model checkpoints (download separately)
 ckpts/
 *.pth
-*.pkl
 *.ckpt
 
-# Datasets
-data
-data/
-dataset/
-*.h5
-*.hdf5
-
-# IDE
+# IDE / OS
 .vscode/
 .idea/
 *.swp
 *.swo
 *~
-
-# OS
 .DS_Store
 Thumbs.db
 
-# Logs
+# Logs / temp
 *.log
 logs/
-
-# Temporary files
 *.tmp
 *.temp
 .cache/
-
-# Build artifacts
-*.egg-info/
-build/
-dist/
-*.so
-*.o
-
-# Jupyter
 .ipynb_checkpoints/
 *.ipynb
 
@@ -59,48 +38,57 @@ venv/
 env/
 ENV/
 
-# Attack results and outputs
-dataset/maptr-bevpool/
-result/
-results/
-outputs/
+# Heavy local data & experiment outputs (not for git)
+/data/
+/result/
+/results/
+/outputs/
+/archive/
+TSS.tar.gz
+MultiAngleBlind-core.zip
+*.zip
+*.tar.gz
+
+# Ignore dataset by default; keep only asymmetric mainline metadata below
+/dataset/**
+!/dataset/scenes_asymmetric/
+!/dataset/scenes_asymmetric/*.json
+!/dataset/goal_states_asymmetric_lanelet2/
+!/dataset/goal_states_asymmetric_lanelet2/**
+!/dataset/diverge_route_centerlines_asymmetric/
+!/dataset/diverge_route_centerlines_asymmetric/**
+!/dataset/nuscenes_map_anns_val_asymmetric.json
+!/dataset/nuscenes_infos_temporal_val_maptr_asymmetric.pkl
+!/dataset/sample_tokens_asymmetric.txt
+
+# Pickle checkpoints elsewhere still ignored; allow the one infos file above
+*.pkl
+!/dataset/nuscenes_infos_temporal_val_maptr_asymmetric.pkl
 
 # Geometric kernel attention build artifacts
 projects/mmdet3d_plugin/maptr/modules/ops/geometric_kernel_attn/build/
 projects/mmdet3d_plugin/maptr/modules/ops/geometric_kernel_attn/dist/
 projects/mmdet3d_plugin/maptr/modules/ops/geometric_kernel_attn/*.egg-info/
 
-# MGMap specific ignores
-external_models/MGMap/test/
-external_models/MGMap/**/build/
-external_models/MGMap/**/dist/
-external_models/MGMap/**/__pycache__/
-external_models/MGMap/**/*.pyc
-external_models/MGMap/**/*.o
-external_models/MGMap/**/*.so
-external_models/MGMap/ckpts/
-external_models/MGMap/checkpoints/
+# External model local artifacts
+external_models/**/test/
+external_models/**/build/
+external_models/**/dist/
+external_models/**/__pycache__/
+external_models/**/*.pyc
+external_models/**/*.o
+external_models/**/*.so
+external_models/**/ckpts/
+external_models/**/checkpoints/
+external_models/**/work_dirs/
 
-# DAMap specific ignores
-external_models/DAMap/test/
-external_models/DAMap/**/build/
-external_models/DAMap/**/dist/
-external_models/DAMap/**/__pycache__/
-external_models/DAMap/**/*.pyc
-external_models/DAMap/**/*.o
-external_models/DAMap/**/*.so
-external_models/DAMap/ckpts/
-external_models/DAMap/checkpoints/
-external_models/DAMap/work_dirs/
+# Generated figures / case galleries
+figs/cases_*/
+figs/**/*.png
+figs/**/*.pdf
+!figs/lidar_car.png
 
-# Mask2Map specific ignores
-external_models/Mask2Map/test/
-external_models/Mask2Map/**/build/
-external_models/Mask2Map/**/dist/
-external_models/Mask2Map/**/__pycache__/
-external_models/Mask2Map/**/*.pyc
-external_models/Mask2Map/**/*.o
-external_models/Mask2Map/**/*.so
-external_models/Mask2Map/ckpts/
-external_models/Mask2Map/checkpoints/
-external_models/Mask2Map/work_dirs/
+# Local notes / summaries (not needed to run)
+RESULTS_SUMMARY.md
+experiment_results_summary.md
+CORE_PACK_README.md

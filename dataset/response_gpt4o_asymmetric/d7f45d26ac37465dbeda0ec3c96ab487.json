@@ -1,7 +1,0 @@
-{
-  "classification": "asymmetric",
-  "details": {
-    "asymmetry_type": "fork",
-    "reasoning": "In the provided scene, the left boundary remains straight, while the right boundary sharply diverges to the right, creating a fork. This configuration suggests a significant geometry change affecting only one side of the road. The boundaries clearly do not mirror each other, leading to the asymmetric classification. The right side's diverging boundary is emphasized by the presence of diverge points, which indicates a critical point where lane choice matters. In terms of safety, this geometry could potentially confuse drivers who are not expecting such a sudden lane separation, especially in poor visibility conditions."
-  }
-}

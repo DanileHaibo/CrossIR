@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "turn",
-        "reasoning": "In the given scene, the left boundary remains relatively straight, while the right boundary curves significantly to the right as it proceeds, creating an asymmetric road structure. The diverge points identified on the right boundary indicate a notable change in the roadway, guiding it away from the current path. This type of layout resembles a 'turn' as the right boundary curves away from the straight path of the left boundary. The camera image confirms significant right-side road features with boundaries curving away, supporting the right-side maneuver on the road. This asymmetry demands careful navigation as the right boundary alters driving path expectations, potentially impacting vehicle path planning and lane-keeping operations."
-    }
-}

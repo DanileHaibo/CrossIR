@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "turn",
-        "reasoning": "The left boundary diverges and curves sharply, indicating a left turn while the right boundary continues in a relatively straight path. This asymmetry creates a turn scenario where the diverging left boundary needs careful attention to navigate the turn safely. The camera view confirms the presence of a turning point where the road branches off to the left."
-    }
-}

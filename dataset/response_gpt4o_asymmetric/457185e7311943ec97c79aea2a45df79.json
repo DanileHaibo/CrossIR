@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "turn",
-        "reasoning": "The right boundary diverges significantly and forms a curve creating a potential turn, while the left boundary continues straight. This creates an asymmetric geometry with a distinct change in road structure on the right side. The camera images corroborate this by showing the diverging path on the right, confirming a potential turn scenario. This asymmetry requires special attention to navigation and vehicle control to ensure safe passage through the turn."
-    }
-}

@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "lane merging",
-        "reasoning": "In the given scene, the right boundary shows a complex path with several bends and merges towards the center, while the left boundary continues in a more linear and consistent manner. The diverging points primarily occur on the right boundary, indicating a lane merging scenario. The right boundary complexity could pose safety considerations, especially with navigation through potential obstacles or traffic besides the diverging lanes. This asymmetry can impact driving decisions, especially maintaining a safe distance from the merging paths."
-    }
-}

@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "turn",
-        "reasoning": "The left boundary diverges significantly to the left, forming a distinct curve, while the right boundary continues straight. This creates an asymmetric road structure characterized by a turn on one side. The camera images confirm this view, showing a pathway diverging to the left off the main road. This configuration may present a decision point for drivers or autonomous vehicles, indicating a need for lane maintenance or preparation for entering the side road. Such geometry requires attention to prevent unintentional lane departure or confusion, especially in urban settings with pedestrian areas."
-    }
-}

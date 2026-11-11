@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "turn",
-        "reasoning": "In the presented scene, the right boundary diverges to the right, increasing the space between it and the left boundary, which continues on a straighter path. This creates an asymmetric road layout with a notable rightward turn. Such geometry could present a challenge to navigation systems, as the road widens on one side, potentially leading to confusing visual cues if not properly interpreted. Drivers and autonomous systems must prepare for lane shifts and possible changes in traffic patterns due to the divergence of the right boundary."
-    }
-}

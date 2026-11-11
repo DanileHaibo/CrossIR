@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "fork",
-        "reasoning": "In the map visualization, the left boundary diverges sharply to the left at the marked diverge points, while the right boundary continues relatively straight. This creates a fork, as the left boundary forms a distinct path separate from the right. The camera images corroborate this observation, showing a left turn opportunity diverging from the main road. This fork could pose a potential decision point for drivers, affecting navigation safety by requiring careful attention to the leftward path option."
-    }
-}

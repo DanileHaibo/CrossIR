@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "turn",
-        "reasoning": "In the analyzed scene, the right boundary curves significantly to the right while the left boundary continues straight. The divergence of the right boundary, highlighted by the diverge points, indicates a right turn. This creates an asymmetry as one boundary changes direction while the other remains unchanged. From the provided camera views, the right-side road clearly curves, confirming this geometric change. Such a setup requires careful navigation, especially if the intention is to continue straight, ensuring proper lane alignment."
-    }
-}

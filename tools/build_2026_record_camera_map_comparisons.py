@@ -32,6 +32,11 @@ def parse_args():
     )
     parser.add_argument("--jpeg-quality", type=int, default=90)
     parser.add_argument("--max-samples", type=int, default=0)
+    parser.add_argument(
+        "--models",
+        default="maptr,mgmap,damap",
+        help="Comma-separated map subdirectories to render.",
+    )
     return parser.parse_args()
 
 
@@ -103,7 +108,11 @@ def main():
     with (record_root / "maptr_record_infos.pkl").open("rb") as f:
         infos = pickle.load(f)["infos"]
 
-    models = ("maptr", "mgmap", "damap")
+    models = tuple(
+        model.strip()
+        for model in args.models.split(",")
+        if model.strip()
+    )
     counts = {model: 0 for model in models}
     limit = min(len(infos), args.max_samples) if args.max_samples > 0 else len(infos)
     for index, info in enumerate(infos[:limit]):

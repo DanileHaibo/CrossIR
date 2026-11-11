@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "turn",
-        "reasoning": "The map shows the right boundary diverging and curving to the right while the left boundary continues straight. This indicates an asymmetric turn to the right. The camera views confirm this, showing a bus on the left and a road on the right curving away from the path, matching the map’s directional indications."
-    }
-}

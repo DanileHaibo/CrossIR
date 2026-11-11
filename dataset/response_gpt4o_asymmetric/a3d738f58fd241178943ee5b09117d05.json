@@ -1,7 +1,0 @@
-{
-    "classification": "asymmetric",
-    "details": {
-        "asymmetry_type": "fork",
-        "reasoning": "In this scene, the left boundary curves noticeably to the left, while the right boundary continues relatively straight with less deviation. This creates a fork-type divergence. The diverge point is marked on the left boundary, confirming the fork. The camera view also supports this as it shows a clear path veering to the left, which aligns with the map data indicating a leftward turn."
-    }
-}
