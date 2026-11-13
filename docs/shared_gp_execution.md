@@ -40,7 +40,9 @@ actual coverage, and per-query diagnostics before comparing historical numbers.
   credentials. Large-file SSH transfer has been slow and is not yet verified complete.
 - The initial Torch 1.9 download stalled; it was stopped in favor of building
   MMCV 1.4 against the existing Torch 1.11 in an isolated environment. Environment
-  compilation remains unverified; do not describe this as a working MapTR setup.
+  compilation failed: Torch 1.11 removed THC/THC.h used by MMCV 1.4. The setup
+  script now reinstates the repository's Torch 1.9.1 / MMCV 1.4 wheel pair.
+  The corrected environment is not yet verified; this is not a working MapTR setup.
 - Official Google Drive checkpoint download failed via gdown; the official content
   domain also timed out. No usable model weights or measured MapTR results exist yet.
 - Geometry-only audit finds four RSA samples outside the current domain rule;
