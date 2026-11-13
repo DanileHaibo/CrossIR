@@ -43,6 +43,29 @@ class SearchTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             opt.tell(opt.records[0]['points'],0,42)
 
+    def test_impossible_allocation_preserves_random_state(self):
+        old=SharedGP(lambda p: False,seed=19)
+        fast=SharedGP(lambda p: False,seed=19,boundary_lengths=(1.,4.4),min_spacing=3.)
+        old.rng.normal();fast.rng.normal()  # Also preserve the cached Gaussian variate.
+        for allocation in old.allocations:
+            self.assertIsNone(old.sample(allocation))
+            self.assertIsNone(fast.sample(allocation))
+            a,b=old.rng.get_state(),fast.rng.get_state()
+            self.assertEqual(a[0],b[0]);np.testing.assert_array_equal(a[1],b[1])
+            self.assertEqual(a[2:],b[2:])
+
+    def test_fast_rejection_preserves_complete_proposals(self):
+        feasible=lambda p: sum(b==1 for b,_ in p)<3
+        old=SharedGP(feasible,seed=5,candidates_per_allocation=2)
+        fast=SharedGP(feasible,seed=5,candidates_per_allocation=2,
+                      boundary_lengths=(20.,4.4),min_spacing=3.)
+        old.ref=fast.ref=3.
+        for query in range(1,40):
+            a,b=old.ask(),fast.ask()
+            self.assertEqual(a,b)
+            loss=sum((s-.4)**2 for _,s in a)-len(a)*.1
+            old.tell(a,loss,query);fast.tell(b,loss,query)
+
 
 if __name__=='__main__':
     unittest.main()

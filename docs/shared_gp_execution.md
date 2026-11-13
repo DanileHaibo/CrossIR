@@ -177,3 +177,38 @@ must remain gated until ETA completes. For the already-loaded first manager,
 `tools/guard_shared_gp_parents.py` enforces that gate on failure without changing
 its loaded code or replaying any work. The running manager's source is separately
 recorded as `2541770`; subsequent source commits do not alter that process.
+
+## Equivalent sampler performance repair and exact-counter resume
+
+RSA token `9454ea23d85241468b8757a0bd89964d` has a 4.4368 m compensation curve.
+Three sources at pairwise distance >=3 m require at least 6 m of arc length.
+The initial sampler nevertheless spent 1000 attempts per pool draw on that
+impossible allocation. Evaluation itself remained about 0.5 s; sampling dominated.
+
+The repair skips only allocations ruled out by that necessary arc-length bound,
+with a conservative numeric margin, and advances exactly the same uniform RNG
+draws as all 1000 failed attempts. Tests compare complete RNG state (including a
+cached Gaussian variate), initialization, and subsequent GP acquisition proposals.
+All seven tests pass locally; they are required again in the server environment
+before resuming. Feasible allocations, proposals, losses, spacing, K/Q and seeds
+are unchanged. Existing GT exports are preserved during cached-frame replay.
+
+The old RSA process was stopped between evaluations at query **113**, with no
+pending evaluation. Its state and trace were copied under `logs/rsa_sampler_pause/`.
+`tools/resume_shared_gp_rsa.py` resumes those exact counters. The stopped process
+must never be continued; it is retired only after the replacement finishes and
+the full planning caches are ready. No already-completed frame/query is repeated.
+
+`search_manifest.json` retains the initial/base source `2e465a6`. The separate
+`logs/rsa_sampler_execution_segment.json` records the performance-overlay Git SHA,
+actual changed-file hashes, paused counter and continuation command/status. This
+is an explicit base-plus-overlay provenance record, not a claim that later RSA
+queries ran unmodified source. ETA remains on its already-loaded initial source.
+The frozen planning manager stays at `2541770` and keeps its existing case inputs.
+
+After cache publication, the resume controller retires the old waiting serial
+wrapper and acquires its lock. It retains the wrapper's handover status/log, then
+runs only the original six cached planner aggregations and the full audit. Its
+completion state requires all six 100-frame results; an intentional wrapper
+handover is distinct from a failed scientific model query. Progress is in
+`logs/shared_gp_rsa_resume_status.json`.

@@ -136,7 +136,8 @@ def single_gpu_attack_shared_gp(model, data_loader, cfg, out_dir, checkpoint_pat
             return all(np.linalg.norm(xyz[i][:2]-xyz[j][:2]) >= spacing
                        for i in range(len(xyz)) for j in range(i))
         scene_seed = (seed+int(hashlib.sha256(token.encode()).hexdigest()[:8],16)) % (2**32)
-        opt = SharedGP(feasible,seed=scene_seed,candidates_per_allocation=int(options.get('pool',128)))
+        opt = SharedGP(feasible,seed=scene_seed,candidates_per_allocation=int(options.get('pool',128)),
+                       boundary_lengths=[arc[-1] for arc in arcs],min_spacing=spacing)
         state_file = folder/'state.pt'
         state = dict(calls=0, best_predictions={}, clean=None, last_error=None, domain_mode=domain_mode)
         if state_file.exists():
@@ -226,8 +227,10 @@ def single_gpu_attack_shared_gp(model, data_loader, cfg, out_dir, checkpoint_pat
         gt_dir.mkdir(parents=True,exist_ok=True)
         boxes = data['gt_bboxes_3d'].data[0][0]
         labels = data['gt_labels_3d'].data[0][0]
-        (gt_dir/(token+'.json')).write_text(json.dumps(dict(
-            bboxes=[b.tolist() for b in boxes.fixed_num_sampled_points],labels=labels.tolist())))
+        gt_path = gt_dir/(token+'.json')
+        if not gt_path.exists():
+            gt_path.write_text(json.dumps(dict(
+                bboxes=[b.tolist() for b in boxes.fixed_num_sampled_points],labels=labels.tolist())))
     for q in (100,200,400):
         preds = [torch.load(str(root/'search'/token/('q%d'%q)/'prediction.pt'),map_location='cpu')
                  for token in observed]
