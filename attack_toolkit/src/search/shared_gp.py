@@ -40,7 +40,7 @@ def ei(mu, sd, threshold):
 
 class SharedGP:
     def __init__(self, feasible, seed=0, max_points=3, candidates_per_allocation=128,
-                 boundary_lengths=None, min_spacing=0.):
+                 boundary_lengths=None, min_spacing=0., boundary_diameter_bounds=None):
         if not 1 <= max_points <= 3:
             raise ValueError('max_points must be in [1, 3]')
         self.rng = np.random.RandomState(seed)
@@ -49,12 +49,15 @@ class SharedGP:
         self.pool_size = candidates_per_allocation
         self.allocations = [(t, k-t) for k in range(1, max_points+1) for t in range(k+1)]
         # Consecutive sources on a curve need at least (n-1)*spacing arc length.
+        # Its bounding-box diagonal also bounds every pair's separation.
         # A conservative margin avoids rejecting numerical boundary cases.
         self.impossible_allocations = set()
         if boundary_lengths is not None:
+            diameters = ([float('inf')]*len(boundary_lengths) if boundary_diameter_bounds is None
+                         else boundary_diameter_bounds)
             self.impossible_allocations = {a for a in self.allocations if any(
-                n > 1 and length < (n-1)*min_spacing-1e-9
-                for n, length in zip(a, boundary_lengths))}
+                n > 1 and (length < (n-1)*min_spacing-1e-9 or diameter < min_spacing-1e-9)
+                for n, length, diameter in zip(a, boundary_lengths, diameters))}
         self.records = []
         self.seen = set()
         self.gp = None

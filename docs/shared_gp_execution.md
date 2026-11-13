@@ -186,6 +186,7 @@ The initial sampler nevertheless spent 1000 attempts per pool draw on that
 impossible allocation. Evaluation itself remained about 0.5 s; sampling dominated.
 
 The repair skips only allocations ruled out by that necessary arc-length bound,
+or a bounding-box diagonal below the required pair distance (2.7371 m here),
 with a conservative numeric margin, and advances exactly the same uniform RNG
 draws as all 1000 failed attempts. Tests compare complete RNG state (including a
 cached Gaussian variate), initialization, and subsequent GP acquisition proposals.
@@ -212,3 +213,10 @@ runs only the original six cached planner aggregations and the full audit. Its
 completion state requires all six 100-frame results; an intentional wrapper
 handover is distinct from a failed scientific model query. Progress is in
 `logs/shared_gp_rsa_resume_status.json`.
+
+The real paused-state comparison also passed: identical next proposal and full
+RNG state at query 113, with proposal generation reduced from **13.67 s to
+0.049 s** in that diagnostic. This is a CPU sampling check, not extra model
+queries or a new performance comparison with the historical attack baseline.
+`tools/verify_sampler_equivalence.py` and the exported original sampler make this
+check reproducible; the resumed first proposal is checked against its hash.

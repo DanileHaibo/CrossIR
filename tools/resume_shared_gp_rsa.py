@@ -46,6 +46,9 @@ def main():
     old_pid = pause['pid']
     assert pause['no_pending_evaluation']
     assert Path('/proc/%d/stat'%old_pid).read_text().split()[2] == 'T'
+    proof = read(logs/'sampler_actual_state_equivalence.json')
+    assert proof['status'] == 'PASS' and proof['calls'] == pause['calls']
+    assert proof['optimized_module_sha256'] == sha('attack_toolkit/src/search/shared_gp.py')
     run = read(logs/'shared_gp_planning/run.json')
     controller, launcher = run['held_parents']
     base = read('dataset/maptr-bevpool/train_invisible_dual_rsa_asymmetric_shared_gp_k3_q400/search_manifest.json')['code']
@@ -54,6 +57,7 @@ def main():
                LD_PRELOAD='/usr/local/cuda-11.3/lib64/libcusparse.so.11')
     provenance = dict(base_code=base, performance_overlay=args.overlay_code,
                       resume_checkpoint=pause, started=time.time(), pid=os.getpid(),
+                      equivalence_proof=proof,
                       source_hashes={p: sha(p) for p in (
                           'attack_toolkit/src/search/shared_gp.py',
                           'mmdetection3d/mmdet3d/apis/train_shared_gp_attack.py',
@@ -78,6 +82,12 @@ def main():
         write(status, dict(phase='RSA_RESUMING', **provenance, command=command))
         with (logs/'shared_gp_rsa_resumed.log').open('w') as out:
             subprocess.run(command, env=env, stdout=out, stderr=subprocess.STDOUT, check=True)
+        folder = Path('dataset/maptr-bevpool/train_invisible_dual_rsa_asymmetric_shared_gp_k3_q400/search')/pause['token']
+        trace = (folder/'queries.jsonl').read_bytes()
+        assert trace.startswith((logs/'rsa_sampler_pause'/pause['token']/'queries_before_fix.jsonl').read_bytes())
+        next_row = json.loads(trace.splitlines()[pause['calls']])
+        point_tuple = tuple(tuple(p) for p in next_row['points'])
+        assert hashlib.sha256(repr(point_tuple).encode()).hexdigest() == proof['next_proposal_sha256']
         write(status, dict(phase='WAITING_FOR_PLANNING', **provenance))
         while True:
             planning = read(logs/'shared_gp_planning/status.json')

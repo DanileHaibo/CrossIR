@@ -137,7 +137,8 @@ def single_gpu_attack_shared_gp(model, data_loader, cfg, out_dir, checkpoint_pat
                        for i in range(len(xyz)) for j in range(i))
         scene_seed = (seed+int(hashlib.sha256(token.encode()).hexdigest()[:8],16)) % (2**32)
         opt = SharedGP(feasible,seed=scene_seed,candidates_per_allocation=int(options.get('pool',128)),
-                       boundary_lengths=[arc[-1] for arc in arcs],min_spacing=spacing)
+                       boundary_lengths=[arc[-1] for arc in arcs],min_spacing=spacing,
+                       boundary_diameter_bounds=[np.linalg.norm(np.ptp(edge[:,:2],axis=0)) for edge in domain])
         state_file = folder/'state.pt'
         state = dict(calls=0, best_predictions={}, clean=None, last_error=None, domain_mode=domain_mode)
         if state_file.exists():
