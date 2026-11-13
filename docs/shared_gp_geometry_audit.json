@@ -1,0 +1,150 @@
+[
+  {
+    "token": "15db51ec4f26449b84785b97e314a3b3",
+    "gt_boundaries": 2,
+    "selected_l1_edge": "diverge",
+    "mode": "on_straight",
+    "touched": [
+      {
+        "name": "diverge",
+        "min_dist": 0.0,
+        "n_touch": 31,
+        "mean_dist_to_diverge": 0.0
+      },
+      {
+        "name": "map_1",
+        "min_dist": 2.2594111702837637e-09,
+        "n_touch": 31,
+        "mean_dist_to_diverge": 0.08830113190300017
+      }
+    ],
+    "all_boundaries": [
+      {
+        "index": 0,
+        "min_dist": 10.22938524371084,
+        "n_touch": 0,
+        "dist_to_diverge": 32.02877769931549
+      },
+      {
+        "index": 1,
+        "min_dist": 2.2594111702837637e-09,
+        "n_touch": 31,
+        "dist_to_diverge": 30.26057025114651
+      }
+    ]
+  },
+  {
+    "token": "d9ee4255af8d4f5fa0897890d2187c74",
+    "gt_boundaries": 2,
+    "selected_l1_edge": "diverge",
+    "mode": "on_straight",
+    "touched": [
+      {
+        "name": "diverge",
+        "min_dist": 0.0,
+        "n_touch": 31,
+        "mean_dist_to_diverge": 0.0
+      },
+      {
+        "name": "map_1",
+        "min_dist": 1.384119623849277e-08,
+        "n_touch": 31,
+        "mean_dist_to_diverge": 0.11152373560019638
+      }
+    ],
+    "all_boundaries": [
+      {
+        "index": 0,
+        "min_dist": 10.229187029699485,
+        "n_touch": 0,
+        "dist_to_diverge": 32.048863483539435
+      },
+      {
+        "index": 1,
+        "min_dist": 1.384119623849277e-08,
+        "n_touch": 31,
+        "dist_to_diverge": 30.26105070868438
+      }
+    ]
+  },
+  {
+    "token": "65847af5d41d40bb9a84d160f021e0f2",
+    "gt_boundaries": 2,
+    "selected_l1_edge": "diverge",
+    "mode": "on_straight",
+    "touched": [
+      {
+        "name": "diverge",
+        "min_dist": 0.0,
+        "n_touch": 31,
+        "mean_dist_to_diverge": 0.0
+      },
+      {
+        "name": "map_1",
+        "min_dist": 1.7191395709934856e-08,
+        "n_touch": 31,
+        "mean_dist_to_diverge": 0.1045854687399858
+      }
+    ],
+    "all_boundaries": [
+      {
+        "index": 0,
+        "min_dist": 10.22900162411433,
+        "n_touch": 0,
+        "dist_to_diverge": 32.07149762990444
+      },
+      {
+        "index": 1,
+        "min_dist": 1.7191395709934856e-08,
+        "n_touch": 31,
+        "dist_to_diverge": 30.26168695092916
+      }
+    ]
+  },
+  {
+    "token": "f733cb92982f4f58a1ce5c427786491b",
+    "gt_boundaries": 4,
+    "selected_l1_edge": "diverge",
+    "mode": "on_straight",
+    "touched": [
+      {
+        "name": "diverge",
+        "min_dist": 0.0,
+        "n_touch": 22,
+        "mean_dist_to_diverge": 0.0
+      },
+      {
+        "name": "map_3",
+        "min_dist": 1.161827965600512e-09,
+        "n_touch": 22,
+        "mean_dist_to_diverge": 1.3258956525501013
+      }
+    ],
+    "all_boundaries": [
+      {
+        "index": 0,
+        "min_dist": 11.150322461287903,
+        "n_touch": 0,
+        "dist_to_diverge": 33.221750810962895
+      },
+      {
+        "index": 1,
+        "min_dist": 19.60068992358911,
+        "n_touch": 0,
+        "dist_to_diverge": 48.084202868500014
+      },
+      {
+        "index": 2,
+        "min_dist": 15.843544780671799,
+        "n_touch": 0,
+        "dist_to_diverge": 44.567884459232964
+      },
+      {
+        "index": 3,
+        "min_dist": 1.161827965600512e-09,
+        "n_touch": 22,
+        "dist_to_diverge": 8.244596512341184
+      }
+    ]
+  }
+]

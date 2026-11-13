@@ -74,8 +74,11 @@ class SharedGP:
 
     def ask(self, initial=36):
         if len(self.records) < initial:
-            start = len(self.records) % len(self.allocations)
-            for a in self.allocations[start:] + self.allocations[:start]:
+            n = len(self.records)
+            k = n % self.max_points + 1
+            group = [a for a in self.allocations if sum(a) == k]
+            preferred = group[(n // self.max_points) % len(group)]
+            for a in [preferred] + [a for a in self.allocations if a != preferred]:
                 p = self.sample(a)
                 if p is not None:
                     return p

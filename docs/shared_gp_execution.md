@@ -26,3 +26,24 @@ read-only shared mount and only manifest-referenced camera images are extracted.
 Launch in a prepared environment using `bash run_shared_gp_maptr.sh`; this is a
 long-running offline research workload. Record GPU/environment/checkpoint hashes,
 actual coverage, and per-query diagnostics before comparing historical numbers.
+
+## Server preparation observed on 2026-11-14
+
+- SSH public-key login verified on the user-specified AutoDL server. No password
+  or private key is stored in this repository.
+- GPU: RTX 4080 SUPER, 32 GB; Ubuntu 20.04; existing Python 3.8 / Torch 1.11 / CUDA 11.3.
+- Writable root disk: 30 GB. Shared nuScenes mount contains ten compressed blob
+  archives, not an extracted image tree. The official infos reference exactly 600
+  camera images for 100 frames. Full dataset extraction is not attempted.
+- GitHub cloning on the server requested authentication. Local GitHub push works;
+  deployment uses a minimal 6.8 MB runtime package over SSH rather than copying
+  credentials. Large-file SSH transfer has been slow and is not yet verified complete.
+- The initial Torch 1.9 download stalled; it was stopped in favor of building
+  MMCV 1.4 against the existing Torch 1.11 in an isolated environment. Environment
+  compilation remains unverified; do not describe this as a working MapTR setup.
+- Official Google Drive checkpoint download failed via gdown; the official content
+  domain also timed out. No usable model weights or measured MapTR results exist yet.
+- Geometry-only audit finds four RSA samples outside the current domain rule;
+  see `shared_gp_geometry_audit.md`. Rules remain unchanged at the user's request.
+- Formal RSA/ETA experiments have not started. Background preparation logs are
+  on the server under `/root/MultiAngleBlind/logs/`.

@@ -38,7 +38,7 @@ class SearchTests(unittest.TestCase):
         self.assertEqual(len(opt.seen),41)
         self.assertEqual(opt.gp.X_train_.shape[1],9)
         self.assertEqual(opt.gp.X_train_.shape[0],40)
-        self.assertEqual(set(r['k'] for r in opt.records[:36]),{1,2,3})
+        self.assertEqual([sum(r['k']==k for r in opt.records[:36]) for k in (1,2,3)],[12,12,12])
         self.assertLessEqual(opt.best()['k'],3)
         with self.assertRaises(ValueError):
             opt.tell(opt.records[0]['points'],0,42)

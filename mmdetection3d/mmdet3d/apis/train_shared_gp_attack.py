@@ -35,6 +35,25 @@ def atomic_save(value, path):
     os.replace(tmp, path)
 
 
+def scene_geometry(token, objective):
+    scene = json.loads(Path('dataset/scenes_asymmetric', token+'.json').read_text())
+    curves = {a['tag']: np.array(a['coordinates'], dtype=float) for a in scene['map_elements']}
+    div_tag = scene['diverge_boundary_tag'][0]
+    div = curves[div_tag][:, :2]
+    ref = curves['right' if div_tag == 'left' else 'left'][:, :2]
+    if objective == 'rsa':
+        target = get_target_boundary_pts(div, ref, div_tag, 'asymmetric', step=5)
+        extra = load_map_ann_boundaries('dataset/nuscenes_map_anns_val_asymmetric.json', token)
+        partner = find_edges_touched_by_rsa_straight(target, div, ref, extra_boundaries=extra)
+        if partner['l2_edge'] is None:
+            raise ValueError('No genuine RSA compensation edge for '+token)
+        comp = partner['l2_edge']['pts']
+    else:
+        comp = ref
+        target = np.array(json.loads(Path('dataset/diverge_route_centerlines_asymmetric',token+'.json').read_text()))
+    return div, ref, comp, target
+
+
 def single_gpu_attack_shared_gp(model, data_loader, cfg, out_dir):
     options = cfg.attack.get('shared_gp', {})
     budget = int(options.get('budget', 400))
@@ -55,6 +74,16 @@ def single_gpu_attack_shared_gp(model, data_loader, cfg, out_dir):
         raise ValueError('Dataset must exactly match the official 100-token manifest')
     if objective not in ('rsa', 'eta'):
         raise ValueError('Unknown objective')
+    prepared, errors = {}, []
+    for token in observed:
+        try:
+            prepared[token] = scene_geometry(token, objective)
+        except (ValueError, KeyError, OSError) as error:
+            errors.append(dict(token=token,error=str(error)))
+    (root/'domain_preflight.json').write_text(json.dumps(dict(
+        objective=objective,total=len(observed),valid=len(prepared),errors=errors),indent=2))
+    if errors:
+        raise ValueError('Geometry preflight failed for %d samples; no model queries performed; see domain_preflight.json'%len(errors))
     model_fingerprint = hashlib.sha256(pickle.dumps(dict(options))).hexdigest()
     run_manifest = dict(schema=1, objective=objective, budget=budget, initial=initial,
                         seed=seed, options_hash=model_fingerprint, tokens=observed,
@@ -71,22 +100,7 @@ def single_gpu_attack_shared_gp(model, data_loader, cfg, out_dir):
         token = meta0['sample_idx']
         folder = root/'search'/token
         folder.mkdir(parents=True, exist_ok=True)
-        scene = json.loads(Path('dataset/scenes_asymmetric', token+'.json').read_text())
-        curves = {a['tag']: np.array(a['coordinates'], dtype=float) for a in scene['map_elements']}
-        div_tag = scene['diverge_boundary_tag'][0]
-        div = curves[div_tag][:, :2]
-        ref = curves['right' if div_tag == 'left' else 'left'][:, :2]
-        if objective == 'rsa':
-            target = get_target_boundary_pts(div, ref, div_tag, 'asymmetric', step=5)
-            extra = load_map_ann_boundaries('dataset/nuscenes_map_anns_val_asymmetric.json', token)
-            partner = find_edges_touched_by_rsa_straight(target, div, ref, extra_boundaries=extra)
-            if partner['l2_edge'] is None:
-                (folder/'status.json').write_text(json.dumps(dict(status='UNSUPPORTED_DOMAIN', token=token)))
-                raise ValueError('No genuine RSA compensation edge for '+token)
-            comp = partner['l2_edge']['pts']
-        else:
-            comp = ref
-            target = np.array(json.loads(Path('dataset/diverge_route_centerlines_asymmetric',token+'.json').read_text()))
+        div, ref, comp, target = prepared[token]
         domain = [div, comp]
         def location(b, s):
             edge = domain[b]
