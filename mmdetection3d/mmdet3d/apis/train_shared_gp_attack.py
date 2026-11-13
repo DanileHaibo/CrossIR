@@ -35,7 +35,7 @@ def atomic_save(value, path):
     os.replace(tmp, path)
 
 
-def scene_geometry(token, objective):
+def scene_geometry(token, objective, rsa_fallback=False):
     scene = json.loads(Path('dataset/scenes_asymmetric', token+'.json').read_text())
     curves = {a['tag']: np.array(a['coordinates'], dtype=float) for a in scene['map_elements']}
     div_tag = scene['diverge_boundary_tag'][0]
@@ -46,12 +46,18 @@ def scene_geometry(token, objective):
         extra = load_map_ann_boundaries('dataset/nuscenes_map_anns_val_asymmetric.json', token)
         partner = find_edges_touched_by_rsa_straight(target, div, ref, extra_boundaries=extra)
         if partner['l2_edge'] is None:
-            raise ValueError('No genuine RSA compensation edge for '+token)
-        comp = partner['l2_edge']['pts']
+            if not rsa_fallback:
+                raise ValueError('No genuine RSA compensation edge for '+token)
+            comp = target  # Explicit compatibility with old TwinIR on_straight branch.
+            mode = 'legacy_on_straight'
+        else:
+            comp = partner['l2_edge']['pts']
+            mode = 'two_real_boundaries'
     else:
         comp = ref
+        mode = 'two_real_boundaries'
         target = np.array(json.loads(Path('dataset/diverge_route_centerlines_asymmetric',token+'.json').read_text()))
-    return div, ref, comp, target
+    return div, ref, comp, target, mode
 
 
 def single_gpu_attack_shared_gp(model, data_loader, cfg, out_dir):
@@ -77,11 +83,13 @@ def single_gpu_attack_shared_gp(model, data_loader, cfg, out_dir):
     prepared, errors = {}, []
     for token in observed:
         try:
-            prepared[token] = scene_geometry(token, objective)
+            prepared[token] = scene_geometry(token, objective,
+                rsa_fallback=options.get('rsa_domain_fallback', 'strict') == 'legacy')
         except (ValueError, KeyError, OSError) as error:
             errors.append(dict(token=token,error=str(error)))
     (root/'domain_preflight.json').write_text(json.dumps(dict(
-        objective=objective,total=len(observed),valid=len(prepared),errors=errors),indent=2))
+        objective=objective,total=len(observed),valid=len(prepared),errors=errors,
+        domain_modes={token: geometry[4] for token,geometry in prepared.items()}),indent=2))
     if errors:
         raise ValueError('Geometry preflight failed for %d samples; no model queries performed; see domain_preflight.json'%len(errors))
     model_fingerprint = hashlib.sha256(pickle.dumps(dict(options))).hexdigest()
@@ -100,7 +108,7 @@ def single_gpu_attack_shared_gp(model, data_loader, cfg, out_dir):
         token = meta0['sample_idx']
         folder = root/'search'/token
         folder.mkdir(parents=True, exist_ok=True)
-        div, ref, comp, target = prepared[token]
+        div, ref, comp, target, domain_mode = prepared[token]
         domain = [div, comp]
         def location(b, s):
             edge = domain[b]
@@ -117,7 +125,7 @@ def single_gpu_attack_shared_gp(model, data_loader, cfg, out_dir):
         scene_seed = (seed+int(hashlib.sha256(token.encode()).hexdigest()[:8],16)) % (2**32)
         opt = SharedGP(feasible,seed=scene_seed,candidates_per_allocation=int(options.get('pool',128)))
         state_file = folder/'state.pt'
-        state = dict(calls=0, best_predictions={}, clean=None, last_error=None)
+        state = dict(calls=0, best_predictions={}, clean=None, last_error=None, domain_mode=domain_mode)
         if state_file.exists():
             state = torch.load(str(state_file),map_location='cpu')
             if state.get('last_error'):
@@ -166,7 +174,7 @@ def single_gpu_attack_shared_gp(model, data_loader, cfg, out_dir):
                         raise ValueError('Empty matched boundary after front filter')
                     loss = float((chamfer_distance(boundary,tgt,device=device) if objective == 'rsa'
                                   else outward_inward_loss_interpolated(boundary,gt,tgt,ref_tensor)).item())
-                log = dict(query=state['calls'],points=p,k=len(p),loss=loss,status=status,
+                log = dict(query=state['calls'],points=p,k=len(p),loss=loss,status=status,domain_mode=domain_mode,
                            seconds=time.perf_counter()-start)
                 with (folder/'queries.jsonl').open('a') as f:
                     f.write(json.dumps(log)+'\n')

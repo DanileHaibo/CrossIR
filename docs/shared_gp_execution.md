@@ -49,3 +49,18 @@ actual coverage, and per-query diagnostics before comparing historical numbers.
   see `shared_gp_geometry_audit.md`. Rules remain unchanged at the user's request.
 - Formal RSA/ETA experiments have not started. Background preparation logs are
   on the server under `/root/MultiAngleBlind/logs/`.
+
+## Full-panel compatibility run (user requested after geometry audit)
+
+The requested 100-token RSA/ETA runs explicitly set
+`attack.shared_gp.rsa_domain_fallback=legacy`. For the four audited RSA samples,
+the second candidate curve is the desired straight target, matching the old
+TwinIR `on_straight` fallback. All other RSA samples use the selected genuine
+partner edge; ETA uses the complete reference edge. This preserves the official
+panel without removing/replacing frames. It changes the earlier strict-domain
+pilot policy and is an explicitly labeled historical-compatibility run.
+
+The library default remains strict. `domain_preflight.json`, query records, and
+resume state record `two_real_boundaries` versus `legacy_on_straight`. Report
+full-panel results and the 96 genuine-partner RSA subset separately. Do not claim
+that all 100 RSA cases use two independently annotated physical boundaries.
