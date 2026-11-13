@@ -302,8 +302,6 @@ def main():
             out.close()
         # ETA's controller resumes the serial launcher after its model child exits.
         os.kill(controller_pid, signal.SIGCONT)
-        if not successful:
-            os.kill(launcher_pid, signal.SIGCONT)
 
 
 if __name__ == '__main__':

@@ -171,3 +171,9 @@ full-panel results. Progress and held process IDs are stored in
 `logs/shared_gp_planning/status.json`; failures retain cases and release parents.
 If a manager is killed outside its cleanup handler, inspect that status and resume
 its held controller with SIGCONT before restarting anything; never reset queries.
+
+The manager's error cleanup releases only the ETA controller; the serial launcher
+must remain gated until ETA completes. For the already-loaded first manager,
+`tools/guard_shared_gp_parents.py` enforces that gate on failure without changing
+its loaded code or replaying any work. The running manager's source is separately
+recorded as `2541770`; subsequent source commits do not alter that process.
