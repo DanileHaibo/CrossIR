@@ -131,3 +131,12 @@ successful run query.
   CUDA library fingerprint is saved as `logs/cusparse_sha256.txt`.
 - Complete results are pending. Never present partial coverage as the 100-frame
   experiment, and do not delete state files to obtain a fresh query budget.
+
+`tools/audit_shared_gp.py` independently reconstructs checkpoint choices from
+query logs and checks query order, duplicate configurations, cardinalities and
+finite losses. `--require-complete` also checks saved 400-call state, rebuilds
+sample-level planning rates from saved per-goal trajectories with the unchanged
+0.5 m rule, and reports the genuine-boundary subset separately. It performs no
+model inference. The partial-panel audit has passed on available real outputs;
+the full-state/planning audit remains pending until those outputs exist. This
+postprocessing tool is deployed separately from the frozen running search source.
