@@ -1,0 +1,207 @@
+"""MapTR-only shared GP search. Existing attack modes are untouched."""
+import copy
+import hashlib
+import json
+import os
+import pickle
+import time
+from pathlib import Path
+
+import numpy as np
+import torch
+
+from attack_toolkit.src.search.shared_gp import SharedGP, nondominated, charge_query
+from attack_toolkit.src.utils.utils_attack import (
+    get_target_boundary_pts, find_best_matching_boundary, chamfer_distance,
+    outward_inward_loss_interpolated, load_map_ann_boundaries,
+    find_edges_touched_by_rsa_straight)
+from attack_toolkit.src.utils.utils_blind_attack import ensure_global2img
+from attack_toolkit.src.utils.utils_invisible_dual_attack import generate_invisible_light_blind
+
+
+def cpu(value):
+    if isinstance(value, torch.Tensor):
+        return value.detach().cpu()
+    if isinstance(value, dict):
+        return {k: cpu(v) for k, v in value.items()}
+    if isinstance(value, (tuple, list)):
+        return type(value)(cpu(v) for v in value)
+    return value
+
+
+def atomic_save(value, path):
+    tmp = str(path)+'.tmp'
+    torch.save(value, tmp)
+    os.replace(tmp, path)
+
+
+def single_gpu_attack_shared_gp(model, data_loader, cfg, out_dir):
+    options = cfg.attack.get('shared_gp', {})
+    budget = int(options.get('budget', 400))
+    initial = int(options.get('initial', 36))
+    seed = int(options.get('seed', 0))
+    if budget < initial+1 or budget > 400:
+        raise ValueError('Budget must include clean and initialization, at most 400')
+    device = next(model.parameters()).device
+    model.eval()
+    if model.module.video_test_mode:
+        raise ValueError('Shared-GP evaluator requires video_test_mode=False')
+    objective = cfg.attack.loss
+    root = Path(out_dir)
+    root.mkdir(parents=True, exist_ok=True)
+    manifest_tokens = Path('dataset/sample_tokens_asymmetric.txt').read_text().split()
+    observed = [info['token'] for info in data_loader.dataset.data_infos]
+    if len(observed) != 100 or set(observed) != set(manifest_tokens):
+        raise ValueError('Dataset must exactly match the official 100-token manifest')
+    if objective not in ('rsa', 'eta'):
+        raise ValueError('Unknown objective')
+    model_fingerprint = hashlib.sha256(pickle.dumps(dict(options))).hexdigest()
+    run_manifest = dict(schema=1, objective=objective, budget=budget, initial=initial,
+                        seed=seed, options_hash=model_fingerprint, tokens=observed,
+                        code=os.popen('git rev-parse HEAD').read().strip())
+    mf = root/'search_manifest.json'
+    if mf.exists() and json.loads(mf.read_text()) != run_manifest:
+        raise ValueError('Resume manifest differs; choose a new output directory')
+    mf.write_text(json.dumps(run_manifest, indent=2))
+    results, clean_results = [], []
+    for data in data_loader:
+        meta0 = copy.deepcopy(data['img_metas'][0].data[0][0])
+        token = meta0['sample_idx']
+        folder = root/'search'/token
+        folder.mkdir(parents=True, exist_ok=True)
+        scene = json.loads(Path('dataset/scenes_asymmetric', token+'.json').read_text())
+        curves = {a['tag']: np.array(a['coordinates'], dtype=float) for a in scene['map_elements']}
+        div_tag = scene['diverge_boundary_tag'][0]
+        div = curves[div_tag][:, :2]
+        ref = curves['right' if div_tag == 'left' else 'left'][:, :2]
+        if objective == 'rsa':
+            target = get_target_boundary_pts(div, ref, div_tag, 'asymmetric', step=5)
+            extra = load_map_ann_boundaries('dataset/nuscenes_map_anns_val_asymmetric.json', token)
+            partner = find_edges_touched_by_rsa_straight(target, div, ref, extra_boundaries=extra)
+            if partner['l2_edge'] is None:
+                (folder/'status.json').write_text(json.dumps(dict(status='UNSUPPORTED_DOMAIN', token=token)))
+                raise ValueError('No genuine RSA compensation edge for '+token)
+            comp = partner['l2_edge']['pts']
+        else:
+            comp = ref
+            target = np.array(json.loads(Path('dataset/diverge_route_centerlines_asymmetric',token+'.json').read_text()))
+        domain = [div, comp]
+        def location(b, s):
+            edge = domain[b]
+            arc = np.r_[0., np.cumsum(np.linalg.norm(np.diff(edge, axis=0),axis=1))]
+            if arc[-1] <= 0:
+                raise ValueError('Degenerate boundary')
+            return np.array([np.interp(s*arc[-1],arc,edge[:,0]),
+                             np.interp(s*arc[-1],arc,edge[:,1]),-1.84])
+        spacing = 3. if objective == 'rsa' else 1e-3
+        def feasible(p):
+            xyz = [location(b,s) for b,s in p]
+            return all(np.linalg.norm(xyz[i][:2]-xyz[j][:2]) >= spacing
+                       for i in range(len(xyz)) for j in range(i))
+        scene_seed = (seed+int(hashlib.sha256(token.encode()).hexdigest()[:8],16)) % (2**32)
+        opt = SharedGP(feasible,seed=scene_seed,candidates_per_allocation=int(options.get('pool',128)))
+        state_file = folder/'state.pt'
+        state = dict(calls=0, best_predictions={}, clean=None, last_error=None)
+        if state_file.exists():
+            state = torch.load(str(state_file),map_location='cpu')
+            if state.get('last_error'):
+                raise RuntimeError('Prior failed query requires review: '+str(state_file))
+            for k,v in state['optimizer'].items():
+                setattr(opt,k,v)
+        def save():
+            state['optimizer'] = {k:v for k,v in opt.__dict__.items() if k != 'feasible'}
+            atomic_save(state,state_file)
+        original = data['img'][0].data[0].detach().cpu().clone()
+        gt = torch.as_tensor(div,device=device)
+        tgt = torch.as_tensor(target,device=device)
+        ref_tensor = torch.as_tensor(ref,device=device)
+        def evaluate(p):
+            if state['calls'] >= budget:
+                raise RuntimeError('Model query budget exhausted')
+            start = time.perf_counter()
+            meta = copy.deepcopy(meta0)
+            ensure_global2img(meta)
+            images = original.clone()
+            h,w,_ = meta['img_shape'][0]
+            for b,s in p:
+                light = dict(position=location(b,s),power=3000.,beam_angle=np.radians(40))
+                for cam in range(6):
+                    images = generate_invisible_light_blind(images,meta,light,meta['img_norm_cfg'],cam,(h,w))
+            data['img'][0].data[0] = images
+            data['img_metas'][0].data[0][0] = meta
+            model.module.prev_frame_info = dict(prev_bev=None,scene_token=None,prev_pos=0,prev_angle=0)
+            state['calls'] = charge_query(state['calls'], budget)
+            state['last_error'] = dict(query=state['calls'], error='pending model evaluation')
+            save()  # Write-ahead charge: interrupted calls cannot be silently replayed.
+            try:
+                with torch.no_grad():
+                    prediction = cpu(model(return_loss=False,rescale=True,**data))
+                box = prediction[0]['pts_bbox']
+                keep = (box['scores_3d'] > .3) & (box['labels_3d'] == 2)
+                boundary = find_best_matching_boundary(box['pts_3d'][keep].to(device),gt,device=device)
+                status = 'matched_boundary'
+                if boundary is None:
+                    loss = 20. if objective == 'rsa' or not p else -20.
+                    status = 'no_boundary'
+                else:
+                    if boundary[:,1].max() > 0:
+                        boundary = boundary[boundary[:,1] > 0]
+                    if not len(boundary):
+                        raise ValueError('Empty matched boundary after front filter')
+                    loss = float((chamfer_distance(boundary,tgt,device=device) if objective == 'rsa'
+                                  else outward_inward_loss_interpolated(boundary,gt,tgt,ref_tensor)).item())
+                log = dict(query=state['calls'],points=p,k=len(p),loss=loss,status=status,
+                           seconds=time.perf_counter()-start)
+                with (folder/'queries.jsonl').open('a') as f:
+                    f.write(json.dumps(log)+'\n')
+                state['last_error'] = None
+                return loss,prediction
+            except Exception as e:
+                state['last_error'] = dict(query=state['calls'],error=str(e))
+                save()
+                raise
+        if state['clean'] is None:
+            loss,pred = evaluate(())
+            state['clean'] = pred
+            opt.ref = loss+1.
+            save()
+        while state['calls'] < budget:
+            p = opt.ask(initial=initial)
+            loss,pred = evaluate(p)
+            opt.tell(p,loss,state['calls'])
+            for k in (1,2,3):
+                best = opt.best(k)
+                if best and best['points'] == p:
+                    state['best_predictions'][k] = pred
+            if state['calls'] in (100,200,400):
+                checkpoint = folder/('q%d'%state['calls'])
+                checkpoint.mkdir(exist_ok=True)
+                best = opt.best()
+                atomic_save(state['best_predictions'][best['k']],checkpoint/'prediction.pt')
+                (checkpoint/'summary.json').write_text(json.dumps(dict(best=best,archive=nondominated(opt.records)),indent=2))
+            save()
+            if state['calls'] % 50 == 0:
+                print('[shared-gp] %s %s q=%d loss=%.4f k=%d'%(objective,token,state['calls'],opt.best()['loss'],opt.best()['k']),flush=True)
+        best = opt.best()
+        results.extend(state['best_predictions'][best['k']])
+        clean_results.extend(state['clean'])
+        gt_dir = root/'results/map/gt'
+        gt_dir.mkdir(parents=True,exist_ok=True)
+        boxes = data['gt_bboxes_3d'].data[0][0]
+        labels = data['gt_labels_3d'].data[0][0]
+        (gt_dir/(token+'.json')).write_text(json.dumps(dict(
+            bboxes=[b.tolist() for b in boxes.fixed_num_sampled_points],labels=labels.tolist())))
+    for q in (100,200,400):
+        preds = [torch.load(str(root/'search'/token/('q%d'%q)/'prediction.pt'),map_location='cpu')
+                 for token in observed]
+        flat = [p for batch in preds for p in batch]
+        qroot = root/('q%d'%q)
+        mp = qroot/'results/map'
+        mp.mkdir(parents=True,exist_ok=True)
+        for name in ('gt','clean'):
+            link = mp/name
+            if not link.exists() and not link.is_symlink():
+                link.symlink_to((root/'results/map'/name).resolve(),target_is_directory=True)
+        metrics = data_loader.dataset.evaluate(flat,metric=['chamfer'],jsonfile_prefix=str(mp/'attack'))
+        (mp/'attack/mAPs.json').write_text(json.dumps(metrics,indent=2))
+    return results,clean_results

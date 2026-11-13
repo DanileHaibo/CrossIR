@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+export PYTHONPATH="${PYTHONPATH:-}:./"
+export OMP_NUM_THREADS=4
+for objective in rsa eta; do
+    python -u tools/attack.py projects/configs/maptr/maptr_tiny_r50_24e_bevpool_asymmetric.py \
+      ckpts/maptr_tiny_r50_24e_bevpool.pth --attack_config_file attack_toolkit/configs/attack_cfg.yaml \
+      --attack-options attack.type=invisible_dual attack.loss="$objective" attack.dataset=asymmetric \
+      attack.tag=shared_gp_k3_q400 attack.shared_gp.enabled=True attack.shared_gp.budget=400 \
+      attack.shared_gp.initial=36 attack.shared_gp.seed=0 \
+      --show-dir dataset/maptr-bevpool --device-id "${DEVICE_ID:-0}" --seed 0 --eval chamfer
+    exp="dataset/maptr-bevpool/train_invisible_dual_${objective}_asymmetric_shared_gp_k3_q400"
+    for q in 100 200 400; do
+      python -u attack_toolkit/src/planners/HybridAStar_planner.py --dataset asymmetric \
+        --root_dir "$exp/q$q" --gt_traj_dir "$exp/results/planning/gt" \
+        --clean_traj_dir "$exp/results/planning/clean" --collision_threshold 0.5 \
+        --attack-options attack.type=invisible_dual attack.loss="$objective" attack.dataset=asymmetric \
+        attack.tag=shared_gp_k3_q400
+    done
+ done
