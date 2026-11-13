@@ -1,14 +1,14 @@
 # TwinIR：共享 GP 的可变点数搜索与最小实验方案
 
-状态：**DESIGN ONLY / NOT IMPLEMENTED / NOT RUN**
+状态：**IMPLEMENTED / RUNNING / FULL-PANEL RESULTS PENDING**
 
-日期：2026-11-13
+设计日期：2026-11-13；执行状态更新：2026-11-14
 
 代码基准：`f0d9271`（`main`）
 
 工作分支：`design/shared-gp-k3-pilot`
 
-本文记录拟议算法和后续实现、实验契约。本分支目前只维护本文档；没有修改攻击代码、安装依赖、运行模型或产生新结果。后续实验属于 `standard_controlled`，不属于已经冻结指标并自动运行的 autoresearch loop。
+本文保留算法与实验契约。实现和环境现已就绪，正式 RSA/ETA 查询正在执行，完整面板结果尚未产生。执行记录、兼容性修复和恢复路径见 [shared_gp_execution.md](shared_gp_execution.md)。实验属于 `standard_controlled`，不属于 autoresearch loop。
 
 **当前冻结范围：MapTR + Shared-GP-BO，仅 RSA、ETA 两条实验流程；官方 100 个样本，seed=0，`K_max=3`，每样本每个 objective 总共最多 400 次模型调用。保存累计第 100、200、400 次调用时的结果。全矩阵预算上限 80,000 次调用。** 本范围替代初版的三方法、两个 K-cap、10 样本矩阵。
 
@@ -218,7 +218,7 @@ SharedGP(I, M, objective, domains, Kmax=3, Q=400):
 - RSA 与 ETA 不免费共享优化后的观测。若工程缓存避免重复推理，必须保留对应的逻辑查询收费，不能隐去初始化或历史信息的取得成本。
 - 最终 mAP/规划使用已缓存预测；若为导出结果重新调用模型，必须单列额外 evaluation 调用，不能隐去成本。
 
-## 5. 当前冻结的两条实验流程（尚未执行）
+## 5. 当前冻结的两条实验流程（正在执行）
 
 ### 5.1 面板与随机性
 
@@ -251,7 +251,7 @@ SharedGP(I, M, objective, domains, Kmax=3, Q=400):
 
 时间不足时保留日志、GP 数据、随机状态和检查点，之后按累计预算续跑；不自动减少官方面板、缩短到 Q=100、追加方法或改变 K-cap。尚未到达的检查点标为 `NOT REACHED`，已经运行过的部分不重复搜索。
 
-本次仅更新设计文档，不创建自动任务、不安装环境、不启动任何预检、计时或实验。
+以上原为设计阶段的执行限制；用户随后已授权实现、环境准备及两条正式实验，当前进度见执行记录。预算和面板保持上述契约。
 
 ## 6. 看什么结果，怎样判断方法是否有价值
 
@@ -290,7 +290,9 @@ SharedGP(I, M, objective, domains, Kmax=3, Q=400):
 
 本轮决策：先观察完整面板的 loss 进展是否伴随规划影响，以及实际部署点数。若优势完全由异常/消失分数驱动，不进入 ETA 几何效果更强的结论；若结果有希望，再另行决定是否增加预算匹配对照与多 seed。当前没有数据支持任何新方法优越性陈述。
 
-## 7. 后续需要改哪些代码（本次未实施）
+## 7. 原实施计划与当前实现映射
+
+下表保留原计划。实际配置编码和 GP 合并在 `attack_toolkit/src/search/shared_gp.py`；MapTR evaluator 位于 `mmdetection3d/mmdet3d/apis/train_shared_gp_attack.py`；运行入口为 `run_shared_gp_maptr.sh`，汇总工具为 `tools/summarize_shared_gp.py`。精确查询计费和缓存检查点已有实现及五项轻量测试；原计划中更细的计时拆分尚未全部实现，不得把合并耗时当作逐模块测量。
 
 | 拟新增/修改 | 内容 | 边界 |
 |---|---|---|
@@ -302,7 +304,7 @@ SharedGP(I, M, objective, domains, Kmax=3, Q=400):
 | 新增 `tools/summarize_search_pilot.py` | 从 query traces 重建曲线、archive、检查点与历史参考表 | 不与旧 `build_paper_tables.py` 输出混写 |
 | 新增轻量测试 | budget 包含初始化/失败调用、编码排列不变性、关闭槽、EHVI 非负、缓存计费、重放一致性 | 用 mock objective 测逻辑，不冒充真实 MapTR 结果 |
 
-现有环境为 Python 3.8 / PyTorch 1.9.1，不能为新 BO 直接升级整个 MapTR 环境。最小候选实现可评估已有 scikit-learn/SciPy 的 GP + 正态 EI 公式；实际兼容性需在实现阶段核查。若改用现代 BoTorch，优先独立优化器进程/环境，并统一计入通信开销。当前不安装或修改任何依赖。
+执行环境为 Python 3.8 / PyTorch 1.9.1，BO 使用 scikit-learn/SciPy 的 GP + 正态 EI 公式。服务器的依赖固定与 CUDA 兼容设置见执行记录；没有为 BO 升级整个 MapTR 栈，也未引入 BoTorch。
 
 不在本轮新增 Greedy-Q、Joint-Random、独立 GP 或独立 K=2 的实现/运行入口；旧方法代码保持不变。
 
@@ -321,7 +323,7 @@ SharedGP(I, M, objective, domains, Kmax=3, Q=400):
 
 ## 9. 实现前的检查清单
 
-- [ ] GPU 机器已具备匹配版本的数据、MapTR checkpoint 和可用环境。
+- [x] GPU 机器已具备匹配版本的数据、MapTR checkpoint 和可用环境，真实 forward 已通过。
 - [ ] 两种 objective 使用官方完整 100-token 面板，候选域已冻结；缺失/不适用样本保留并报告，不另选样本替代。
 - [ ] 唯一方法为 Shared-GP-BO，唯一 K-cap 为 3、seed 为 0，仅 RSA/ETA 两条流程。
 - [ ] 单次模型评价无时序/metadata 污染；所有查询共用同一 evaluator。
@@ -329,7 +331,7 @@ SharedGP(I, M, objective, domains, Kmax=3, Q=400):
 - [ ] 第 100、200、400 次检查点来自同一条轨迹，无额外重跑；总矩阵上限为 80,000 次调用。
 - [ ] 历史 50%/55% UGR 分歧已记录；未核实前只作参考。
 - [ ] 正式运行记录计时和可恢复状态；时间不足时续跑而不静默缩减矩阵。当前没有测量支持“一晚一定跑完”。
-- [ ] 先通过轻量逻辑检查，之后才运行真实模型；本分支当前只提交设计文档。
+- [x] 先通过五项轻量逻辑检查，之后运行真实模型；完整面板指标仍须等待两条实验完成。
 
 ## 10. 方法参考
 
