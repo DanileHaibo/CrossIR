@@ -96,6 +96,8 @@ def main():
     lock = (root/'manager.lock').open('w')
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     status_file = root/'status.json'
+    if (root/'run.json').exists():
+        raise RuntimeError('Prior planning run requires review: '+str(root))
     goals = REPO/'dataset/goal_states_asymmetric_lanelet2'
     env = dict(os.environ, PYTHONPATH=str(REPO), OMP_NUM_THREADS='4',
                OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='1')
@@ -143,6 +145,12 @@ def main():
     completed = set()
     frames = {}
     try:
+        metadata = dict(phase='STARTING', pid=os.getpid(), held_parents=[controller_pid, launcher_pid],
+                        model_pids=model_pids, cpu_capacity=capacity, model_cpus=model_cpus,
+                        planner_cpus=planner_cpus, orchestrator_sha256=sha(Path(__file__)),
+                        model_source=manifests['rsa']['code'], started=time.time())
+        write(root/'run.json', metadata)
+        write(status_file, metadata)
         # Bound the AP worker pools too; they must not steal planner timeout slots.
         for pid in model_pids.values():
             bind_tree(pid, model_cpus)
@@ -184,7 +192,8 @@ def main():
             with contextlib.redirect_stdout(io.StringIO()):
                 dataset.format_results(frames[o, t], jsonfile_prefix=str(mp/'clean'))
                 dataset.format_results(prediction, jsonfile_prefix=str(mp/'attack'))
-            (mp/'gt').symlink_to((exps[o]/'results/map/gt').resolve(), target_is_directory=True)
+            # Keep a source snapshot even if a later cached model invocation rewrites GT exports.
+            copy_atomic(exps[o]/'results/map/gt'/(t+'.json'), mp/'gt'/(t+'.json'))
             used = {p.planner_cpu for p in running.values()}
             cpu = next(c for c in planner_cpus if c not in used)
             command = ['taskset', '-c', str(cpu), sys.executable, '-u',
