@@ -110,3 +110,24 @@ No model calculation or weights are changed. The failed clean-call state and log
 are archived; the new measured run starts separately and retains its 400-call
 budget. The failed diagnostic forward is additional setup cost, not hidden as a
 successful run query.
+
+## Live execution checkpoint (2026-11-14, not final results)
+
+- Deployed algorithm/runtime source: `2e465a6f2c51113d9f55a1bc4baabc4f4cc28fa3`.
+- All 600 images and required nuScenes metadata/maps are prepared for the
+  original 100-token panel; no samples were substituted. Around 20 GB remains.
+- Strict checkpoint loading and real GPU forwards succeed. The first RSA frame
+  completed all 400 calls and saved q100/q200/q400. This is a pipeline check,
+  not evidence of full-panel mAP or planning performance.
+- Independent RSA and ETA workloads are scheduled concurrently to use available
+  GPU/CPU capacity. The original launcher shell is paused while its RSA child
+  continues; `logs/run_eta_parallel.py` runs ETA once with identical arguments,
+  then resumes the shell. Its later ETA invocation reuses completed states and
+  cached predictions, consuming no additional model queries. Search code and
+  per-token seeds/budgets are unchanged.
+- Progress: `logs/shared_gp_status.json`, `logs/eta_parallel_status.json`;
+  outputs: the two `dataset/maptr-bevpool/train_invisible_dual_*_asymmetric_shared_gp_k3_q400`
+  trees. Logs and `logs/environment_freeze.txt` remain on the server. The extra
+  CUDA library fingerprint is saved as `logs/cusparse_sha256.txt`.
+- Complete results are pending. Never present partial coverage as the 100-frame
+  experiment, and do not delete state files to obtain a fresh query budget.
