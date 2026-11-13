@@ -427,7 +427,7 @@ def main():
         ### prepare cfg ###
         # read attack_cfg.yaml and add to cfg
         attack_cfg = Config.fromfile(args.attack_config_file)
-        cfg.attack = attack_cfg
+        cfg.attack = ConfigDict(attack_cfg._cfg_dict) if shared_gp_requested else attack_cfg
         cfg.attack_config_file = args.attack_config_file
         
         # Override with any options provided in cfg-options

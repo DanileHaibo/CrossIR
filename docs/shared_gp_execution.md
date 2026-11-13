@@ -95,3 +95,9 @@ Nested q100/q200/q400 planner outputs use an explicit original goal-directory
 argument; the previous default is retained for old invocations. GT/clean planning
 caches come from RSA q100 and are reused for later checkpoints/objectives with
 the same clean inputs. Planning equations, thresholds and metrics are unchanged.
+
+The first model startup loaded the checkpoint strictly and passed all geometry
+checks, then stopped before any inference: MMCV's config formatter cannot format
+a nested `Config` object for provenance hashing. The shared-GP entry now embeds
+the attack settings as `ConfigDict`; other modes retain their previous behavior.
+The failed startup log is preserved separately. It consumed zero model queries.
