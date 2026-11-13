@@ -531,7 +531,7 @@ def main():
                 )
             elif cfg.attack.get('shared_gp', {}).get('enabled', False):
                 from mmdetection3d.mmdet3d.apis.train_shared_gp_attack import single_gpu_attack_shared_gp
-                outputs, orig_outputs = single_gpu_attack_shared_gp(model, data_loader, cfg, args.show_dir)
+                outputs, orig_outputs = single_gpu_attack_shared_gp(model, data_loader, cfg, args.show_dir, args.checkpoint)
             else:
                 outputs, orig_outputs = single_gpu_attack_invisible_dual(
                     model, data_loader, cfg, args.show, args.show_dir,

@@ -60,7 +60,7 @@ def scene_geometry(token, objective, rsa_fallback=False):
     return div, ref, comp, target, mode
 
 
-def single_gpu_attack_shared_gp(model, data_loader, cfg, out_dir):
+def single_gpu_attack_shared_gp(model, data_loader, cfg, out_dir, checkpoint_path):
     options = cfg.attack.get('shared_gp', {})
     budget = int(options.get('budget', 400))
     initial = int(options.get('initial', 36))
@@ -92,9 +92,18 @@ def single_gpu_attack_shared_gp(model, data_loader, cfg, out_dir):
         domain_modes={token: geometry[4] for token,geometry in prepared.items()}),indent=2))
     if errors:
         raise ValueError('Geometry preflight failed for %d samples; no model queries performed; see domain_preflight.json'%len(errors))
+    def file_sha256(path):
+        digest = hashlib.sha256()
+        with open(path, 'rb') as source:
+            for block in iter(lambda: source.read(1024*1024), b''):
+                digest.update(block)
+        return digest.hexdigest()
     model_fingerprint = hashlib.sha256(pickle.dumps(dict(options))).hexdigest()
     run_manifest = dict(schema=1, objective=objective, budget=budget, initial=initial,
                         seed=seed, options_hash=model_fingerprint, tokens=observed,
+                        checkpoint_sha256=file_sha256(checkpoint_path),
+                        infos_sha256=file_sha256('dataset/nuscenes_infos_temporal_val_maptr_asymmetric.pkl'),
+                        annotations_sha256=file_sha256('dataset/nuscenes_map_anns_val_asymmetric.json'),
                         code=(Path('.source_commit').read_text().strip() if Path('.source_commit').exists()
                               else os.popen('git rev-parse HEAD').read().strip()),
                         config_sha256=hashlib.sha256(cfg.pretty_text.encode()).hexdigest())

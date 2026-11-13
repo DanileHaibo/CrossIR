@@ -3,6 +3,14 @@ set -euo pipefail
 cd "$(dirname "$0")"
 export PYTHONPATH="${PYTHONPATH:-}:./"
 export OMP_NUM_THREADS=4
+export OPENBLAS_NUM_THREADS=1
+export MKL_NUM_THREADS=1
+expected=77c14027f91dda5cd86a1a6eb3504806cfa9539576ba8dd700989c2956f740d2
+actual=$(sha256sum ckpts/maptr_tiny_r50_24e_bevpool.pth | cut -d ' ' -f1)
+if [[ "$actual" != "$expected" ]]; then
+    echo 'Checkpoint SHA256 differs from the user-supplied official file' >&2
+    exit 1
+fi
 for objective in rsa eta; do
     python -u tools/attack.py projects/configs/maptr/maptr_tiny_r50_24e_bevpool_asymmetric.py \
       ckpts/maptr_tiny_r50_24e_bevpool.pth --attack_config_file attack_toolkit/configs/attack_cfg.yaml \
