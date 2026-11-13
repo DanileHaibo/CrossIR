@@ -405,7 +405,8 @@ def main():
     fp16_cfg = cfg.get('fp16', None)
     if fp16_cfg is not None:
         wrap_fp16_model(model)
-    checkpoint = load_checkpoint(model, args.checkpoint, map_location='cpu')
+    shared_gp_requested = bool((args.attack_options or {}).get('attack.shared_gp.enabled', False))
+    checkpoint = load_checkpoint(model, args.checkpoint, map_location='cpu', strict=shared_gp_requested)
     if args.fuse_conv_bn:
         model = fuse_conv_bn(model)
     # old versions did not save class info in checkpoints, this walkaround is
