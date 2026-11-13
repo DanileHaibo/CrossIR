@@ -366,6 +366,24 @@ def main():
 
     setup_directories([output_dir, gt_output_dir, clean_output_dir, attack_output_dir, vis_dir])
 
+    # Only an explicitly published, fully fingerprinted cache enables this path.
+    cache_marker = Path(output_dir)/'validated_cache_manifest.json'
+    if cache_marker.exists():
+        from attack_toolkit.src.planners.cache_manifest import validate
+        goal_dir = (Path(args.goal_states_dir) if args.goal_states_dir else
+                    Path(root_dir).parent.parent / f'goal_states_{args.dataset}_lanelet2')
+        cached = validate(root_dir, goal_dir, args.collision_threshold)
+        for kind in ('gt', 'clean', 'attack'):
+            option = kind+'_traj_dir'
+            provided = getattr(args, option)
+            if provided is not None:
+                from attack_toolkit.src.planners.cache_manifest import sha
+                assert all(sha(Path(provided)/(t+'.json')) == cached['trajectories'][kind][t]
+                           for t in cached['tokens']), option
+            else:
+                setattr(args, option, str(Path(output_dir)/kind))
+        print('Validated trajectory cache; aggregating without new planning.')
+
     # Load prediction results
     with open(os.path.join(clean_dir, 'pts_bbox/nuscmap_results.json'), 'r') as f:
         clean_results = json.load(f)['results']

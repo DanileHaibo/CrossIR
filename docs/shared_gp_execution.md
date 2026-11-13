@@ -140,3 +140,34 @@ sample-level planning rates from saved per-goal trajectories with the unchanged
 model inference. The partial-panel audit has passed on available real outputs;
 the full-state/planning audit remains pending until those outputs exist. This
 postprocessing tool is deployed separately from the frozen running search source.
+
+## Overlapping CPU planning with the continuing GPU searches
+
+The real one-frame planning probe finished without caught exceptions or timeouts,
+but took 328.29 s for GT/clean/attack together. Serial processing would dominate
+the full experiment. `tools/plan_shared_gp_parallel.py` therefore prepares only
+completed, cached predictions and runs the unchanged planner once per token and
+checkpoint, up to eight cases concurrently. GT/clean trajectories are computed
+once per token from RSA and reused, matching the original launcher policy.
+
+The server exposes 144 CPU affinity IDs but a 16-CPU cgroup quota. The manager
+reserves disjoint CPU sets for GPU-search/AP processes and eight single-core
+planner slots, avoiding AP worker pools stealing the wall-time timeout budget.
+The 180 s per-goal timeout, geometry, costs and 0.5 m unsafe-distance rule are
+unchanged. Every case retains its input signature, command, stdout and trajectories.
+Caught planner exceptions invalidate a case rather than becoming a claimed attack.
+
+Only the ETA controller parent is held while its model child continues. That
+keeps the original serial launcher held until all 600 planning cases are ready.
+The manager verifies each one-frame map against the eventual full-panel exports,
+then publishes complete, hash-validated trajectory caches. Resuming the controller
+lets the original launcher aggregate those caches without planning again. No model
+forward is added, and the running search source stays at `2e465a6`.
+
+Cache reuse requires matching map, GT, goal, planner-source/config and trajectory
+hashes. A real one-frame cache replay reproduced every original summary value
+exactly. Partial outputs and smoke metrics remain under `logs/`, outside canonical
+full-panel results. Progress and held process IDs are stored in
+`logs/shared_gp_planning/status.json`; failures retain cases and release parents.
+If a manager is killed outside its cleanup handler, inspect that status and resume
+its held controller with SIGCONT before restarting anything; never reset queries.
