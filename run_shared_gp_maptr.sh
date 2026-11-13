@@ -5,6 +5,8 @@ export PYTHONPATH="${PYTHONPATH:-}:./"
 export OMP_NUM_THREADS=4
 export OPENBLAS_NUM_THREADS=1
 export MKL_NUM_THREADS=1
+# Torch 1.9's bundled cuSPARSE cannot create a handle on the Ada GPU.
+export LD_PRELOAD="/usr/local/cuda-11.3/lib64/libcusparse.so.11${LD_PRELOAD:+:$LD_PRELOAD}"
 expected=77c14027f91dda5cd86a1a6eb3504806cfa9539576ba8dd700989c2956f740d2
 actual=$(sha256sum ckpts/maptr_tiny_r50_24e_bevpool.pth | cut -d ' ' -f1)
 if [[ "$actual" != "$expected" ]]; then

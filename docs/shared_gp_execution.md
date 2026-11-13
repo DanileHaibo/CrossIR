@@ -101,3 +101,12 @@ checks, then stopped before any inference: MMCV's config formatter cannot format
 a nested `Config` object for provenance hashing. The shared-GP entry now embeds
 the attack settings as `ConfigDict`; other modes retain their previous behavior.
 The failed startup log is preserved separately. It consumed zero model queries.
+
+The next startup attempted one clean forward, which failed inside GPU matrix
+inversion with the bundled cuSPARSE on Ada. Loading the installed CUDA 11.3
+`libcusparse.so.11` explicitly makes the same GPU inverse pass. The launcher now
+sets `LD_PRELOAD`, recorded together with Torch/CUDA versions in each manifest.
+No model calculation or weights are changed. The failed clean-call state and log
+are archived; the new measured run starts separately and retains its 400-call
+budget. The failed diagnostic forward is additional setup cost, not hidden as a
+successful run query.

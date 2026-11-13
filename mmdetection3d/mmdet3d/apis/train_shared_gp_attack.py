@@ -101,6 +101,8 @@ def single_gpu_attack_shared_gp(model, data_loader, cfg, out_dir, checkpoint_pat
     model_fingerprint = hashlib.sha256(pickle.dumps(dict(options))).hexdigest()
     run_manifest = dict(schema=1, objective=objective, budget=budget, initial=initial,
                         seed=seed, options_hash=model_fingerprint, tokens=observed,
+                        runtime=dict(torch=torch.__version__,cuda=torch.version.cuda,
+                                     ld_preload=os.environ.get('LD_PRELOAD','')),
                         checkpoint_sha256=file_sha256(checkpoint_path),
                         infos_sha256=file_sha256('dataset/nuscenes_infos_temporal_val_maptr_asymmetric.pkl'),
                         annotations_sha256=file_sha256('dataset/nuscenes_map_anns_val_asymmetric.json'),

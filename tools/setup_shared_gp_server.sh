@@ -6,6 +6,7 @@ export PATH="/root/maptr-env/bin:/usr/local/cuda-11.3/bin:$PATH"
 export CUDA_HOME=/usr/local/cuda-11.3
 export TORCH_CUDA_ARCH_LIST='8.6+PTX'
 export MMCV_WITH_OPS=1 FORCE_CUDA=1 MAX_JOBS=4
+export LD_PRELOAD="/usr/local/cuda-11.3/lib64/libcusparse.so.11${LD_PRELOAD:+:$LD_PRELOAD}"
 python -c 'import torch; print(torch.__version__,torch.version.cuda,torch.cuda.get_device_name(0))'
 pip install --no-cache-dir ninja 'numpy==1.23.5' 'setuptools==59.5.0' 'Cython==0.29.37'
 # MMCV 1.4 source references THC headers removed by Torch 1.11.
@@ -23,5 +24,5 @@ python setup.py develop --no-deps
 cd /root/MultiAngleBlind/projects/mmdet3d_plugin/maptr/modules/ops/geometric_kernel_attn
 python setup.py build install
 cd /root/MultiAngleBlind
-python -c 'import mmcv; from mmcv.ops import nms; import mmdet3d; print("COMPILED_ENV_READY",mmcv.__version__)'
+python -c 'import torch, mmcv; from mmcv.ops import nms; import mmdet3d; x=torch.eye(3,device="cuda"); assert torch.equal(torch.inverse(x),x); print("COMPILED_ENV_READY",mmcv.__version__)'
 pip freeze > logs/environment_freeze.txt
