@@ -64,3 +64,17 @@ The library default remains strict. `domain_preflight.json`, query records, and
 resume state record `two_real_boundaries` versus `legacy_on_straight`. Report
 full-panel results and the 96 genuine-partner RSA subset separately. Do not claim
 that all 100 RSA cases use two independently annotated physical boundaries.
+
+## Verified user-supplied checkpoint and unattended sequencing
+
+The user supplied the official checkpoint locally on 2026-11-14. Expected SHA256:
+`77c14027f91dda5cd86a1a6eb3504806cfa9539576ba8dd700989c2956f740d2`.
+The launcher verifies it; run manifests record checkpoint, infos and map annotation
+hashes. CPU BLAS thread counts are bounded to avoid oversubscription during GP fits.
+
+`tools/watch_and_run_shared_gp.py` uses a process lock and waits for source identity,
+full-sized and hash-verified weights, the completed environment freeze, the final
+600-image data inventory, and a successful import probe before starting RSA/ETA.
+Preparation has a finite timeout. It writes a compact status JSON and a measured
+results JSON. It does not claim completion from process launch alone or silently
+restart failed experiment runs.
