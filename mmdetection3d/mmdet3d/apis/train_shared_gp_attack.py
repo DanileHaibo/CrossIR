@@ -119,9 +119,11 @@ def single_gpu_attack_shared_gp(model, data_loader, cfg, out_dir, checkpoint_pat
         folder.mkdir(parents=True, exist_ok=True)
         div, ref, comp, target, domain_mode = prepared[token]
         domain = [div, comp]
+        arcs = [np.r_[0., np.cumsum(np.linalg.norm(np.diff(edge, axis=0),axis=1))]
+                for edge in domain]
         def location(b, s):
             edge = domain[b]
-            arc = np.r_[0., np.cumsum(np.linalg.norm(np.diff(edge, axis=0),axis=1))]
+            arc = arcs[b]
             if arc[-1] <= 0:
                 raise ValueError('Degenerate boundary')
             return np.array([np.interp(s*arc[-1],arc,edge[:,0]),
