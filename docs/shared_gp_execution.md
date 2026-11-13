@@ -78,3 +78,8 @@ full-sized and hash-verified weights, the completed environment freeze, the fina
 Preparation has a finite timeout. It writes a compact status JSON and a measured
 results JSON. It does not claim completion from process launch alone or silently
 restart failed experiment runs.
+
+The environment resolver exposed two additional SDK constraints: nuScenes-devkit
+1.1.10 requires Shapely <=1.8.5 and matplotlib <=3.5.2. The setup now pins those
+compatible versions, along with legacy build tools and NumPy 1.23.5. These are
+explicit environment compatibility choices, not changes to the attack objective.
