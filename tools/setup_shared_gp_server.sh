@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Use the server's existing Torch 1.11/CUDA 11.3; build compatible MMCV 1.4.
+# Run in an isolated venv with system-site-packages, not in the base environment.
+set -euo pipefail
+export PATH="/root/maptr-env/bin:/usr/local/cuda-11.3/bin:$PATH"
+export CUDA_HOME=/usr/local/cuda-11.3
+export TORCH_CUDA_ARCH_LIST='8.6+PTX'
+export MMCV_WITH_OPS=1 FORCE_CUDA=1 MAX_JOBS=4
+python -c 'import torch; print(torch.__version__,torch.version.cuda,torch.cuda.get_device_name(0))'
+pip install --no-cache-dir ninja 'numpy==1.23.5' 'setuptools<70'
+pip install --no-cache-dir --no-build-isolation --no-binary=mmcv-full 'mmcv-full==1.4.0'
+pip install --no-cache-dir mmdet==2.14.0 mmsegmentation==0.14.1 scipy==1.10.1 \
+  scikit-learn==1.3.2 shapely==1.8.5.post1 nuscenes-devkit==1.1.10 lyft_dataset_sdk \
+  numba==0.57.1 pandas==1.5.3 matplotlib==3.7.5 timm==0.6.13 plyfile==0.9 \
+  networkx==2.8.8 scikit-image==0.21.0 fairscale 'yapf==0.40.1' tensorboard trimesh
+cd /root/MultiAngleBlind/mmdetection3d
+python setup.py develop --no-deps
+cd /root/MultiAngleBlind/projects/mmdet3d_plugin/maptr/modules/ops/geometric_kernel_attn
+python setup.py build install
+cd /root/MultiAngleBlind
+python -c 'import mmcv; from mmcv.ops import nms; import mmdet3d; print("COMPILED_ENV_READY",mmcv.__version__)'
+pip freeze > logs/environment_freeze.txt

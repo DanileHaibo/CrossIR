@@ -58,7 +58,9 @@ def single_gpu_attack_shared_gp(model, data_loader, cfg, out_dir):
     model_fingerprint = hashlib.sha256(pickle.dumps(dict(options))).hexdigest()
     run_manifest = dict(schema=1, objective=objective, budget=budget, initial=initial,
                         seed=seed, options_hash=model_fingerprint, tokens=observed,
-                        code=os.popen('git rev-parse HEAD').read().strip())
+                        code=(Path('.source_commit').read_text().strip() if Path('.source_commit').exists()
+                              else os.popen('git rev-parse HEAD').read().strip()),
+                        config_sha256=hashlib.sha256(cfg.pretty_text.encode()).hexdigest())
     mf = root/'search_manifest.json'
     if mf.exists() and json.loads(mf.read_text()) != run_manifest:
         raise ValueError('Resume manifest differs; choose a new output directory')
