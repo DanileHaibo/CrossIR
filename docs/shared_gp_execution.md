@@ -83,3 +83,15 @@ The environment resolver exposed two additional SDK constraints: nuScenes-devkit
 1.1.10 requires Shapely <=1.8.5 and matplotlib <=3.5.2. The setup now pins those
 compatible versions, along with legacy build tools and NumPy 1.23.5. These are
 explicit environment compatibility choices, not changes to the attack objective.
+
+The compiled environment now imports MMCV CUDA ops. The first full entry-point
+probe exposed the legacy `numba.errors` path; the warning class is imported from
+`numba.core.errors` for the pinned Numba 0.57.1. This changes no augmentation or
+attack computation. All 600 selected camera images have been extracted; metadata
+extraction and the actual model entry-point probe must still complete.
+
+The full entry-point import probe succeeds after the Numba import correction.
+Nested q100/q200/q400 planner outputs use an explicit original goal-directory
+argument; the previous default is retained for old invocations. GT/clean planning
+caches come from RSA q100 and are reused for later checkpoints/objectives with
+the same clean inputs. Planning equations, thresholds and metrics are unchanged.

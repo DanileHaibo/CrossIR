@@ -11,6 +11,7 @@ if [[ "$actual" != "$expected" ]]; then
     echo 'Checkpoint SHA256 differs from the user-supplied official file' >&2
     exit 1
 fi
+planning_cache=dataset/maptr-bevpool/train_invisible_dual_rsa_asymmetric_shared_gp_k3_q400/q100/results/planning
 for objective in rsa eta; do
     python -u tools/attack.py projects/configs/maptr/maptr_tiny_r50_24e_bevpool_asymmetric.py \
       ckpts/maptr_tiny_r50_24e_bevpool.pth --attack_config_file attack_toolkit/configs/attack_cfg.yaml \
@@ -21,8 +22,9 @@ for objective in rsa eta; do
     exp="dataset/maptr-bevpool/train_invisible_dual_${objective}_asymmetric_shared_gp_k3_q400"
     for q in 100 200 400; do
       python -u attack_toolkit/src/planners/HybridAStar_planner.py --dataset asymmetric \
-        --root_dir "$exp/q$q" --gt_traj_dir "$exp/results/planning/gt" \
-        --clean_traj_dir "$exp/results/planning/clean" --collision_threshold 0.5 \
+        --root_dir "$exp/q$q" --goal_states_dir dataset/goal_states_asymmetric_lanelet2 \
+        --gt_traj_dir "$planning_cache/gt" --clean_traj_dir "$planning_cache/clean" \
+        --collision_threshold 0.5 \
         --attack-options attack.type=invisible_dual attack.loss="$objective" attack.dataset=asymmetric \
         attack.tag=shared_gp_k3_q400
     done

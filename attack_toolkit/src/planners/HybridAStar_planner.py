@@ -35,6 +35,8 @@ import argparse
 parser = argparse.ArgumentParser()
 parser.add_argument('--dataset', type=str, default=None)
 parser.add_argument('--root_dir', type=str, default=None)
+parser.add_argument('--goal_states_dir', type=str, default=None,
+                    help='Explicit goal directory for nested checkpoint outputs')
 parser.add_argument('--gt_traj_dir', type=str, default=None)
 parser.add_argument('--clean_traj_dir', type=str, default=None)
 parser.add_argument('--attack_traj_dir', type=str, default=None)
@@ -411,7 +413,9 @@ def main():
         gt_vectorized_map = sample_boundaries_fixed_num(gt_vectorized_map, num_points=50)
         
         # Load goal point
-        goal_path = Path(root_dir).parent.parent / f'goal_states_{args.dataset}_lanelet2' / f'{sample_token}.json'
+        goal_dir = (Path(args.goal_states_dir) if args.goal_states_dir else
+                    Path(root_dir).parent.parent / f'goal_states_{args.dataset}_lanelet2')
+        goal_path = goal_dir / f'{sample_token}.json'
         with open(goal_path, 'r') as f:
             goal_states = json.load(f)
 
