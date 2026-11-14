@@ -1,0 +1,218 @@
+{
+  "status": "COMPLETE / FULL-PANEL AUDIT PASSED",
+  "model": "MapTR",
+  "loss": "ego_connectivity_v1",
+  "frames": 100,
+  "seed": 0,
+  "K_max": 3,
+  "total_model_calls": 40000,
+  "queries_per_frame": 400,
+  "clean_mAP": 47.10070937871933,
+  "clean_UGR": 27,
+  "checkpoints": [
+    {
+      "queries": 100,
+      "frames": 100,
+      "mAP": 43.773469246096084,
+      "UGR": 51.0,
+      "UPTR": 13.0,
+      "mean_loss": 0.609996998180802,
+      "source_counts": {
+        "2": 61,
+        "3": 27,
+        "1": 12
+      },
+      "allocations": {
+        "2/0": 17,
+        "0/3": 3,
+        "1/1": 26,
+        "0/2": 18,
+        "1/0": 5,
+        "2/1": 9,
+        "0/1": 7,
+        "1/2": 6,
+        "3/0": 9
+      },
+      "mean_sources": 2.15,
+      "both_boundaries": 41,
+      "compared_with_old_BO": {
+        "UGR_delta_pp": 10.999999999999998,
+        "newly_unreachable_frames": 15,
+        "recovered_frames": 4
+      },
+      "compared_with_clean": {
+        "newly_unreachable_frames": 26,
+        "recovered_frames": 2
+      },
+      "real_boundary_subset": {
+        "coverage": 96,
+        "rates": {
+          "unreachable_goal_rate": {
+            "clean": 0.2708333333333333,
+            "attack": 0.5208333333333334
+          },
+          "unsafe_planned_trajectory_rate": {
+            "clean": 0.10416666666666667,
+            "attack": 0.13541666666666666
+          }
+        }
+      }
+    },
+    {
+      "queries": 200,
+      "frames": 100,
+      "mAP": 43.59268595774968,
+      "UGR": 55.00000000000001,
+      "UPTR": 11.0,
+      "mean_loss": 0.594496510982155,
+      "source_counts": {
+        "2": 55,
+        "3": 36,
+        "1": 9
+      },
+      "allocations": {
+        "2/0": 21,
+        "0/3": 4,
+        "0/2": 15,
+        "1/1": 19,
+        "2/1": 14,
+        "1/2": 7,
+        "0/1": 6,
+        "3/0": 11,
+        "1/0": 3
+      },
+      "mean_sources": 2.27,
+      "both_boundaries": 40,
+      "compared_with_old_BO": {
+        "UGR_delta_pp": 14.000000000000007,
+        "newly_unreachable_frames": 17,
+        "recovered_frames": 3
+      },
+      "compared_with_clean": {
+        "newly_unreachable_frames": 30,
+        "recovered_frames": 2
+      },
+      "real_boundary_subset": {
+        "coverage": 96,
+        "rates": {
+          "unreachable_goal_rate": {
+            "clean": 0.2708333333333333,
+            "attack": 0.5625
+          },
+          "unsafe_planned_trajectory_rate": {
+            "clean": 0.10416666666666667,
+            "attack": 0.11458333333333333
+          }
+        }
+      }
+    },
+    {
+      "queries": 400,
+      "frames": 100,
+      "mAP": 42.57397436433368,
+      "UGR": 56.00000000000001,
+      "UPTR": 13.0,
+      "mean_loss": 0.5859150163195533,
+      "source_counts": {
+        "2": 51,
+        "3": 46,
+        "1": 3
+      },
+      "allocations": {
+        "2/0": 12,
+        "1/1": 22,
+        "0/2": 17,
+        "2/1": 17,
+        "1/2": 10,
+        "0/1": 2,
+        "3/0": 13,
+        "0/3": 6,
+        "1/0": 1
+      },
+      "mean_sources": 2.43,
+      "both_boundaries": 49,
+      "compared_with_old_BO": {
+        "UGR_delta_pp": 15.000000000000007,
+        "newly_unreachable_frames": 18,
+        "recovered_frames": 3
+      },
+      "compared_with_clean": {
+        "newly_unreachable_frames": 32,
+        "recovered_frames": 3
+      },
+      "real_boundary_subset": {
+        "coverage": 96,
+        "rates": {
+          "unreachable_goal_rate": {
+            "clean": 0.2708333333333333,
+            "attack": 0.5729166666666666
+          },
+          "unsafe_planned_trajectory_rate": {
+            "clean": 0.10416666666666667,
+            "attack": 0.13541666666666666
+          }
+        }
+      }
+    }
+  ],
+  "runtime": {
+    "code": "2c52ad318ef3e43b8ddfde28ef4447f406c5ed95",
+    "checkpoint_sha256": "77c14027f91dda5cd86a1a6eb3504806cfa9539576ba8dd700989c2956f740d2",
+    "started_HKT": "2026-11-14T15:44:19.608377+08:00",
+    "finished_HKT": "2026-11-14T22:21:18.737612+08:00",
+    "elapsed_hours": 6.616424787773027
+  },
+  "planning_timeouts": {
+    "100": {
+      "cases": 100,
+      "timed_out_goals": 2,
+      "frames_with_timeout": 2
+    },
+    "200": {
+      "cases": 100,
+      "timed_out_goals": 1,
+      "frames_with_timeout": 1
+    },
+    "400": {
+      "cases": 100,
+      "timed_out_goals": 3,
+      "frames_with_timeout": 3
+    }
+  },
+  "audit_raw_sha256": "2bb572700c0a238bb8aad8c4b02746e4e59fc5d9b5bc673f480790f5103cd507",
+  "historical_references": [
+    {
+      "method": "Single Blind (paper)",
+      "mAP": 40.11,
+      "UGR": 44
+    },
+    {
+      "method": "TwinIR (paper)",
+      "mAP": 38.14,
+      "UGR": 55,
+      "note": "Repository reports 50%; unresolved"
+    },
+    {
+      "method": "Old BO Q400 (measured)",
+      "mAP": 39.2961691,
+      "UGR": 41
+    }
+  ],
+  "limits": [
+    "One seed; 100 frames are not 100 independent scenes.",
+    "Historical Blind/TwinIR budgets and candidate domains are not matched.",
+    "New UGR optimizes planning reachability; it does not prove road-straightening geometry.",
+    "MGMap is a separate partial campaign with six unresolved frames; no full-panel MGMap result is claimed."
+  ],
+  "evidence_archive": {
+    "bytes": 91645348,
+    "sha256": "21762e53f84871c1e6bfa0abc833f90ce1289bc3da9254c2ee9c8e4a73f6cf9d",
+    "local_path": "outputs/shared_gp_rsa_connectivity_20261114/rsa_connectivity_evidence_20261114.tar.gz",
+    "verified_members": {
+      "queries": 100,
+      "checkpoint_predictions": 300,
+      "compact_states": 100
+    },
+    "full_original_states_retained": "/root/MultiAngleBlind/dataset/maptr-bevpool/train_invisible_dual_rsa_asymmetric_shared_gp_k3_q400_rsa_connectivity_v1/search"
+  }
+}

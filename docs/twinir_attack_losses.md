@@ -1,6 +1,6 @@
 # TwinIR：RSA 与 ETA 的损失设计
 
-更新：2026-11-14。**设计结论：RSA 改用连续连通性代理；ETA 保持现有向外偏移 loss。** 新 RSA 已接入独立配置并通过缓存检查，正式搜索尚未启动；已完成的 RSA 结果仍使用 Chamfer。实现、检查和耗时见[实现报告](rsa_connectivity_readiness.md)。
+更新：2026-11-14。**设计结论：RSA 改用连续连通性代理；ETA 保持现有向外偏移 loss。** MapTR 新 RSA 的 100×400 正式实验与审计已完成，Q400 mAP 42.57、UGR 56%，见[新结果报告](shared_gp_rsa_connectivity_results_20261114.md)。原 Chamfer 结果保留为旧 BO 对照。实现、检查和耗时见[实现报告](rsa_connectivity_readiness.md)。
 
 ## 1. 为什么采用不同的目标
 
@@ -74,6 +74,6 @@ u_i=\frac{b_i-c_i}{\|b_i-c_i\|+\varepsilon},
 - 可以统一称为**面向不同攻击目标的地图代理损失**：RSA 是目标连通性代理，ETA 是定向边界形变代理。不能称两者都直接优化 planning、拓扑或 pruning。
 - RSA 连通性降低不保证发生道路直化；ETA 外移也不保证转弯提前。RSA/ETA 的几何攻击效果与 UGR/UPTR 仍需分别验证。
 - 点数及边界分配继续由[原共享 GP 方案](twinir_shared_gp_design_and_pilot.md)处理，不在 loss 中新增点数惩罚。
-- ETA 未改目标，可保留已有结果。新 RSA 的正式优化结果仍为 **NOT RUN**；旧 Chamfer 结果和缓存重排序均不能标成新 RSA 搜索结果。
+- ETA 未改目标，可保留已有结果。新 MapTR RSA 正式优化结果已单独报告；旧 Chamfer 结果和缓存重排序均不能标成新 RSA 搜索结果。MGMap 的资格与进行状态另见其 campaign 文档。
 
 建议正文：*We use attack-specific surrogate objectives: goal connectivity for RSA and outward boundary displacement for ETA, and evaluate their downstream effects with the original planner.*

@@ -7,17 +7,21 @@ historical comparisons are in [shared_gp_results_20261114.md](shared_gp_results_
 The dated entries below preserve preparation failures, handovers and source history;
 they are not the current completion state.
 
-## RSA connectivity implementation (2026-11-14; no new experiment)
+## RSA connectivity implementation and authorized campaign (2026-11-14)
 
 ### Authorized campaign
 
-**Live state: RUNNING; real integration PASS.** Runtime commit `2c52ad3`
+**Live state: COMPLETE / FULL-PANEL AUDIT PASSED.** New RSA completed 100 frames,
+40,000 calls and all 300 offline planning cases. Q100/Q200/Q400 mAP:
+43.77/43.59/42.57; UGR: 51%/55%/56%. Same-budget old BO Q400 UGR was 41%.
+Details and comparison limits: [new RSA full report](shared_gp_rsa_connectivity_results_20261114.md).
+Runtime commit `2c52ad3`
 was deployed with SHA256 verification and a backup of the prior runtime source.
 The real first-frame clean and attack losses were `0.6411768607713924` and
 `0.6470396066656137`; both recomputed identically from saved real predictions.
 Calls 1 and 2 were charged, pending state was cleared, and the same search
-continued from call 3. The first completed frames have all three snapshots and
-offline planning is progressing. No full-panel new metrics are available yet.
+continued from call 3. All frames have all three snapshots; full-panel metrics
+and original per-goal rate reconstruction passed the audit.
 Supervisor PID at launch: `72319`; integration/run evidence is mirrored under
 `outputs/shared_gp_k3_q400_20261114/loss_validation/campaign/`.
 
@@ -30,7 +34,7 @@ eight reserved CPU slots, and full cache/input audits. ETA is not rerun.
 Campaign logs: `logs/rsa_connectivity_campaign`; output tag:
 `shared_gp_k3_q400_rsa_connectivity_v1`. Status and results will be appended below.
 
-Status: **IMPLEMENTED / CACHE CHECKS PASSED / FORMAL RUN NOT STARTED**.
+Implementation checkpoint before campaign authorization: **IMPLEMENTED / CACHE CHECKS PASSED / FORMAL RUN NOT STARTED**.
 The new RSA entry uses `ego_connectivity_v1` and a separate output tag; ETA and
 the historical Chamfer launcher are unchanged. All 21 tests passed locally and
 on the server, including fixture-only evaluator dispatch/query accounting.

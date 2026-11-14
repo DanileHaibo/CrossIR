@@ -1,5 +1,7 @@
 # MapTR Shared-GP 实测对比（2026-11-14）
 
+本文是原 RSA Chamfer / ETA outward 目标的冻结结果。后续连通性 loss 的 MapTR RSA 结果见[新报告](shared_gp_rsa_connectivity_results_20261114.md)，原数值保留，不改名复用。
+
 两组实验及全量审计均已完成。使用原 TwinIR 官方 100-token 面板，seed=0，K_max=3；每样本、每个目标总共 400 次模型调用（1 clean + 36 初始化 + 363 BO）。100/200/400 来自同一次搜索的缓存检查点。正式总调用 80,000；另保留了环境排错时 1 次失败 clean forward 的记录。
 
 | 方法 | RSA mAP | RSA UGR | ETA mAP | ETA UPTR |
