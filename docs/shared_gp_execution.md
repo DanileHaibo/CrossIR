@@ -1,5 +1,12 @@
 # Shared GP implementation and execution status
 
+**Final status (2026-11-14): COMPLETE.** Both official 100-frame panels reached
+400 calls each (80,000 formal calls total), all 600 offline planning cases and six
+full-panel checkpoint summaries completed, and the full audit passed. Results and
+historical comparisons are in [shared_gp_results_20261114.md](shared_gp_results_20261114.md).
+The dated entries below preserve preparation failures, handovers and source history;
+they are not the current completion state.
+
 Implementation adds a pure NumPy/scikit-learn GP search module, MapTR evaluator,
 checkpoint exports, and a separate launcher. The old attack modes remain available.
 

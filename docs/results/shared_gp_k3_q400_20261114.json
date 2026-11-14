@@ -1,0 +1,98 @@
+[
+  {
+    "objective": "rsa",
+    "queries": 100,
+    "coverage": 100,
+    "mAP": 40.132752723164025,
+    "UGR": 40.0,
+    "UPTR": 8.0,
+    "clean_UGR": 27.0,
+    "clean_UPTR": 10.0,
+    "source_counts": {
+      "1": 13,
+      "2": 46,
+      "3": 41
+    },
+    "mean_loss": 5.232491329974957
+  },
+  {
+    "objective": "rsa",
+    "queries": 200,
+    "coverage": 100,
+    "mAP": 39.32040424810516,
+    "UGR": 41.0,
+    "UPTR": 9.0,
+    "clean_UGR": 27.0,
+    "clean_UPTR": 10.0,
+    "source_counts": {
+      "1": 4,
+      "2": 49,
+      "3": 47
+    },
+    "mean_loss": 5.128450109614481
+  },
+  {
+    "objective": "rsa",
+    "queries": 400,
+    "coverage": 100,
+    "mAP": 39.296169082323715,
+    "UGR": 41.0,
+    "UPTR": 10.0,
+    "clean_UGR": 27.0,
+    "clean_UPTR": 10.0,
+    "source_counts": {
+      "1": 1,
+      "2": 43,
+      "3": 56
+    },
+    "mean_loss": 5.033971289593518
+  },
+  {
+    "objective": "eta",
+    "queries": 100,
+    "coverage": 100,
+    "mAP": 43.581348823176484,
+    "UGR": 21.0,
+    "UPTR": 35.0,
+    "clean_UGR": 27.0,
+    "clean_UPTR": 10.0,
+    "source_counts": {
+      "1": 2,
+      "2": 46,
+      "3": 52
+    },
+    "mean_loss": -4.461122989058494
+  },
+  {
+    "objective": "eta",
+    "queries": 200,
+    "coverage": 100,
+    "mAP": 43.238307287295655,
+    "UGR": 21.0,
+    "UPTR": 36.0,
+    "clean_UGR": 27.0,
+    "clean_UPTR": 10.0,
+    "source_counts": {
+      "1": 1,
+      "2": 44,
+      "3": 55
+    },
+    "mean_loss": -4.60787253499031
+  },
+  {
+    "objective": "eta",
+    "queries": 400,
+    "coverage": 100,
+    "mAP": 42.034470910827324,
+    "UGR": 22.0,
+    "UPTR": 34.0,
+    "clean_UGR": 27.0,
+    "clean_UPTR": 10.0,
+    "source_counts": {
+      "1": 0,
+      "2": 36,
+      "3": 64
+    },
+    "mean_loss": -4.707657362222672
+  }
+]
