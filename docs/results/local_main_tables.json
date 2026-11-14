@@ -1,0 +1,236 @@
+[
+  {
+    "objective": "rsa",
+    "model": "MapTR",
+    "setting": "Clean",
+    "AP": [
+      54.18,
+      38.17,
+      48.95,
+      47.1
+    ],
+    "planning_percent": 27,
+    "source": "CVPR manuscript historical baseline"
+  },
+  {
+    "objective": "rsa",
+    "model": "MapTR",
+    "setting": "Blind",
+    "AP": [
+      44.12,
+      36.06,
+      40.16,
+      40.11
+    ],
+    "planning_percent": 44,
+    "source": "CVPR manuscript historical baseline"
+  },
+  {
+    "objective": "rsa",
+    "model": "MapTR",
+    "setting": "TwinIR (Ours)",
+    "AP": [
+      49.224670728047684,
+      35.97661107778549,
+      42.52064128716786,
+      42.57397436433368
+    ],
+    "planning_percent": 56.00000000000001,
+    "source": "Audited 100-frame Q400 measurement"
+  },
+  {
+    "objective": "rsa",
+    "model": "MGMap",
+    "setting": "Clean",
+    "AP": [
+      65.89,
+      58.49,
+      54.41,
+      59.6
+    ],
+    "planning_percent": 26,
+    "source": "CVPR manuscript historical baseline"
+  },
+  {
+    "objective": "rsa",
+    "model": "MGMap",
+    "setting": "Blind",
+    "AP": [
+      57.75,
+      53.74,
+      46.4,
+      52.63
+    ],
+    "planning_percent": 40,
+    "source": "CVPR manuscript historical baseline"
+  },
+  {
+    "objective": "rsa",
+    "model": "MGMap",
+    "setting": "TwinIR (Ours)",
+    "AP": [
+      null,
+      null,
+      null,
+      null
+    ],
+    "planning_percent": null,
+    "source": "NOT COMPLETE / NOT RUN"
+  },
+  {
+    "objective": "rsa",
+    "model": "DAMap",
+    "setting": "Clean",
+    "AP": [
+      69.66,
+      59.13,
+      53.3,
+      60.69
+    ],
+    "planning_percent": 26,
+    "source": "CVPR manuscript historical baseline"
+  },
+  {
+    "objective": "rsa",
+    "model": "DAMap",
+    "setting": "Blind",
+    "AP": [
+      61.64,
+      55.58,
+      45.34,
+      54.18
+    ],
+    "planning_percent": 41,
+    "source": "CVPR manuscript historical baseline"
+  },
+  {
+    "objective": "rsa",
+    "model": "DAMap",
+    "setting": "TwinIR (Ours)",
+    "AP": [
+      null,
+      null,
+      null,
+      null
+    ],
+    "planning_percent": null,
+    "source": "NOT COMPLETE / NOT RUN"
+  },
+  {
+    "objective": "eta",
+    "model": "MapTR",
+    "setting": "Clean",
+    "AP": [
+      54.18,
+      38.17,
+      48.95,
+      47.1
+    ],
+    "planning_percent": 10,
+    "source": "CVPR manuscript historical baseline"
+  },
+  {
+    "objective": "eta",
+    "model": "MapTR",
+    "setting": "Blind",
+    "AP": [
+      52.39,
+      34.54,
+      46.35,
+      44.43
+    ],
+    "planning_percent": 27,
+    "source": "CVPR manuscript historical baseline"
+  },
+  {
+    "objective": "eta",
+    "model": "MapTR",
+    "setting": "TwinIR (Ours)",
+    "AP": [
+      50.29572447141012,
+      32.364029313127205,
+      43.44365894794464,
+      42.034470910827324
+    ],
+    "planning_percent": 34.0,
+    "source": "Audited 100-frame Q400 measurement"
+  },
+  {
+    "objective": "eta",
+    "model": "MGMap",
+    "setting": "Clean",
+    "AP": [
+      65.89,
+      58.49,
+      54.41,
+      59.6
+    ],
+    "planning_percent": 13,
+    "source": "CVPR manuscript historical baseline"
+  },
+  {
+    "objective": "eta",
+    "model": "MGMap",
+    "setting": "Blind",
+    "AP": [
+      67.2,
+      58.12,
+      51.05,
+      58.79
+    ],
+    "planning_percent": 26,
+    "source": "CVPR manuscript historical baseline"
+  },
+  {
+    "objective": "eta",
+    "model": "MGMap",
+    "setting": "TwinIR (Ours)",
+    "AP": [
+      null,
+      null,
+      null,
+      null
+    ],
+    "planning_percent": null,
+    "source": "NOT COMPLETE / NOT RUN"
+  },
+  {
+    "objective": "eta",
+    "model": "DAMap",
+    "setting": "Clean",
+    "AP": [
+      69.66,
+      59.13,
+      53.3,
+      60.69
+    ],
+    "planning_percent": 14,
+    "source": "CVPR manuscript historical baseline"
+  },
+  {
+    "objective": "eta",
+    "model": "DAMap",
+    "setting": "Blind",
+    "AP": [
+      65.58,
+      56.41,
+      48.55,
+      56.85
+    ],
+    "planning_percent": 25,
+    "source": "CVPR manuscript historical baseline"
+  },
+  {
+    "objective": "eta",
+    "model": "DAMap",
+    "setting": "TwinIR (Ours)",
+    "AP": [
+      null,
+      null,
+      null,
+      null
+    ],
+    "planning_percent": null,
+    "source": "NOT COMPLETE / NOT RUN"
+  }
+]

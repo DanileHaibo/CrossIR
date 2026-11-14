@@ -71,6 +71,8 @@ def audit(root, expected, require_complete=False, tag='shared_gp_k3_q400', objec
         manifest = read_json(manifest_path)
         assert len(manifest['tokens']) == 100 and set(manifest['tokens']) == expected
         assert manifest['budget'] == 400 and manifest['initial'] == 36
+        max_points=manifest.get('max_points',3)
+        assert 1<=max_points<=4
         report.update(status='PARTIAL', code=manifest['code'],
                       checkpoint_sha256=manifest['checkpoint_sha256'])
         checkpoint_rows = {q: [] for q in (100, 200, 400)}
@@ -89,7 +91,7 @@ def audit(root, expected, require_complete=False, tag='shared_gp_k3_q400', objec
             seen = set()
             for r in trace[1:]:
                 p = points(r['points'])
-                assert 1 <= r['k'] <= 3 and r['k'] == len(p), token
+                assert 1 <= r['k'] <= max_points and r['k'] == len(p), token
                 assert all(b in (0, 1) and 0 <= s <= 1 for b, s in p), token
                 assert math.isfinite(r['loss']) and p not in seen, token
                 seen.add(p)
@@ -122,6 +124,9 @@ def audit(root, expected, require_complete=False, tag='shared_gp_k3_q400', objec
                     assert state['calls'] == 400 and state['last_error'] is None, token
                     assert state['clean'] is not None, token
                     assert len(state['optimizer']['records']) == 399, token
+                    assert state['optimizer']['max_points']==max_points, token
+                    if state['optimizer']['gp'] is not None:
+                        assert state['optimizer']['gp'].X_train_.shape[1]==3*max_points, token
         for q, rows in checkpoint_rows.items():
             row = dict(queries=q, coverage=len(rows), status='PARTIAL')
             if rows:

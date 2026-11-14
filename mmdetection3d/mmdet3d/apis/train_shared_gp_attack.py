@@ -65,6 +65,9 @@ def single_gpu_attack_shared_gp(model, data_loader, cfg, out_dir, checkpoint_pat
     budget = int(options.get('budget', 400))
     initial = int(options.get('initial', 36))
     seed = int(options.get('seed', 0))
+    max_points = int(options.get('max_points',3))
+    if not 1<=max_points<=4:
+        raise ValueError('max_points must be in [1,4]')
     if budget < initial+1 or budget > 400:
         raise ValueError('Budget must include clean and initialization, at most 400')
     device = next(model.parameters()).device
@@ -123,6 +126,8 @@ def single_gpu_attack_shared_gp(model, data_loader, cfg, out_dir, checkpoint_pat
                               else os.popen('git rev-parse HEAD').read().strip()),
                         config_sha256=hashlib.sha256(cfg.pretty_text.encode()).hexdigest())
     connectivity_contexts = {}
+    if max_points!=3:
+        run_manifest['max_points']=max_points
     if use_connectivity:
         connectivity_contexts, spec = prepare_reference(
             options['rsa_clean_reference'], observed, 'dataset/goal_states_asymmetric_lanelet2',
@@ -158,7 +163,7 @@ def single_gpu_attack_shared_gp(model, data_loader, cfg, out_dir, checkpoint_pat
             return all(np.linalg.norm(xyz[i][:2]-xyz[j][:2]) >= spacing
                        for i in range(len(xyz)) for j in range(i))
         scene_seed = (seed+int(hashlib.sha256(token.encode()).hexdigest()[:8],16)) % (2**32)
-        opt = SharedGP(feasible,seed=scene_seed,candidates_per_allocation=int(options.get('pool',128)),
+        opt = SharedGP(feasible,seed=scene_seed,max_points=max_points,candidates_per_allocation=int(options.get('pool',128)),
                        boundary_lengths=[arc[-1] for arc in arcs],min_spacing=spacing,
                        boundary_diameter_bounds=[np.linalg.norm(np.ptp(edge[:,:2],axis=0)) for edge in domain])
         state_file = folder/'state.pt'
@@ -171,6 +176,8 @@ def single_gpu_attack_shared_gp(model, data_loader, cfg, out_dir, checkpoint_pat
                 raise ValueError('Search state belongs to another RSA loss; do not reuse it')
             if state.get('last_error'):
                 raise RuntimeError('Prior failed query requires review: '+str(state_file))
+            if state['optimizer']['max_points']!=max_points:
+                raise ValueError('Cannot resume a different point cap')
             for k,v in state['optimizer'].items():
                 setattr(opt,k,v)
         def save():
@@ -239,7 +246,7 @@ def single_gpu_attack_shared_gp(model, data_loader, cfg, out_dir, checkpoint_pat
             opt.ref = loss+1.
             save()
         def integration_gate():
-            if use_connectivity and options.get('integration_probe', False) and token == observed[0] and state['calls'] == 2:
+            if options.get('integration_probe', False) and token == observed[0] and state['calls'] == 2:
                 signature = file_sha256(mf)
                 (root/'integration_probe.json').write_text(json.dumps(dict(
                     token=token, calls=2, manifest_sha256=signature, pending=state['last_error']),indent=2))
@@ -254,7 +261,7 @@ def single_gpu_attack_shared_gp(model, data_loader, cfg, out_dir, checkpoint_pat
             p = opt.ask(initial=initial)
             loss,pred = evaluate(p)
             opt.tell(p,loss,state['calls'])
-            for k in (1,2,3):
+            for k in range(1,max_points+1):
                 best = opt.best(k)
                 if best and best['points'] == p:
                     state['best_predictions'][k] = pred

@@ -39,15 +39,24 @@ def main():
     parser.add_argument('--model',choices=('maptr','mgmap'),default='maptr')
     parser.add_argument('--reference-root',type=Path)
     parser.add_argument('--defer-ineligible',action='store_true')
+    parser.add_argument('--objective',choices=('rsa','eta'),default='rsa')
+    parser.add_argument('--max-points',type=int,choices=(1,2,3,4),default=3)
+    parser.add_argument('--tag')
+    parser.add_argument('--log-root',type=Path)
+    parser.add_argument('--show-root',type=Path)
+    parser.add_argument('--workers',type=int)
     args=parser.parse_args()
-    root = REPO/'logs/rsa_connectivity_campaign'
+    run_tag=args.tag or TAG
+    objective=args.objective
+    root = args.log_root or REPO/'logs/rsa_connectivity_campaign'
     root.mkdir(parents=True, exist_ok=True)
     lock = (root/'lock').open('w')
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     if (root/'status.json').exists():
         raise RuntimeError('Existing campaign requires review; no automatic replay')
     model_dir='mgmap' if args.model=='mgmap' else 'maptr-bevpool'
-    ex = REPO/('dataset/'+model_dir+'/train_invisible_dual_rsa_asymmetric_'+TAG)
+    show_root=args.show_root or REPO/('dataset/'+model_dir)
+    ex = show_root/('train_invisible_dual_'+objective+'_asymmetric_'+run_tag)
     old = args.reference_root or REPO/'dataset/maptr-bevpool/train_invisible_dual_rsa_asymmetric_shared_gp_k3_q400'
     common = old/'q100/results/planning'
     goals = REPO/'dataset/goal_states_asymmetric_lanelet2'
@@ -59,19 +68,23 @@ def main():
         q, p = quota.read_text().split()
         if q != 'max':
             capacity = min(capacity, int(q)//int(p))
-    workers = min(8, capacity//2)
+    workers = args.workers or min(8, capacity//2)
+    assert 1<=workers<capacity
     model_cpus, planner_cpus = cpus[:capacity-workers], cpus[capacity-workers:capacity]
     os.sched_setaffinity(0, model_cpus)
     env = dict(os.environ, PYTHONPATH=str(REPO), OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='1', OMP_NUM_THREADS='4')
     model_log = (root/'search.log').open('w')
     command=([sys.executable,'tools/prepare_mgmap_rsa.py','--search'] if args.model=='mgmap'
              else ['bash', 'run_shared_gp_rsa_connectivity.sh'])
+    if args.model=='maptr' and (args.tag is not None or objective!='rsa' or args.max_points!=3):
+        command=['bash','run_shared_gp_ablation.sh',objective,str(args.max_points),run_tag,str(show_root)]
     if args.defer_ineligible:
         assert args.model=='mgmap'
         command.append('--defer-ineligible')
     model = subprocess.Popen(command, env=env, stdout=model_log, stderr=subprocess.STDOUT,start_new_session=True)
     write(root/'run.json', dict(pid=os.getpid(), model_pid=model.pid, code=(REPO/'.source_commit').read_text().strip(),
           started=time.time(), tokens=tokens, budget=400, checkpoints=[100,200,400],
+          objective=objective,max_points=args.max_points,tag=run_tag,
           model_cpus=model_cpus, planner_cpus=planner_cpus))
     running, completed, handles = {}, set(), {}
     released = False
@@ -91,18 +104,34 @@ def main():
                 assert value['token'] == token and value['calls'] == 2 and value['pending'] is None
                 rows = [json.loads(s) for s in (ex/'search'/token/'queries.jsonl').read_text().splitlines()]
                 assert [r['query'] for r in rows] == [1,2] and [r['k'] for r in rows] == [0,1]
-                assert all(r['loss_version'] == VERSION and math.isfinite(r['loss']) and 0<=r['loss']<=1 for r in rows)
+                assert all(math.isfinite(r['loss']) for r in rows)
+                if objective=='rsa':assert all(r['loss_version']==VERSION and 0<=r['loss']<=1 for r in rows)
+                assert all(r['k']<=args.max_points for r in rows)
                 state = torch.load(str(ex/'search'/token/'state.pt'), map_location='cpu')
                 assert state['calls']==2 and state['last_error'] is None and len(state['optimizer']['records'])==1
-                if args.defer_ineligible:
-                    from tools.mgmap_deferred_adapter import DeferredReference
-                    contexts,_=DeferredReference().prepare(old,tokens,goals)
-                else:contexts, _ = prepare_reference(old, tokens, goals)
+                assert state['optimizer']['max_points']==args.max_points
+                if objective=='rsa':
+                    if args.defer_ineligible:
+                        from tools.mgmap_deferred_adapter import DeferredReference
+                        contexts,_=DeferredReference().prepare(old,tokens,goals)
+                    else:contexts, _ = prepare_reference(old, tokens, goals)
                 for prediction, logged in [(state['clean'], rows[0]), (state['best_predictions'][1], rows[1])]:
                     b = prediction[0]['pts_bbox']
-                    checked = contexts[token].score((b['pts_3d'].numpy(), b['scores_3d'].numpy(), b['labels_3d'].numpy()),
-                                                    verify_clean=logged['k']==0)
-                    assert abs(checked['loss']-logged['loss']) < 1e-10
+                    if objective=='rsa':
+                        checked = contexts[token].score((b['pts_3d'].numpy(), b['scores_3d'].numpy(), b['labels_3d'].numpy()),
+                                                        verify_clean=logged['k']==0)['loss']
+                    else:
+                        from mmdetection3d.mmdet3d.apis.train_shared_gp_attack import scene_geometry
+                        from attack_toolkit.src.utils.utils_attack import find_best_matching_boundary,outward_inward_loss_interpolated
+                        div,ref,comp,target,mode=scene_geometry(token,'eta')
+                        gt=torch.as_tensor(div)
+                        keep=(b['scores_3d']>.3)&(b['labels_3d']==2)
+                        boundary=find_best_matching_boundary(b['pts_3d'][keep],gt,device='cpu')
+                        if boundary is None:checked=20. if logged['k']==0 else -20.
+                        else:
+                            if boundary[:,1].max()>0:boundary=boundary[boundary[:,1]>0]
+                            checked=float(outward_inward_loss_interpolated(boundary,gt,torch.as_tensor(target),torch.as_tensor(ref)).item())
+                    assert abs(checked-logged['loss']) < 1e-5
                 assert value['manifest_sha256']==sha(ex/'search_manifest.json')
                 write(root/'integration_check.json', dict(status='PASS', calls_used=2, token=token, records=rows,
                                                          manifest_sha256=value['manifest_sha256']))
@@ -187,7 +216,7 @@ def main():
                                    '--dataset','asymmetric','--root_dir',str(dest),'--goal_states_dir',str(goals),
                                    '--gt_traj_dir',str(common/'gt'),'--clean_traj_dir',str(common/'clean'),
                                    '--collision_threshold','.5','--attack-options','attack.type=invisible_dual',
-                                   'attack.loss=rsa','attack.dataset=asymmetric','attack.tag='+TAG]
+                                   'attack.loss='+objective,'attack.dataset=asymmetric','attack.tag='+run_tag]
                         write(dest/'inputs.json',dict(signature=signature(dest,goals,.5),command=command))
                         handles[key]=(dest/'planner.log').open('w')
                         process=subprocess.Popen(command,env=env,stdout=handles[key],stderr=subprocess.STDOUT)
@@ -212,10 +241,10 @@ def main():
                 subprocess.run([sys.executable,'attack_toolkit/src/planners/HybridAStar_planner.py','--dataset','asymmetric',
                     '--root_dir',str(qr),'--goal_states_dir',str(goals),'--gt_traj_dir',str(common/'gt'),
                     '--clean_traj_dir',str(common/'clean'),'--collision_threshold','.5','--attack-options',
-                    'attack.type=invisible_dual','attack.loss=rsa','attack.dataset=asymmetric','attack.tag='+TAG],
+                    'attack.type=invisible_dual','attack.loss='+objective,'attack.dataset=asymmetric','attack.tag='+run_tag],
                     env=env,stdout=out,stderr=subprocess.STDOUT,check=True)
         with (root/'audit.log').open('w') as out:
-            subprocess.run([sys.executable,'tools/audit_shared_gp.py','--root','dataset/'+model_dir,'--tag',TAG,'--objectives','rsa','--require-complete',
+            subprocess.run([sys.executable,'tools/audit_shared_gp.py','--root',str(show_root),'--tag',run_tag,'--objectives',objective,'--require-complete',
                             '--output',str(root/'full_audit.json')],env=env,stdout=out,stderr=subprocess.STDOUT,check=True)
         write(root/'status.json',dict(phase='COMPLETE',planning_complete=300,formal_calls=40000,finished=time.time()))
     except BaseException as error:

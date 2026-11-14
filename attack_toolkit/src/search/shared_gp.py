@@ -19,8 +19,10 @@ def canonical(points):
     return tuple(sorted((int(b), round(float(s), 10)) for b, s in points))
 
 
-def features(points):
-    x = np.zeros((3, 3), dtype=float)
+def features(points, max_points=3):
+    if len(points)>max_points:
+        raise ValueError('Configuration exceeds feature slots')
+    x = np.zeros((max_points, 3), dtype=float)
     for i, (b, s) in enumerate(canonical(points)):
         x[i] = (b == 0, b == 1, s)
     return x.ravel()
@@ -41,8 +43,8 @@ def ei(mu, sd, threshold):
 class SharedGP:
     def __init__(self, feasible, seed=0, max_points=3, candidates_per_allocation=128,
                  boundary_lengths=None, min_spacing=0., boundary_diameter_bounds=None):
-        if not 1 <= max_points <= 3:
-            raise ValueError('max_points must be in [1, 3]')
+        if not 1 <= max_points <= 4:
+            raise ValueError('max_points must be in [1, 4]')
         self.rng = np.random.RandomState(seed)
         self.max_points = max_points
         self.feasible = feasible
@@ -83,6 +85,8 @@ class SharedGP:
         if not np.isfinite(loss):
             raise ValueError('Nonfinite loss cannot be added to GP')
         p = canonical(points)
+        if not 1<=len(p)<=self.max_points:
+            raise ValueError('Observation exceeds configured source cap')
         if p in self.seen:
             raise ValueError('Duplicate observation')
         self.seen.add(p)
@@ -99,12 +103,12 @@ class SharedGP:
                 if p is not None:
                     return p
             raise RuntimeError('No feasible unseen initial configuration')
-        X = np.array([features(r['points']) for r in self.records])
+        X = np.array([features(r['points'],self.max_points) for r in self.records])
         y = np.array([r['loss'] for r in self.records])
         self.mean = float(y.mean())
         self.scale = max(float(y.std()), 1e-6)
         kernel = ConstantKernel(1., (.01, 100.)) * Matern(
-            np.ones(9), length_scale_bounds=(.03, 10.), nu=2.5) + WhiteKernel(1e-6, (1e-8, .01))
+            np.ones(3*self.max_points), length_scale_bounds=(.03, 10.), nu=2.5) + WhiteKernel(1e-6, (1e-8, .01))
         refit = self.gp is None or (len(y)-initial) % 10 == 0
         if self.gp is not None:
             kernel = self.gp.kernel_
@@ -131,7 +135,7 @@ class SharedGP:
         pool = sorted(pool)
         if not pool:
             raise RuntimeError('No feasible unseen configuration')
-        mu, sd = self.gp.predict(np.array([features(p) for p in pool]), return_std=True)
+        mu, sd = self.gp.predict(np.array([features(p,self.max_points) for p in pool]), return_std=True)
         mu = mu*self.scale+self.mean
         sd = sd*self.scale
         score = np.zeros(len(pool))
