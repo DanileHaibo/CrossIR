@@ -10,7 +10,7 @@
 
 本文保留算法与实验契约。RSA/ETA 均已完成原 100 样本的 400 次调用及三个检查点评估，全量审计通过。实测对比见 [shared_gp_results_20261114.md](shared_gp_results_20261114.md)；执行记录、兼容性修复和恢复路径见 [shared_gp_execution.md](shared_gp_execution.md)。实验属于 `standard_controlled`，不属于 autoresearch loop。
 
-**后续 loss 设计（2026-11-14，仅文档）：** [RSA/ETA 损失说明](twinir_attack_losses.md)确定 RSA 采用连续目标连通性代理、ETA 保持现有向外偏移 loss。新 RSA 尚未接入或运行；本文的 COMPLETE 状态与已有 RSA 结果仍对应原 Chamfer 协议，不能混用。
+**后续 loss 修订（2026-11-14）：** [RSA/ETA 损失说明](twinir_attack_losses.md)确定 RSA 采用连续目标连通性代理、ETA 保持现有向外偏移 loss。新 RSA 已实现并通过[缓存与耗时检查](rsa_connectivity_readiness.md)，正式搜索未启动；本文的 COMPLETE 状态与已有 RSA 结果仍对应原 Chamfer 协议，不能混用。
 
 **当前冻结范围：MapTR + Shared-GP-BO，仅 RSA、ETA 两条实验流程；官方 100 个样本，seed=0，`K_max=3`，每样本每个 objective 总共最多 400 次模型调用。保存累计第 100、200、400 次调用时的结果。全矩阵预算上限 80,000 次调用。** 本范围替代初版的三方法、两个 K-cap、10 样本矩阵。
 

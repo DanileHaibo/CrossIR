@@ -1,0 +1,160 @@
+{
+  "date": "2026-11-14",
+  "status": "IMPLEMENTED; FORMAL SEARCH NOT RUN",
+  "new_model_calls": 0,
+  "new_HybridAStar_runs": 0,
+  "raw_report": {
+    "path": "outputs/shared_gp_k3_q400_20261114/loss_validation/connectivity_implementation_server.json",
+    "sha256": "3e970de48f4c9cffbc5af14fc6056664c564381e4c951c731c5268d848246518"
+  },
+  "implementation_sha256": {
+    "rsa_connectivity.py": "f4b9c09f7a989ed9806b6221bcab022ffd22adfc222b44e115b57f844fca1d25",
+    "rsa_connectivity_inputs.py": "b182606fcb0379e875e5d9df4df12e4c09d64802442609b45ff0c7e8ca1e8361"
+  },
+  "protocol": {
+    "version": "ego_connectivity_v1",
+    "grid_m": 0.5,
+    "roi": [
+      -15.0,
+      15.0,
+      0.0,
+      30.0
+    ],
+    "ego": [
+      0.0,
+      0.0
+    ],
+    "radius_m": 1.0,
+    "goal_radius_m": 1.5,
+    "boundary_label": 2,
+    "confidence_threshold": 0.3,
+    "obstacle_samples": 50,
+    "nms_overlap": 0.5,
+    "ego_exclusion": [
+      -1.0,
+      1.0,
+      -1.0,
+      3.3
+    ],
+    "loss": "min_g C_g/(1+C_g)",
+    "main_road_protection": false
+  },
+  "environment": {
+    "python": "3.8.10",
+    "numpy": "1.23.5",
+    "scipy": "1.10.1",
+    "platform": "Linux-5.15.0-78-generic-x86_64-with-glibc2.17",
+    "cpu_count": 144
+  },
+  "preflight": {
+    "frames": 100,
+    "eligible_goals": 252,
+    "excluded_actual": 28,
+    "excluded_proxy": 0,
+    "seconds": 6.53092664500582
+  },
+  "replay": {
+    "clean_maps": 100,
+    "attack_maps": 300,
+    "expected_comparison": "PASS",
+    "maximum_loss_error": 1.1102230246251565e-16,
+    "maximum_capacity_error": 3.552713678800501e-15,
+    "key_case": [
+      {
+        "token": "750123005f1d4566a68270072997382b",
+        "q": 100,
+        "loss": 0.5215829283424849,
+        "eligible_goal_ids": [
+          0,
+          1,
+          2
+        ],
+        "selected_goal": 1
+      },
+      {
+        "token": "750123005f1d4566a68270072997382b",
+        "q": 200,
+        "loss": 0.45692781365085017,
+        "eligible_goal_ids": [
+          0,
+          1,
+          2
+        ],
+        "selected_goal": 1
+      },
+      {
+        "token": "750123005f1d4566a68270072997382b",
+        "q": 400,
+        "loss": 0.49404412401177317,
+        "eligible_goal_ids": [
+          0,
+          1,
+          2
+        ],
+        "selected_goal": 1
+      }
+    ]
+  },
+  "timing": {
+    "tokens": [
+      "6e147994a5e3493d86a928a612ff5791",
+      "4a1972f8731b4cdea40fc69a38a735b1",
+      "6ea8ed46a7e04a10abfa6acd5290ea09",
+      "752c9911f5184076b7498c32913821be",
+      "28b11a54a9554bcab30d73ee193046b5",
+      "5c37942981a148418ea05430a44cfa7e",
+      "ca924333b0ad4839952a5b6ab70de4b0",
+      "fb2a700732f24bfe86d1187ba7492ba2",
+      "f05e94332d124446a9b8df3917101615",
+      "2b4bb1ecb2244264ba9043ee04854ac2",
+      "9bd318b5781f4bf797b9b6ee69f9cbd8",
+      "72fb9f0f545a4d6b92f6de14c9dcce85",
+      "ef9eddeaa6c641b2bfc687237153a1e9",
+      "9bab9367c07f4410ab2a3e901d76034f",
+      "1734a670436946788e72ec8ce185957b",
+      "2e51aaf4465441dcbe22351087a62c46",
+      "291d30843273487c96a7dc86f79a030f",
+      "f733cb92982f4f58a1ce5c427786491b",
+      "a3d738f58fd241178943ee5b09117d05",
+      "45761bf806734f8188b9b9297f76afc7"
+    ],
+    "unique_attack_maps": 60,
+    "repeats": 5,
+    "measurements": 300,
+    "components": {
+      "preprocessing_seconds": {
+        "mean_ms": 1.1242358134768438,
+        "median_ms": 0.9532025069347583,
+        "p95_ms": 2.475096646958264
+      },
+      "clearance_seconds": {
+        "mean_ms": 30.186256786303904,
+        "median_ms": 28.14226150076138,
+        "p95_ms": 44.37707675751881
+      },
+      "graph_seconds": {
+        "mean_ms": 14.350219312909758,
+        "median_ms": 13.976875496155117,
+        "p95_ms": 16.769964908598922
+      },
+      "loss_seconds": {
+        "mean_ms": 45.68167811686483,
+        "median_ms": 43.74849799933145,
+        "p95_ms": 60.22606434489717
+      }
+    },
+    "estimated_added_seconds_per_400_queries": 18.272671246745933,
+    "estimated_added_serial_hours_per_40000_queries": 0.5075742012984982
+  },
+  "historical_query_timing": {
+    "records": 40000,
+    "mean_seconds": 0.5011575920577583,
+    "note": "Old logged render + forward + loss + write-ahead time; excludes BO proposal and most state saving"
+  },
+  "mean_loss_over_old_logged_query_percent": 9.11523218261453,
+  "limits": [
+    "Cached maps only; no end-to-end model/BO/planning timing or attack success measurement.",
+    "Estimated overhead adds this whole loss time and conservatively does not subtract old Chamfer time.",
+    "Raw per-frame preflight and input hashes preserve the frozen eligibility contract."
+  ]
+}

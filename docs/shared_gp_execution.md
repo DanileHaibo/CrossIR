@@ -7,6 +7,18 @@ historical comparisons are in [shared_gp_results_20261114.md](shared_gp_results_
 The dated entries below preserve preparation failures, handovers and source history;
 they are not the current completion state.
 
+## RSA connectivity implementation (2026-11-14; no new experiment)
+
+Status: **IMPLEMENTED / CACHE CHECKS PASSED / FORMAL RUN NOT STARTED**.
+The new RSA entry uses `ego_connectivity_v1` and a separate output tag; ETA and
+the historical Chamfer launcher are unchanged. All 21 tests passed locally and
+on the server, including fixture-only evaluator dispatch/query accounting.
+The 100 clean + 300 attack-map replay matches the frozen diagnostic to floating
+precision. Server CPU timing averaged 45.68 ms per map, estimating 30.5 minutes
+added over 40,000 calls; this is not end-to-end search timing. No real model
+inference or Hybrid A* run was started, and the server's production checkout was
+not modified. Details, limitations and commands: [readiness report](rsa_connectivity_readiness.md).
+
 Implementation adds a pure NumPy/scikit-learn GP search module, MapTR evaluator,
 checkpoint exports, and a separate launcher. The old attack modes remain available.
 

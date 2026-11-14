@@ -80,6 +80,15 @@ def single_gpu_attack_shared_gp(model, data_loader, cfg, out_dir, checkpoint_pat
         raise ValueError('Dataset must exactly match the official 100-token manifest')
     if objective not in ('rsa', 'eta'):
         raise ValueError('Unknown objective')
+    rsa_loss = options.get('rsa_loss', 'chamfer')
+    if objective == 'rsa' and rsa_loss not in ('chamfer', 'ego_connectivity_v1'):
+        raise ValueError('Unknown RSA loss version: '+str(rsa_loss))
+    use_connectivity = objective == 'rsa' and rsa_loss == 'ego_connectivity_v1'
+    if use_connectivity:
+        from attack_toolkit.src.search.rsa_connectivity_inputs import guard_output, prepare_reference
+        guard_output(root)
+        if not options.get('rsa_clean_reference'):
+            raise ValueError('Connectivity RSA requires an audited rsa_clean_reference cache')
     prepared, errors = {}, []
     for token in observed:
         try:
@@ -87,10 +96,14 @@ def single_gpu_attack_shared_gp(model, data_loader, cfg, out_dir, checkpoint_pat
                 rsa_fallback=options.get('rsa_domain_fallback', 'strict') == 'legacy')
         except (ValueError, KeyError, OSError) as error:
             errors.append(dict(token=token,error=str(error)))
-    (root/'domain_preflight.json').write_text(json.dumps(dict(
+    domain_report = dict(
         objective=objective,total=len(observed),valid=len(prepared),errors=errors,
-        domain_modes={token: geometry[4] for token,geometry in prepared.items()}),indent=2))
+        domain_modes={token: geometry[4] for token,geometry in prepared.items()})
+    if not use_connectivity:
+        (root/'domain_preflight.json').write_text(json.dumps(domain_report,indent=2))
     if errors:
+        if use_connectivity:
+            raise ValueError('Geometry preflight failed; no model queries performed: '+json.dumps(errors))
         raise ValueError('Geometry preflight failed for %d samples; no model queries performed; see domain_preflight.json'%len(errors))
     def file_sha256(path):
         digest = hashlib.sha256()
@@ -109,9 +122,18 @@ def single_gpu_attack_shared_gp(model, data_loader, cfg, out_dir, checkpoint_pat
                         code=(Path('.source_commit').read_text().strip() if Path('.source_commit').exists()
                               else os.popen('git rev-parse HEAD').read().strip()),
                         config_sha256=hashlib.sha256(cfg.pretty_text.encode()).hexdigest())
+    connectivity_contexts = {}
+    if use_connectivity:
+        connectivity_contexts, spec = prepare_reference(
+            options['rsa_clean_reference'], observed, 'dataset/goal_states_asymmetric_lanelet2',
+            expected_fingerprints={key: run_manifest[key] for key in
+                                   ('checkpoint_sha256', 'infos_sha256', 'annotations_sha256')})
+        run_manifest['connectivity'] = spec
     mf = root/'search_manifest.json'
     if mf.exists() and json.loads(mf.read_text()) != run_manifest:
         raise ValueError('Resume manifest differs; choose a new output directory')
+    if use_connectivity:
+        (root/'domain_preflight.json').write_text(json.dumps(domain_report,indent=2))
     mf.write_text(json.dumps(run_manifest, indent=2))
     results, clean_results = [], []
     for data in data_loader:
@@ -141,8 +163,12 @@ def single_gpu_attack_shared_gp(model, data_loader, cfg, out_dir, checkpoint_pat
                        boundary_diameter_bounds=[np.linalg.norm(np.ptp(edge[:,:2],axis=0)) for edge in domain])
         state_file = folder/'state.pt'
         state = dict(calls=0, best_predictions={}, clean=None, last_error=None, domain_mode=domain_mode)
+        if use_connectivity:
+            state['connectivity_version'] = rsa_loss
         if state_file.exists():
             state = torch.load(str(state_file),map_location='cpu')
+            if use_connectivity and state.get('connectivity_version') != rsa_loss:
+                raise ValueError('Search state belongs to another RSA loss; do not reuse it')
             if state.get('last_error'):
                 raise RuntimeError('Prior failed query requires review: '+str(state_file))
             for k,v in state['optimizer'].items():
@@ -176,21 +202,29 @@ def single_gpu_attack_shared_gp(model, data_loader, cfg, out_dir, checkpoint_pat
                 with torch.no_grad():
                     prediction = cpu(model(return_loss=False,rescale=True,**data))
                 box = prediction[0]['pts_bbox']
-                keep = (box['scores_3d'] > .3) & (box['labels_3d'] == 2)
-                boundary = find_best_matching_boundary(box['pts_3d'][keep].to(device),gt,device=device)
-                status = 'matched_boundary'
-                if boundary is None:
-                    loss = 20. if objective == 'rsa' or not p else -20.
-                    status = 'no_boundary'
+                if use_connectivity:
+                    diagnostics = connectivity_contexts[token].score(
+                        (box['pts_3d'].numpy(), box['scores_3d'].numpy(), box['labels_3d'].numpy()),
+                        verify_clean=not p)
+                    loss, status = diagnostics.pop('loss'), diagnostics.pop('status')
                 else:
-                    if boundary[:,1].max() > 0:
-                        boundary = boundary[boundary[:,1] > 0]
-                    if not len(boundary):
-                        raise ValueError('Empty matched boundary after front filter')
-                    loss = float((chamfer_distance(boundary,tgt,device=device) if objective == 'rsa'
-                                  else outward_inward_loss_interpolated(boundary,gt,tgt,ref_tensor)).item())
+                    keep = (box['scores_3d'] > .3) & (box['labels_3d'] == 2)
+                    boundary = find_best_matching_boundary(box['pts_3d'][keep].to(device),gt,device=device)
+                    status = 'matched_boundary'
+                    if boundary is None:
+                        loss = 20. if objective == 'rsa' or not p else -20.
+                        status = 'no_boundary'
+                    else:
+                        if boundary[:,1].max() > 0:
+                            boundary = boundary[boundary[:,1] > 0]
+                        if not len(boundary):
+                            raise ValueError('Empty matched boundary after front filter')
+                        loss = float((chamfer_distance(boundary,tgt,device=device) if objective == 'rsa'
+                                      else outward_inward_loss_interpolated(boundary,gt,tgt,ref_tensor)).item())
                 log = dict(query=state['calls'],points=p,k=len(p),loss=loss,status=status,domain_mode=domain_mode,
                            seconds=time.perf_counter()-start)
+                if use_connectivity:
+                    log.update(loss_version=rsa_loss, connectivity=diagnostics)
                 with (folder/'queries.jsonl').open('a') as f:
                     f.write(json.dumps(log)+'\n')
                 state['last_error'] = None
