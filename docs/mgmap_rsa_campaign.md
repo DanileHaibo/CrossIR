@@ -2,7 +2,7 @@
 
 2026-11-14 用户追加授权：在 MapTR 继续运行时，准备并行执行 MGMap 的新 RSA。
 
-**当前状态：真实 MGMap 首帧 PASS；100 帧 clean acquisition 和 clean 规划完成，实测 clean mAP 59.595908（论文 59.60）、clean UGR 26%。6 帧全部 goal 在 clean 下已不可达，正式 RSA 搜索按协议停止，等待用户决定适用规则。MapTR 继续运行。**
+**当前状态：94 个有效帧的 RSA 已通过两次调用门控并开始运行；6 帧仍待用户决定，不生成其攻击结果，也不汇总伪装的完整 100 帧指标。100 帧 clean mAP 为 59.595908（论文 59.60）、clean UGR 为 26%。MapTR 继续运行。**
 
 - 面板、K、预算：相同官方 100 帧，K_max=3，seed=0，每帧累计 400 次，保存 Q100/Q200/Q400；仅 RSA。
 - 使用 MGMap Camera/R50/30e 官方 checkpoint。完整文件 630,348,753 字节；原文件保留于本机。为降低传输成本，剥离 optimizer 后的推理文件为 223,904,111 字节，956 个 state_dict 张量已逐项 `torch.equal` 验证，无 dtype 或参数变化。来源和两个文件哈希随 `weight_transfer.json` 保存。
@@ -46,3 +46,5 @@ f224f2685d184030bb959faeba154abe
 适配器为 reference reader 构造有父哈希的 94 帧引用视图，未改原 clean 包或任何有效帧的 loss/目标。数据集面板仍为 100，6 帧不产生假查询、预测或“最优解”；完整地图导出在缺失的 pending 快照处等待。该模式不等同于批准将 6 帧当作 clean 结果，更不能标完整 100 帧 COMPLETE。最终汇总、N/A 状态和预算结算须等用户决定后明确记录。
 
 代码：[延后处理适配器](../tools/mgmap_deferred_adapter.py)。26 项测试通过，覆盖保留完整面板、仅延后指定帧以及缺快照时不伪造预测。
+
+实际 partial runtime 为 `86deb238e6f802502b5031740e99a95af6b97ac9`；控制器 PID `91789`、模型 PID `91790`。首帧累计 q1/q2 loss 为 `0.6110854881124476` / `0.6114468403384817`，由缓存独立重算一致，q2 为真实攻击 forward，q1 复用已计费的 clean acquisition。94 帧搜索继续遵循同一 400-call 协议；6 帧没有分配处理规则。完整导出会在这些 pending 快照缺失处等待，而非填入默认预测。
