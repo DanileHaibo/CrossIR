@@ -2,7 +2,7 @@
 
 2026-11-14 用户追加授权：在 MapTR 继续运行时，准备并行执行 MGMap 的新 RSA。
 
-**当前状态：真实 MGMap 首帧 PASS；100 帧 clean acquisition 完成，实测 clean mAP 59.595908（论文 59.60）；clean 规划进行中，正式 RSA 搜索待资格检查。**
+**当前状态：真实 MGMap 首帧 PASS；100 帧 clean acquisition 和 clean 规划完成，实测 clean mAP 59.595908（论文 59.60）、clean UGR 26%。6 帧全部 goal 在 clean 下已不可达，正式 RSA 搜索按协议停止，等待用户决定适用规则。MapTR 继续运行。**
 
 - 面板、K、预算：相同官方 100 帧，K_max=3，seed=0，每帧累计 400 次，保存 Q100/Q200/Q400；仅 RSA。
 - 使用 MGMap Camera/R50/30e 官方 checkpoint。完整文件 630,348,753 字节；原文件保留于本机。为降低传输成本，剥离 optimizer 后的推理文件为 223,904,111 字节，956 个 state_dict 张量已逐项 `torch.equal` 验证，无 dtype 或参数变化。来源和两个文件哈希随 `weight_transfer.json` 保存。
@@ -23,3 +23,18 @@
 - 独立目录的 `data`、`dataset`、`attack_toolkit` 链接到原共享数据/只读工具；没有重复展开 nuScenes。所有 100 帧 GT 文件与原 GT 逐项完全一致，因此复用原 GT 轨迹。
 - clean acquisition 的模型配置包含官方 FP16 设置，运行源为 `f31c90f`；未来搜索源为 `dec8b5f`，只增加 clean mAP 缓存保护，不改变模型或 loss。clean mAP 来自缓存的 CPU 评估，新增模型调用为 0，未覆盖冻结地图。
 - 准备控制器状态：`/root/MGMap-setup/logs/campaign_status.json`；后续搜索/规划状态：`/root/MGMap-setup/source/logs/rsa_connectivity_campaign/status.json`。原 MapTR runtime 仍为 `2c52ad3`，未同步 MGMap 适配改动到其运行目录。
+
+## 资格停止记录
+
+以下六帧各有两个原目标，两个目标在原 clean Hybrid A* 中均不可达；其 clean 连通性余量也均小于车宽半径 1 m，约 0.29--0.60 m。因此是原本已经阻断，不是仅粗网格误判。其余 94 帧有符合规则的目标。
+
+```text
+457185e7311943ec97c79aea2a45df79
+e9e1871dddf94ba7ba46a76dcf027bab
+bd608be2ea8d4d0bac3a691bdcb20f08
+d20f18baff6d46ad9bff2783474d2cf2
+99df68e72fe14d91b11c4ba652c55214
+f224f2685d184030bb959faeba154abe
+```
+
+准备仍只有 100 次实际 clean forward，RSA 搜索调用为 0。现场与 `logs/goal_eligibility_diagnosis.json` 保留，没有删样本或放宽规则。已向用户提出：94 帧各 400 次、6 帧保留 clean 并明确 N/A，同时报告完整 100 帧与适用子集；若获准，总实际调用为 `94*400+6=37,606`。该建议尚未获授权实施，不能当作已启动的实验。
