@@ -119,8 +119,9 @@ def main():
         clean_link=output/'results/map/clean';clean_link.parent.mkdir(parents=True,exist_ok=True)
         if not clean_link.exists():clean_link.symlink_to(reference/'results/map/clean',target_is_directory=True)
         results,clean=api.single_gpu_attack_shared_gp(ReuseAcquiredClean(),loader,cfg,str(output),str(checkpoint))
-        metrics=dataset.evaluate(clean,metric=['chamfer'],jsonfile_prefix=str(reference/'results/map/clean'))
-        write(reference/'results/map/clean/mAPs.json',metrics)
+        if not (reference/'results/map/clean/mAPs.json').exists():
+            metrics=dataset.evaluate(clean,metric=['chamfer'],jsonfile_prefix=str(reference/'clean_metrics/export'))
+            write(reference/'results/map/clean/mAPs.json',metrics)
         return
     predictions=[]
     for data in loader:
