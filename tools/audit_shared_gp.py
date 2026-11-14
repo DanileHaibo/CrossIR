@@ -58,10 +58,10 @@ def audit_planning(exp, q, tokens, summary):
                 real_boundary_subset=dict(coverage=len(real), rates=rates(real)))
 
 
-def audit(root, expected, require_complete=False):
+def audit(root, expected, require_complete=False, tag='shared_gp_k3_q400', objectives=('rsa', 'eta')):
     reports = []
-    for objective in ('rsa', 'eta'):
-        exp = root/('train_invisible_dual_'+objective+'_asymmetric_shared_gp_k3_q400')
+    for objective in objectives:
+        exp = root/('train_invisible_dual_'+objective+'_asymmetric_'+tag)
         manifest_path = exp/'search_manifest.json'
         report = dict(objective=objective, status='NOT RUN', logged_evaluations=0,
                       complete_samples=0, checkpoints=[])
@@ -156,10 +156,12 @@ def main():
     parser.add_argument('--root', type=Path, default=Path('dataset/maptr-bevpool'))
     parser.add_argument('--require-complete', action='store_true')
     parser.add_argument('--output', type=Path)
+    parser.add_argument('--tag', default='shared_gp_k3_q400')
+    parser.add_argument('--objectives', nargs='+', choices=('rsa','eta'), default=['rsa','eta'])
     args = parser.parse_args()
     expected = set(Path('dataset/sample_tokens_asymmetric.txt').read_text().split())
     assert len(expected) == 100
-    reports = audit(args.root, expected, args.require_complete)
+    reports = audit(args.root, expected, args.require_complete, args.tag, args.objectives)
     result = json.dumps(reports, indent=2)
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)

@@ -238,6 +238,18 @@ def single_gpu_attack_shared_gp(model, data_loader, cfg, out_dir, checkpoint_pat
             state['clean'] = pred
             opt.ref = loss+1.
             save()
+        def integration_gate():
+            if use_connectivity and options.get('integration_probe', False) and token == observed[0] and state['calls'] == 2:
+                signature = file_sha256(mf)
+                (root/'integration_probe.json').write_text(json.dumps(dict(
+                    token=token, calls=2, manifest_sha256=signature, pending=state['last_error']),indent=2))
+                release = root/'integration_release.json'
+                print('[shared-gp] real-model integration probe ready; waiting for validated release',flush=True)
+                while not release.exists():
+                    time.sleep(1)
+                if json.loads(release.read_text()).get('manifest_sha256') != signature:
+                    raise ValueError('Integration release belongs to another run')
+        integration_gate()
         while state['calls'] < budget:
             p = opt.ask(initial=initial)
             loss,pred = evaluate(p)
@@ -253,6 +265,7 @@ def single_gpu_attack_shared_gp(model, data_loader, cfg, out_dir, checkpoint_pat
                 atomic_save(state['best_predictions'][best['k']],checkpoint/'prediction.pt')
                 (checkpoint/'summary.json').write_text(json.dumps(dict(best=best,archive=nondominated(opt.records)),indent=2))
             save()
+            integration_gate()
             if state['calls'] % 50 == 0:
                 print('[shared-gp] %s %s q=%d loss=%.4f k=%d'%(objective,token,state['calls'],opt.best()['loss'],opt.best()['k']),flush=True)
         best = opt.best()

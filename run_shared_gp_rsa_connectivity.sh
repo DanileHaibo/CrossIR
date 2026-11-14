@@ -21,4 +21,5 @@ python -u tools/attack.py projects/configs/maptr/maptr_tiny_r50_24e_bevpool_asym
   attack.shared_gp.enabled=True attack.shared_gp.budget=400 \
   attack.shared_gp.initial=36 attack.shared_gp.seed=0 attack.shared_gp.rsa_domain_fallback=legacy \
   attack.shared_gp.rsa_loss=ego_connectivity_v1 attack.shared_gp.rsa_clean_reference="$reference" \
+  attack.shared_gp.integration_probe=True \
   --show-dir dataset/maptr-bevpool --device-id "${DEVICE_ID:-0}" --seed 0 --eval chamfer

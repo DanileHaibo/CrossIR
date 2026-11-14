@@ -9,6 +9,17 @@ they are not the current completion state.
 
 ## RSA connectivity implementation (2026-11-14; no new experiment)
 
+### Authorized campaign
+
+The user authorized deployment and a new RSA-only 100-frame / 400-call campaign.
+The first two charged calls on the first frame are a real-model integration gate;
+after checking the cached clean map, loss recomputation and persisted budget state,
+the same trajectory continues from call 3. Q100/Q200/Q400 are retained. Offline
+planning uses the unchanged Hybrid A* evaluator, existing clean/GT trajectories,
+eight reserved CPU slots, and full cache/input audits. ETA is not rerun.
+Campaign logs: `logs/rsa_connectivity_campaign`; output tag:
+`shared_gp_k3_q400_rsa_connectivity_v1`. Status and results will be appended below.
+
 Status: **IMPLEMENTED / CACHE CHECKS PASSED / FORMAL RUN NOT STARTED**.
 The new RSA entry uses `ego_connectivity_v1` and a separate output tag; ETA and
 the historical Chamfer launcher are unchanged. All 21 tests passed locally and
