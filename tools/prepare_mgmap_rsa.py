@@ -78,6 +78,15 @@ def main():
     else:write(manifest,identity)
     model=build_model(cfg.model,test_cfg=cfg.get('test_cfg'))
     if cfg.get('fp16') is not None:wrap_fp16_model(model)
+    # This vendored MGMap marks the official checkpoint's static grid buffer
+    # nonpersistent. Validate its exact values, then include it in strict load.
+    key='pts_bbox_head.transformer.encoder.layers.0.attentions.1.attention.grid_offsets'
+    payload=torch.load(str(checkpoint),map_location='cpu')
+    attention=dict(model.named_modules())[key.rsplit('.',1)[0]]
+    assert torch.equal(payload['state_dict'][key],attention.grid_offsets),'Official grid offsets differ from configured kernel'
+    attention._non_persistent_buffers_set.discard('grid_offsets')
+    del payload
+    print('Official static grid_offsets verified; strict parameter loading retained',flush=True)
     load_checkpoint(model,str(checkpoint),map_location='cpu',strict=True)
     model=MMDataParallel(model.cuda(0),device_ids=[0]);model.eval()
     if args.search:
