@@ -41,7 +41,7 @@ def main():
     import torch
     from mmcv import Config,ConfigDict
     from mmcv.parallel import MMDataParallel
-    from mmcv.runner import load_checkpoint
+    from mmcv.runner import load_checkpoint,wrap_fp16_model
     from mmdet.apis import set_random_seed
     import projects.mmdet3d_plugin
     from mmdet3d.datasets import build_dataset
@@ -77,6 +77,7 @@ def main():
         raise RuntimeError('Clean acquisition and clean planning are required before search')
     else:write(manifest,identity)
     model=build_model(cfg.model,test_cfg=cfg.get('test_cfg'))
+    if cfg.get('fp16') is not None:wrap_fp16_model(model)
     load_checkpoint(model,str(checkpoint),map_location='cpu',strict=True)
     model=MMDataParallel(model.cuda(0),device_ids=[0]);model.eval()
     if args.search:
