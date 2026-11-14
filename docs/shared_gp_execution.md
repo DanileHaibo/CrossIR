@@ -11,6 +11,16 @@ they are not the current completion state.
 
 ### Authorized campaign
 
+**Live state: RUNNING; real integration PASS.** Runtime commit `2c52ad3`
+was deployed with SHA256 verification and a backup of the prior runtime source.
+The real first-frame clean and attack losses were `0.6411768607713924` and
+`0.6470396066656137`; both recomputed identically from saved real predictions.
+Calls 1 and 2 were charged, pending state was cleared, and the same search
+continued from call 3. The first completed frames have all three snapshots and
+offline planning is progressing. No full-panel new metrics are available yet.
+Supervisor PID at launch: `72319`; integration/run evidence is mirrored under
+`outputs/shared_gp_k3_q400_20261114/loss_validation/campaign/`.
+
 The user authorized deployment and a new RSA-only 100-frame / 400-call campaign.
 The first two charged calls on the first frame are a real-model integration gate;
 after checking the cached clean map, loss recomputation and persisted budget state,
