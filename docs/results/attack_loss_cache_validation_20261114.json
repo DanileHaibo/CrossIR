@@ -1,0 +1,131 @@
+{
+  "schema": 1,
+  "date": "2026-11-14",
+  "type": "retrospective_cached_map_diagnostic",
+  "scope": {
+    "frames": 100,
+    "checkpoints": [
+      100,
+      200,
+      400
+    ],
+    "new_model_calls": 0,
+    "new_HybridAStar_runs": 0,
+    "maps_selected_by": "original RSA Chamfer / ETA outward loss",
+    "auc_score": "negative loss; higher AUROC means better discrimination of the original cached sample-level failure label"
+  },
+  "source_archives": {
+    "rsa": {
+      "path": "outputs/shared_gp_k3_q400_20261114/loss_validation/raw/rsa.json",
+      "sha256": "eb8bd136645efcf5e693b64bc1e2eff5eff7bca512fbfe7b4e5bbf4025099327"
+    },
+    "rsa_protocol": {
+      "path": "outputs/shared_gp_k3_q400_20261114/loss_validation/raw/rsa_protocol.json",
+      "sha256": "2d2fa92a130f55530906aff526d1bdac68412abebf4f3b1051485477c5f5fea8"
+    },
+    "eta_route": {
+      "path": "outputs/shared_gp_k3_q400_20261114/loss_validation/raw/eta_route.json",
+      "sha256": "cd2af2e750579e83772fd31903c305b927c4c69681bcec526daad872082bae5f"
+    },
+    "eta_geometry": {
+      "path": "outputs/shared_gp_k3_q400_20261114/loss_validation/raw/eta_geometry.json",
+      "sha256": "7ef06725880ab6e538d2cf70c5dbe00b32583e8348d8930cc867cd2f9a4f26ae"
+    }
+  },
+  "rsa": {
+    "grid_m": 0.5,
+    "eligibility": {
+      "frames": 100,
+      "total_goals": 280,
+      "excluded_clean_actual_unreachable": 28,
+      "excluded_proxy_inconsistent": 0
+    },
+    "metrics": {
+      "100": {
+        "n": 100,
+        "UGR_positive_frames": 40,
+        "old_chamfer_auc": 0.61625,
+        "continuous_loss_auc": 0.77125
+      },
+      "200": {
+        "n": 100,
+        "UGR_positive_frames": 41,
+        "old_chamfer_auc": 0.6056221579164944,
+        "continuous_loss_auc": 0.774286895411327
+      },
+      "400": {
+        "n": 100,
+        "UGR_positive_frames": 41,
+        "old_chamfer_auc": 0.6105828854898718,
+        "continuous_loss_auc": 0.7664324100868127
+      }
+    },
+    "key_case": [
+      {
+        "token": "750123005f1d4566a68270072997382b",
+        "q": 100,
+        "latest_loss": 0.5215829283424849,
+        "actual_UGR": false,
+        "chamfer": 10.216338996056153
+      },
+      {
+        "token": "750123005f1d4566a68270072997382b",
+        "q": 200,
+        "latest_loss": 0.45692781365085006,
+        "actual_UGR": true,
+        "chamfer": 10.197606704455666
+      },
+      {
+        "token": "750123005f1d4566a68270072997382b",
+        "q": 400,
+        "latest_loss": 0.49404412401177317,
+        "actual_UGR": false,
+        "chamfer": 10.154836508864193
+      }
+    ],
+    "changed_label_pair_counts": {
+      "pairs": 6,
+      "old_correct": 4,
+      "continuous_correct": 6
+    }
+  },
+  "eta": {
+    "route_grid_m": 0.5,
+    "geometry_turn_eligible_frames": 60,
+    "metrics": {
+      "100": {
+        "n": 100,
+        "UPTR_positive_frames": 35,
+        "old_outward_auc": 0.7613186813186813,
+        "route_proxy_auc": 0.6945054945054945,
+        "geometry_proxy_auc": 0.6646153846153846,
+        "turn_eligible_old_auc": 0.7676767676767676,
+        "turn_eligible_geometry_auc": 0.6419753086419753
+      },
+      "200": {
+        "n": 100,
+        "UPTR_positive_frames": 36,
+        "old_outward_auc": 0.7647569444444444,
+        "route_proxy_auc": 0.6853298611111112,
+        "geometry_proxy_auc": 0.6890190972222222,
+        "turn_eligible_old_auc": 0.7611607142857143,
+        "turn_eligible_geometry_auc": 0.6690848214285714
+      },
+      "400": {
+        "n": 100,
+        "UPTR_positive_frames": 34,
+        "old_outward_auc": 0.7834224598930482,
+        "route_proxy_auc": 0.6885026737967914,
+        "geometry_proxy_auc": 0.696969696969697,
+        "turn_eligible_old_auc": 0.7631874298540965,
+        "turn_eligible_geometry_auc": 0.6790123456790124
+      }
+    }
+  },
+  "limits": [
+    "Observed alignment on maps selected under the old objectives; not a new BO search result.",
+    "Repeated checkpoints from the same 100 frames are not independent samples.",
+    "New RSA loss is documented but not implemented in the formal evaluator.",
+    "Local source archives are preserved unchanged under ignored outputs; this tracked JSON is a derived summary."
+  ]
+}
