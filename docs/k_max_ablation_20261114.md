@@ -38,4 +38,12 @@ Experiment mode: `ablation`。Execution style: `standard_controlled`。2026-11-1
 
 结果源：每组 `full_audit.json`、`search_manifest.json`、逐查询日志、状态及快照、300份planning case与输入签名。实测值才填入 `docs/local_k_ablation_results.md`，队列状态不是完成证据。
 
-Execution state: **IMPLEMENTING / NOT STARTED**。启动命令、runtime SHA、PID与真实门控结果在此追加。
+Execution state: **RUNNING / QUEUE STARTED**。
+
+- 独立服务器目录 `/root/TwinIR-K-ablation`；原 MapTR/MGMap runtime 未被覆盖，原 `shared_gp.py` 仍保持 K≤3 版本。
+- Runtime overlay `19378c3c5956fda1c782b57f6ff982b74455152f`；基底为已验证的 MapTR runtime `2c52ad3`，基底记录和逐文件哈希保存在 `runtime_base.json` / `ablation_deployment.json`。
+- 香港时间 2026-11-14 23:40 启动，队列 PID `116479`。入口：`/root/maptr-env/bin/python -u tools/run_k_ablation_queue.py`，工作目录为上述独立目录。
+- 首批 RSA K1 / ETA K1 均已通过正式 q1/q2 真实门控并继续搜索；K2 和 K4 各两组排队。尚无这些新条件的完整结果。
+- 状态：`logs/k_ablation/queue_status.json`；逐组日志与 `full_audit.json` 在 `logs/k_ablation/{rsa,eta}_k{1,2,4}/`；输出根 `outputs/k_ablation/maptr/`，各条件 tag 独立。
+- 28 项本机测试及服务器 K-cap 检查通过；默认K3与旧实现44次提案/观测/RNG严格一致。该兼容检查没有新增真实模型调用。
+- 正式完成以各组 full audit 为准，队列 RUNNING 和真实门控 PASS 不等同于消融结果已完成。
