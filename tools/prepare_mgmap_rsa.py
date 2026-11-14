@@ -32,6 +32,7 @@ def main():
     parser.add_argument('--workspace',type=Path,default=Path('/root/MGMap-setup'))
     parser.add_argument('--search',action='store_true')
     parser.add_argument('--probe-only',action='store_true')
+    parser.add_argument('--defer-ineligible',action='store_true')
     args=parser.parse_args()
     root=args.main_repo; work=args.workspace; plugin=work/'source'
     gkt=plugin/'projects/mmdet3d_plugin/mgmap/modules/ops/geometric_kernel_attn'
@@ -90,12 +91,18 @@ def main():
     load_checkpoint(model,str(checkpoint),map_location='cpu',strict=True)
     model=MMDataParallel(model.cuda(0),device_ids=[0]);model.eval()
     if args.search:
-        prepare_reference(reference,tokens,root/'dataset/goal_states_asymmetric_lanelet2')
+        deferred=None
+        if args.defer_ineligible:
+            from tools.mgmap_deferred_adapter import DeferredReference
+            deferred=DeferredReference(work)
+            deferred.prepare(reference,tokens,root/'dataset/goal_states_asymmetric_lanelet2')
+        else:prepare_reference(reference,tokens,root/'dataset/goal_states_asymmetric_lanelet2')
         cfg.attack=ConfigDict(type='invisible_dual',loss='rsa',dataset='asymmetric',
             tag='shared_gp_k3_q400_rsa_connectivity_v1',shared_gp=ConfigDict(enabled=True,
             budget=400,initial=36,seed=0,rsa_domain_fallback='legacy',rsa_loss='ego_connectivity_v1',
             rsa_clean_reference=str(reference),integration_probe=True,
             clean_acquisition_manifest_sha256=sha(manifest)))
+        if deferred:cfg.attack.shared_gp.deferred_goal_tokens=deferred.pending
         output=plugin/'dataset/mgmap/train_invisible_dual_rsa_asymmetric_shared_gp_k3_q400_rsa_connectivity_v1'
         class ReuseAcquiredClean:
             module=model.module
@@ -116,9 +123,16 @@ def main():
                 return model(**data)
         spec=importlib.util.spec_from_file_location('shared_gp_pinned',root/'mmdetection3d/mmdet3d/apis/train_shared_gp_attack.py')
         api=importlib.util.module_from_spec(spec);spec.loader.exec_module(api)
+        if deferred:
+            deferred.install(api,output)
+            loader=deferred.filter_loader(loader)
         clean_link=output/'results/map/clean';clean_link.parent.mkdir(parents=True,exist_ok=True)
         if not clean_link.exists():clean_link.symlink_to(reference/'results/map/clean',target_is_directory=True)
         results,clean=api.single_gpu_attack_shared_gp(ReuseAcquiredClean(),loader,cfg,str(output),str(checkpoint))
+        if deferred:
+            results=[p for t in tokens for p in torch.load(str(output/'search'/t/'q400/prediction.pt'),map_location='cpu')]
+            clean=[p for t in tokens for p in torch.load(str(reference/'acquisition'/t/'prediction.pt'),map_location='cpu')]
+            assert len(results)==len(clean)==100
         if not (reference/'results/map/clean/mAPs.json').exists():
             metrics=dataset.evaluate(clean,metric=['chamfer'],jsonfile_prefix=str(reference/'clean_metrics/export'))
             write(reference/'results/map/clean/mAPs.json',metrics)

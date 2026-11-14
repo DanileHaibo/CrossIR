@@ -38,6 +38,7 @@ def main():
     parser=argparse.ArgumentParser(__doc__)
     parser.add_argument('--model',choices=('maptr','mgmap'),default='maptr')
     parser.add_argument('--reference-root',type=Path)
+    parser.add_argument('--defer-ineligible',action='store_true')
     args=parser.parse_args()
     root = REPO/'logs/rsa_connectivity_campaign'
     root.mkdir(parents=True, exist_ok=True)
@@ -65,6 +66,9 @@ def main():
     model_log = (root/'search.log').open('w')
     command=([sys.executable,'tools/prepare_mgmap_rsa.py','--search'] if args.model=='mgmap'
              else ['bash', 'run_shared_gp_rsa_connectivity.sh'])
+    if args.defer_ineligible:
+        assert args.model=='mgmap'
+        command.append('--defer-ineligible')
     model = subprocess.Popen(command, env=env, stdout=model_log, stderr=subprocess.STDOUT,start_new_session=True)
     write(root/'run.json', dict(pid=os.getpid(), model_pid=model.pid, code=(REPO/'.source_commit').read_text().strip(),
           started=time.time(), tokens=tokens, budget=400, checkpoints=[100,200,400],
@@ -90,7 +94,10 @@ def main():
                 assert all(r['loss_version'] == VERSION and math.isfinite(r['loss']) and 0<=r['loss']<=1 for r in rows)
                 state = torch.load(str(ex/'search'/token/'state.pt'), map_location='cpu')
                 assert state['calls']==2 and state['last_error'] is None and len(state['optimizer']['records'])==1
-                contexts, _ = prepare_reference(old, tokens, goals)
+                if args.defer_ineligible:
+                    from tools.mgmap_deferred_adapter import DeferredReference
+                    contexts,_=DeferredReference().prepare(old,tokens,goals)
+                else:contexts, _ = prepare_reference(old, tokens, goals)
                 for prediction, logged in [(state['clean'], rows[0]), (state['best_predictions'][1], rows[1])]:
                     b = prediction[0]['pts_bbox']
                     checked = contexts[token].score((b['pts_3d'].numpy(), b['scores_3d'].numpy(), b['labels_3d'].numpy()),
