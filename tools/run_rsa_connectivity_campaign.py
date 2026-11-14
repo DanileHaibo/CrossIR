@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """One finite RSA campaign: verify two real calls, search, offline planning, audit."""
 import contextlib
+import argparse
 import fcntl
 import io
 import json
@@ -34,14 +35,19 @@ def write(path, value):
 
 def main():
     os.chdir(REPO)
+    parser=argparse.ArgumentParser(__doc__)
+    parser.add_argument('--model',choices=('maptr','mgmap'),default='maptr')
+    parser.add_argument('--reference-root',type=Path)
+    args=parser.parse_args()
     root = REPO/'logs/rsa_connectivity_campaign'
     root.mkdir(parents=True, exist_ok=True)
     lock = (root/'lock').open('w')
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     if (root/'status.json').exists():
         raise RuntimeError('Existing campaign requires review; no automatic replay')
-    ex = REPO/('dataset/maptr-bevpool/train_invisible_dual_rsa_asymmetric_'+TAG)
-    old = REPO/'dataset/maptr-bevpool/train_invisible_dual_rsa_asymmetric_shared_gp_k3_q400'
+    model_dir='mgmap' if args.model=='mgmap' else 'maptr-bevpool'
+    ex = REPO/('dataset/'+model_dir+'/train_invisible_dual_rsa_asymmetric_'+TAG)
+    old = args.reference_root or REPO/'dataset/maptr-bevpool/train_invisible_dual_rsa_asymmetric_shared_gp_k3_q400'
     common = old/'q100/results/planning'
     goals = REPO/'dataset/goal_states_asymmetric_lanelet2'
     tokens = read(old/'search_manifest.json')['tokens']
@@ -57,13 +63,16 @@ def main():
     os.sched_setaffinity(0, model_cpus)
     env = dict(os.environ, PYTHONPATH=str(REPO), OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='1', OMP_NUM_THREADS='4')
     model_log = (root/'search.log').open('w')
-    model = subprocess.Popen(['bash', 'run_shared_gp_rsa_connectivity.sh'], env=env, stdout=model_log, stderr=subprocess.STDOUT,start_new_session=True)
+    command=([sys.executable,'tools/prepare_mgmap_rsa.py','--search'] if args.model=='mgmap'
+             else ['bash', 'run_shared_gp_rsa_connectivity.sh'])
+    model = subprocess.Popen(command, env=env, stdout=model_log, stderr=subprocess.STDOUT,start_new_session=True)
     write(root/'run.json', dict(pid=os.getpid(), model_pid=model.pid, code=(REPO/'.source_commit').read_text().strip(),
           started=time.time(), tokens=tokens, budget=400, checkpoints=[100,200,400],
           model_cpus=model_cpus, planner_cpus=planner_cpus))
     running, completed, handles = {}, set(), {}
     released = False
     dataset = None
+    model_paused=False
     try:
         while len(completed) < 300 or model.poll() is None:
             if model.poll() is not None and model.returncode:
@@ -95,7 +104,13 @@ def main():
                 from mmcv import Config
                 from mmdet3d.datasets import build_dataset
                 import projects.mmdet3d_plugin
-                cfg = Config.fromfile('projects/configs/maptr/maptr_tiny_r50_24e_bevpool_asymmetric.py')
+                cfg = Config.fromfile('projects/configs/mgmap/mgmap_cam_r50_30e.py' if args.model=='mgmap'
+                                      else 'projects/configs/maptr/maptr_tiny_r50_24e_bevpool_asymmetric.py')
+                if args.model=='mgmap':
+                    cfg.data.test.ann_file='/root/MultiAngleBlind/dataset/nuscenes_infos_temporal_val_maptr_asymmetric.pkl'
+                    cfg.data.test.map_ann_file='/root/MultiAngleBlind/dataset/nuscenes_map_anns_val_asymmetric.json'
+                    cfg.data.test.data_root='/root/MultiAngleBlind/data/nuscenes'
+                    cfg.data.test.pop('samples_per_gpu',None)
                 cfg.data.test.test_mode = True
                 dataset = build_dataset(cfg.data.test)
                 info = {i['token']:i for i in dataset.data_infos}
@@ -120,7 +135,22 @@ def main():
                 write(dest/'complete.json', dict(returncode=0, timeouts=text.count('Planning timed out after')))
                 completed.add(key)
                 del running[key]
-            if released:
+            maptr_finishing=False
+            if args.model=='mgmap':
+                first=Path('/root/MultiAngleBlind')
+                try:
+                    ms=read(first/'logs/rsa_connectivity_campaign/status.json')
+                    mpid=ms.get('model_pid',0)
+                    model_live=mpid and Path('/proc/%s'%mpid).exists()
+                    count=len(list((first/('dataset/maptr-bevpool/train_invisible_dual_rsa_asymmetric_'+TAG+'/search')).glob('*/q400/summary.json')))
+                    maptr_finishing=model_live and count>=90
+                    if model_live and count==100 and model.poll() is None and not model_paused:
+                        os.killpg(model.pid,signal.SIGSTOP);model_paused=True
+                    if not model_live and model_paused:
+                        os.killpg(model.pid,signal.SIGCONT);model_paused=False
+                except FileNotFoundError:
+                    pass
+            if released and not maptr_finishing:
                 for token in tokens:
                     folder = ex/'search'/token
                     gt = ex/'results/map/gt'/(token+'.json')
@@ -178,12 +208,13 @@ def main():
                     'attack.type=invisible_dual','attack.loss=rsa','attack.dataset=asymmetric','attack.tag='+TAG],
                     env=env,stdout=out,stderr=subprocess.STDOUT,check=True)
         with (root/'audit.log').open('w') as out:
-            subprocess.run([sys.executable,'tools/audit_shared_gp.py','--tag',TAG,'--objectives','rsa','--require-complete',
+            subprocess.run([sys.executable,'tools/audit_shared_gp.py','--root','dataset/'+model_dir,'--tag',TAG,'--objectives','rsa','--require-complete',
                             '--output',str(root/'full_audit.json')],env=env,stdout=out,stderr=subprocess.STDOUT,check=True)
         write(root/'status.json',dict(phase='COMPLETE',planning_complete=300,formal_calls=40000,finished=time.time()))
     except BaseException as error:
         try:
             os.killpg(model.pid,signal.SIGTERM)
+            if model_paused:os.killpg(model.pid,signal.SIGCONT)
         except ProcessLookupError:
             pass
         for process in running.values():

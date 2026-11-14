@@ -1,0 +1,15 @@
+# MGMap 新 RSA 并行准备
+
+2026-11-14 用户追加授权：在 MapTR 继续运行时，准备并行执行 MGMap 的新 RSA。
+
+- 面板、K、预算：相同官方 100 帧，K_max=3，seed=0，每帧累计 400 次，保存 Q100/Q200/Q400；仅 RSA。
+- 使用 MGMap Camera/R50/30e 官方 checkpoint。完整文件 630,348,753 字节；原文件保留于本机。为降低传输成本，剥离 optimizer 后的推理文件为 223,904,111 字节，956 个 state_dict 张量已逐项 `torch.equal` 验证，无 dtype 或参数变化。来源和两个文件哈希随 `weight_transfer.json` 保存。
+- 独立目录 `/root/MGMap-setup`，复用只读依赖，不向 MapTR 环境安装或升级包。MGMap GKT 独立编译及模型注册已通过；首次打包漏 CUDA 头文件的构建失败日志保留，补齐后构建成功。
+- MGMap 主路径预测返回值可兼容现有 Shared-GP。现有通用 `tools/attack.py` 的 MGMap 分支优先级会绕过 Shared-GP，因此使用独立入口，避免修改运行中的 MapTR。
+- 必须使用 MGMap 自身 clean 预测/规划来确定目标资格。先取得每帧一次 clean forward，将它记为该帧的第 1 次调用；后续搜索仅在这一位置复用已取得的预测，再进行 399 次真实 forward。总实际模型调用仍是 40,000，非 40,100。
+- 先做一帧真实 clean 接入并保留预测，随后完成其余 99 帧 clean。每次 forward 前持久化收费，失败记录阻止静默重试。搜索接入检查仍占首帧累计两次调用，不增加免费样本。
+- clean 规划使用原 Hybrid A*、1.57 rad 初始朝向、5 m/s 初始速度及原超时。只有 MGMap GT 与原 GT 文件逐帧完全一致时才复用 GT 轨迹；否则计算其 GT 轨迹一次。clean-only manifest 不伪造 attack 轨迹或 Q100 结果；`q100/results/planning` 仅为现有 reference reader 的目录兼容。
+- CPU：MGMap 运行分配 4 个独立 CPU（2 模型/2 规划），原 MapTR CPU 亲和性不动。MapTR 接近最后十帧时不再启动 MGMap 新规划任务；MapTR 全量地图 AP 计算期间暂停 MGMap 模型进程组，避免抢占 CPU。不会暂停正在计时的规划任务。
+- 未放宽空目标或不适用规则。MGMap 100 帧 clean 资格预检查通过后才启动正式搜索，遇到不适用样本明确停止核查。
+
+入口：[MGMap 控制器](../tools/start_mgmap_rsa_campaign.py)、[模型与收费适配](../tools/prepare_mgmap_rsa.py)、[clean 规划](../tools/plan_mgmap_clean.py)。24 项本机测试通过，含首次 clean 复用一次、恢复后不复用、非法收费记录停止。真实 MGMap forward 尚未完成；当前为权重上传及接入准备阶段。
