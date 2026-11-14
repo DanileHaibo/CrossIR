@@ -2,6 +2,8 @@
 
 2026-11-14 用户追加授权：在 MapTR 继续运行时，准备并行执行 MGMap 的新 RSA。
 
+**当前状态：真实 MGMap 首帧 PASS；100 帧 clean acquisition 完成，实测 clean mAP 59.595908（论文 59.60）；clean 规划进行中，正式 RSA 搜索待资格检查。**
+
 - 面板、K、预算：相同官方 100 帧，K_max=3，seed=0，每帧累计 400 次，保存 Q100/Q200/Q400；仅 RSA。
 - 使用 MGMap Camera/R50/30e 官方 checkpoint。完整文件 630,348,753 字节；原文件保留于本机。为降低传输成本，剥离 optimizer 后的推理文件为 223,904,111 字节，956 个 state_dict 张量已逐项 `torch.equal` 验证，无 dtype 或参数变化。来源和两个文件哈希随 `weight_transfer.json` 保存。
 - 独立目录 `/root/MGMap-setup`，复用只读依赖，不向 MapTR 环境安装或升级包。MGMap GKT 独立编译及模型注册已通过；首次打包漏 CUDA 头文件的构建失败日志保留，补齐后构建成功。
@@ -12,4 +14,12 @@
 - CPU：MGMap 运行分配 4 个独立 CPU（2 模型/2 规划），原 MapTR CPU 亲和性不动。MapTR 接近最后十帧时不再启动 MGMap 新规划任务；MapTR 全量地图 AP 计算期间暂停 MGMap 模型进程组，避免抢占 CPU。不会暂停正在计时的规划任务。
 - 未放宽空目标或不适用规则。MGMap 100 帧 clean 资格预检查通过后才启动正式搜索，遇到不适用样本明确停止核查。
 
-入口：[MGMap 控制器](../tools/start_mgmap_rsa_campaign.py)、[模型与收费适配](../tools/prepare_mgmap_rsa.py)、[clean 规划](../tools/plan_mgmap_clean.py)。24 项本机测试通过，含首次 clean 复用一次、恢复后不复用、非法收费记录停止。真实 MGMap forward 尚未完成；当前为权重上传及接入准备阶段。
+入口：[MGMap 控制器](../tools/start_mgmap_rsa_campaign.py)、[模型与收费适配](../tools/prepare_mgmap_rsa.py)、[clean 规划](../tools/plan_mgmap_clean.py)。24 项本机测试通过，含首次 clean 复用一次、恢复后不复用、非法收费记录停止。
+
+实际接入记录：
+
+- 首帧为 `6e147994a5e3493d86a928a612ff5791`；有效障碍采样点 150，输入 `[1,6,3,480,800]`，CUDA 峰值分配 1,082,384,384 字节。该 forward 已包含在 100 次 acquisition 中。
+- 官方 checkpoint 另有固定 `grid_offsets` buffer，而本仓库定义为 nonpersistent。先验证该 buffer 与运行时 15×2 网格逐值相等，再允许严格加载它，未放宽其他参数检查。严格加载失败、首次相对图像路径链接缺失均发生在 forward 前；两份失败记录保留，消耗模型调用均为 0。
+- 独立目录的 `data`、`dataset`、`attack_toolkit` 链接到原共享数据/只读工具；没有重复展开 nuScenes。所有 100 帧 GT 文件与原 GT 逐项完全一致，因此复用原 GT 轨迹。
+- clean acquisition 的模型配置包含官方 FP16 设置，运行源为 `f31c90f`；未来搜索源为 `dec8b5f`，只增加 clean mAP 缓存保护，不改变模型或 loss。clean mAP 来自缓存的 CPU 评估，新增模型调用为 0，未覆盖冻结地图。
+- 准备控制器状态：`/root/MGMap-setup/logs/campaign_status.json`；后续搜索/规划状态：`/root/MGMap-setup/source/logs/rsa_connectivity_campaign/status.json`。原 MapTR runtime 仍为 `2c52ad3`，未同步 MGMap 适配改动到其运行目录。

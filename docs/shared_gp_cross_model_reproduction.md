@@ -20,7 +20,7 @@
 | 模型 | 当前代码事实 | 接手后首先完成什么 |
 |---|---|---|
 | MapTR | 已有 Shared-GP evaluator、新 RSA 入口、真实调用门控和完整 campaign 控制器 | 核对自己的环境、权重及 clean 引用包，再通过真实集成门控 |
-| MGMap | `tools/attack.py` 优先进入 MGMap 的旧攻击分支；仅设置 `shared_gp.enabled=True` 不会自动接入新搜索 | 明确接入新 evaluator，验证输入、输出、状态重置和参考指纹 |
+| MGMap | `tools/attack.py` 仍优先进入旧攻击分支；另有独立适配器完成真实 clean 与 mAP 核对，正式 RSA 门控/全量资格尚待通过 | 见 [MGMap campaign 状态与独立入口](mgmap_rsa_campaign.md)，不能仅设置 `shared_gp.enabled=True` 冒充已接入 |
 | DAMap | 存在模型加载入口，但新 Shared-GP / 新 RSA 的跨模型链路尚未验收 | 核对模型输出、infos、时序状态和 evaluator 假设，不把“能加载”当作“支持新方法” |
 | 其他模型 | 没有通用适配保证 | 按第 4 节实现模型适配后再验收 |
 
