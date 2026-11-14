@@ -2,6 +2,12 @@
 
 双点红外攻击（Blind / Invisible Dual）评估框架，面向 MapTR / MGMap / DAMap 在线高精地图构建。
 
+## Shared-GP 新实验与跨模型交接
+
+新 Shared-GP 的统一设定、模型适配、clean 引用、运行入口和结果验收见[跨模型复现实验交接](docs/shared_gp_cross_model_reproduction.md)。RSA 使用 `ego_connectivity_v1`，ETA 保留原向外偏移 loss；当前新 evaluator/campaign 以 MapTR 为接入基线，MGMap/DAMap 仍需适配验收，不能只换模型配置运行。
+
+下方三模型 Blind/Dual 主表是旧实验入口，不代表所有模型已接入新 Shared-GP。损失定义见[说明](docs/twinir_attack_losses.md)，MapTR 新 RSA 的门控/campaign 用法见[交接文档](docs/shared_gp_cross_model_reproduction.md#c-maptr-新-rsa使用-campaign不孤立运行门控脚本)。
+
 ## 环境准备
 
 - Linux + NVIDIA GPU（建议 ≥10 GB 显存）
