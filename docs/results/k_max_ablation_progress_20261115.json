@@ -1,0 +1,401 @@
+{
+  "model": "MapTR",
+  "snapshot_HKT": "2026-11-15T10:11:02.383847+08:00",
+  "frames": 100,
+  "queries_per_frame": 400,
+  "seed": 0,
+  "scope": "K_max upper bound, not fixed source count",
+  "raw_archive_sha256": "5a8a3388b1394217e98b60c7938c244f33c49d5192dd5aec0852633fb4668cda",
+  "records": [
+    {
+      "k_max": 1,
+      "objective": "eta",
+      "status": "COMPLETE",
+      "progress": {
+        "frames400": 100,
+        "logged_calls": 40000,
+        "planning_complete": 300
+      },
+      "checkpoints": [
+        {
+          "queries": 100,
+          "mAP": 45.071393748124436,
+          "planning_metric": "UPTR",
+          "planning_percent": 23.0,
+          "divider_AP": 52.926320830980934,
+          "ped_crossing_AP": 35.54401447375615,
+          "boundary_AP": 46.74384593963623,
+          "source_counts": {
+            "1": 100
+          },
+          "selected_status": {
+            "matched_boundary": 100
+          },
+          "mean_sources": 1.0
+        },
+        {
+          "queries": 200,
+          "mAP": 45.092600252893234,
+          "planning_metric": "UPTR",
+          "planning_percent": 23.0,
+          "divider_AP": 53.21256319681803,
+          "ped_crossing_AP": 35.51379094521205,
+          "boundary_AP": 46.55144661664963,
+          "source_counts": {
+            "1": 100
+          },
+          "selected_status": {
+            "matched_boundary": 100
+          },
+          "mean_sources": 1.0
+        },
+        {
+          "queries": 400,
+          "mAP": 45.230291121535835,
+          "planning_metric": "UPTR",
+          "planning_percent": 23.0,
+          "divider_AP": 53.56344183286031,
+          "ped_crossing_AP": 35.49001763264339,
+          "boundary_AP": 46.637413899103805,
+          "source_counts": {
+            "1": 100
+          },
+          "selected_status": {
+            "matched_boundary": 100
+          },
+          "mean_sources": 1.0
+        }
+      ],
+      "audit_sha256": "fb1ed74701f8a1de2e0d46cfce975b95be67c41d89695ef360d9d7317675c871",
+      "runtime": "19378c3c5956fda1c782b57f6ff982b74455152f",
+      "clean_mAP": 47.10070937871933,
+      "source": "outputs/k_ablation_progress_20261115/logs/k_ablation/eta_k1/full_audit.json",
+      "Q400_vs_K3": {
+        "mAP_delta_pp": 3.1958202107085114,
+        "planning_delta_pp": -11.0
+      }
+    },
+    {
+      "k_max": 1,
+      "objective": "rsa",
+      "status": "COMPLETE",
+      "progress": {
+        "frames400": 100,
+        "logged_calls": 40000,
+        "planning_complete": 300
+      },
+      "checkpoints": [
+        {
+          "queries": 100,
+          "mAP": 45.71967124938965,
+          "planning_metric": "UGR",
+          "planning_percent": 43.0,
+          "divider_AP": 52.56006916364034,
+          "ped_crossing_AP": 37.734927237033844,
+          "boundary_AP": 46.864017347494766,
+          "source_counts": {
+            "1": 100
+          },
+          "selected_status": {
+            "connectivity": 100
+          },
+          "mean_sources": 1.0
+        },
+        {
+          "queries": 200,
+          "mAP": 45.60694098472595,
+          "planning_metric": "UGR",
+          "planning_percent": 41.0,
+          "divider_AP": 52.859326203664146,
+          "ped_crossing_AP": 37.129857639471695,
+          "boundary_AP": 46.83163911104202,
+          "source_counts": {
+            "1": 100
+          },
+          "selected_status": {
+            "connectivity": 100
+          },
+          "mean_sources": 1.0
+        },
+        {
+          "queries": 400,
+          "mAP": 45.738366080655,
+          "planning_metric": "UGR",
+          "planning_percent": 41.0,
+          "divider_AP": 52.98981964588165,
+          "ped_crossing_AP": 37.22968498865764,
+          "boundary_AP": 46.99559360742569,
+          "source_counts": {
+            "1": 100
+          },
+          "selected_status": {
+            "connectivity": 100
+          },
+          "mean_sources": 1.0
+        }
+      ],
+      "audit_sha256": "0770af85772537cf45252c2cd0eab8f5884f5630b0279bd6a26be4609da28c06",
+      "runtime": "19378c3c5956fda1c782b57f6ff982b74455152f",
+      "clean_mAP": 47.10070937871933,
+      "source": "outputs/k_ablation_progress_20261115/logs/k_ablation/rsa_k1/full_audit.json",
+      "Q400_vs_K3": {
+        "mAP_delta_pp": 3.164391716321319,
+        "planning_delta_pp": -15.000000000000007
+      }
+    },
+    {
+      "k_max": 2,
+      "objective": "eta",
+      "status": "COMPLETE",
+      "progress": {
+        "frames400": 100,
+        "logged_calls": 40000,
+        "planning_complete": 300
+      },
+      "checkpoints": [
+        {
+          "queries": 100,
+          "mAP": 43.816708359453415,
+          "planning_metric": "UPTR",
+          "planning_percent": 28.000000000000004,
+          "divider_AP": 52.047038078308105,
+          "ped_crossing_AP": 33.814002076784774,
+          "boundary_AP": 45.589084923267365,
+          "source_counts": {
+            "2": 89,
+            "1": 11
+          },
+          "selected_status": {
+            "matched_boundary": 100
+          },
+          "mean_sources": 1.89
+        },
+        {
+          "queries": 200,
+          "mAP": 43.663425909148316,
+          "planning_metric": "UPTR",
+          "planning_percent": 28.999999999999996,
+          "divider_AP": 52.327086528142296,
+          "ped_crossing_AP": 34.09555802742641,
+          "boundary_AP": 44.56763317187627,
+          "source_counts": {
+            "2": 95,
+            "1": 5
+          },
+          "selected_status": {
+            "matched_boundary": 100
+          },
+          "mean_sources": 1.95
+        },
+        {
+          "queries": 400,
+          "mAP": 44.28481211264928,
+          "planning_metric": "UPTR",
+          "planning_percent": 35.0,
+          "divider_AP": 52.22312311331431,
+          "ped_crossing_AP": 35.96326559782028,
+          "boundary_AP": 44.66804762681325,
+          "source_counts": {
+            "2": 99,
+            "1": 1
+          },
+          "selected_status": {
+            "matched_boundary": 100
+          },
+          "mean_sources": 1.99
+        }
+      ],
+      "audit_sha256": "1a50bba9599d7e64ae705c6fc9c3b955009a86e9892e834915a7ff9895a00c53",
+      "runtime": "19378c3c5956fda1c782b57f6ff982b74455152f",
+      "clean_mAP": 47.10070937871933,
+      "source": "outputs/k_ablation_progress_20261115/logs/k_ablation/eta_k2/full_audit.json",
+      "Q400_vs_K3": {
+        "mAP_delta_pp": 2.2503412018219535,
+        "planning_delta_pp": 1.0
+      }
+    },
+    {
+      "k_max": 2,
+      "objective": "rsa",
+      "status": "COMPLETE",
+      "progress": {
+        "frames400": 100,
+        "logged_calls": 40000,
+        "planning_complete": 300
+      },
+      "checkpoints": [
+        {
+          "queries": 100,
+          "mAP": 44.689927084578414,
+          "planning_metric": "UGR",
+          "planning_percent": 46.0,
+          "divider_AP": 50.89111328125,
+          "ped_crossing_AP": 37.37083400289218,
+          "boundary_AP": 45.80783396959305,
+          "source_counts": {
+            "2": 84,
+            "1": 16
+          },
+          "selected_status": {
+            "connectivity": 100
+          },
+          "mean_sources": 1.84
+        },
+        {
+          "queries": 200,
+          "mAP": 43.8695261047946,
+          "planning_metric": "UGR",
+          "planning_percent": 50.0,
+          "divider_AP": 50.385926167170204,
+          "ped_crossing_AP": 36.65827885270119,
+          "boundary_AP": 44.564373294512436,
+          "source_counts": {
+            "2": 92,
+            "1": 8
+          },
+          "selected_status": {
+            "connectivity": 100
+          },
+          "mean_sources": 1.92
+        },
+        {
+          "queries": 400,
+          "mAP": 43.721186121304825,
+          "planning_metric": "UGR",
+          "planning_percent": 49.0,
+          "divider_AP": 50.53601861000061,
+          "ped_crossing_AP": 36.396439373493195,
+          "boundary_AP": 44.231100380420685,
+          "source_counts": {
+            "2": 95,
+            "1": 5
+          },
+          "selected_status": {
+            "connectivity": 100
+          },
+          "mean_sources": 1.95
+        }
+      ],
+      "audit_sha256": "ea32d3fce15a56c8ac8857996444ec16091bd06ebd7e190d5503c6f14c2cb49f",
+      "runtime": "19378c3c5956fda1c782b57f6ff982b74455152f",
+      "clean_mAP": 47.10070937871933,
+      "source": "outputs/k_ablation_progress_20261115/logs/k_ablation/rsa_k2/full_audit.json",
+      "Q400_vs_K3": {
+        "mAP_delta_pp": 1.1472117569711457,
+        "planning_delta_pp": -7.000000000000007
+      }
+    },
+    {
+      "k_max": 3,
+      "objective": "eta",
+      "status": "COMPLETE",
+      "reused": true,
+      "source": "docs/results/shared_gp_k3_q400_20261114.json",
+      "checkpoints": [
+        {
+          "queries": 100,
+          "mAP": 43.581348823176484,
+          "planning_metric": "UPTR",
+          "planning_percent": 35.0,
+          "source_counts": {
+            "1": 2,
+            "2": 46,
+            "3": 52
+          },
+          "mean_sources": 2.5
+        },
+        {
+          "queries": 200,
+          "mAP": 43.238307287295655,
+          "planning_metric": "UPTR",
+          "planning_percent": 36.0,
+          "source_counts": {
+            "1": 1,
+            "2": 44,
+            "3": 55
+          },
+          "mean_sources": 2.54
+        },
+        {
+          "queries": 400,
+          "mAP": 42.034470910827324,
+          "planning_metric": "UPTR",
+          "planning_percent": 34.0,
+          "source_counts": {
+            "1": 0,
+            "2": 36,
+            "3": 64
+          },
+          "mean_sources": 2.64
+        }
+      ]
+    },
+    {
+      "k_max": 3,
+      "objective": "rsa",
+      "status": "COMPLETE",
+      "reused": true,
+      "source": "docs/results/shared_gp_rsa_connectivity_20261114.json",
+      "checkpoints": [
+        {
+          "queries": 100,
+          "mAP": 43.773469246096084,
+          "planning_metric": "UGR",
+          "planning_percent": 51.0,
+          "source_counts": {
+            "2": 61,
+            "3": 27,
+            "1": 12
+          },
+          "mean_sources": 2.15
+        },
+        {
+          "queries": 200,
+          "mAP": 43.59268595774968,
+          "planning_metric": "UGR",
+          "planning_percent": 55.00000000000001,
+          "source_counts": {
+            "2": 55,
+            "3": 36,
+            "1": 9
+          },
+          "mean_sources": 2.27
+        },
+        {
+          "queries": 400,
+          "mAP": 42.57397436433368,
+          "planning_metric": "UGR",
+          "planning_percent": 56.00000000000001,
+          "source_counts": {
+            "2": 51,
+            "3": 46,
+            "1": 3
+          },
+          "mean_sources": 2.43
+        }
+      ]
+    },
+    {
+      "k_max": 4,
+      "objective": "eta",
+      "status": "SEARCH_AND_PLANNING",
+      "progress": {
+        "frames400": 23,
+        "logged_calls": 9471,
+        "planning_complete": 69
+      },
+      "checkpoints": []
+    },
+    {
+      "k_max": 4,
+      "objective": "rsa",
+      "status": "SEARCH_AND_PLANNING",
+      "progress": {
+        "frames400": 23,
+        "logged_calls": 9400,
+        "planning_complete": 69
+      },
+      "checkpoints": []
+    }
+  ]
+}

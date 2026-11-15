@@ -47,3 +47,11 @@ Execution state: **RUNNING / QUEUE STARTED**。
 - 状态：`logs/k_ablation/queue_status.json`；逐组日志与 `full_audit.json` 在 `logs/k_ablation/{rsa,eta}_k{1,2,4}/`；输出根 `outputs/k_ablation/maptr/`，各条件 tag 独立。
 - 28 项本机测试及服务器 K-cap 检查通过；默认K3与旧实现44次提案/观测/RNG严格一致。该兼容检查没有新增真实模型调用。
 - 正式完成以各组 full audit 为准，队列 RUNNING 和真实门控 PASS 不等同于消融结果已完成。
+
+## 2026-11-15 完成结果更新
+
+K1、K2 的 RSA/ETA 四组均已完成：每组100帧、40,000模型调用、全部300组规划和三个检查点，full audit及底层规划率重算均通过。全部clean mAP为47.10，权重/infos/annotations哈希与K3一致。没有重新运行模型或planning来补表，直接核验已生成的完整指标。
+
+Q400：RSA K1 `45.74 / 41%`、K2 `43.72 / 49%`，对照K3 `42.57 / 56%`（mAP / UGR）；ETA K1 `45.23 / 23%`、K2 `44.28 / 35%`，对照K3 `42.03 / 34%`（mAP / UPTR）。ETA K2与K3只有1帧差异，不认定稳定优越或强制单调。
+
+本次快照中K4两组各完成23/100帧，仍运行，完整指标留空。实时状态仍以服务器queue/status为准。结果及Q100/Q200/Q400明细已填[本地消融表](local_k_ablation_results.md)，可复核数据在 `docs/results/k_max_ablation_progress_20261115.json`，原审计包SHA256为 `5a8a3388b1394217e98b60c7938c244f33c49d5192dd5aec0852633fb4668cda`。
