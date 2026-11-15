@@ -14,14 +14,14 @@ Model & Setting & Div. & Ped. & Bound. & mAP \\
 \midrule
 \multirow{3}{*}{MGMap} & Clean & 65.89 & 58.49 & 54.41 & 59.60 \\
  & Blind$^{\dagger}$ & 57.75 & 53.74 & 46.40 & 52.63 \\
- & \textbf{TwinIR (Ours)} & -- & -- & -- & -- \\
+ & \textbf{TwinIR (Ours)} & 60.40 & 56.85 & 44.28 & 53.84 \\
 \midrule
 \multirow{3}{*}{DAMap} & Clean$^{\dagger}$ & 69.66 & 59.13 & 53.30 & 60.69 \\
  & Blind$^{\dagger}$ & 61.64 & 55.58 & 45.34 & 54.18 \\
  & \textbf{TwinIR (Ours)} & -- & -- & -- & -- \\
 \bottomrule
 \end{tabular}
-\caption{Map-element AP (\%) under RSA. $\dagger$: historical paper baseline. --: full-panel result unavailable.}
+\caption{Map-element AP (\%) under RSA. MGMap Ours: 94 attacked frames and 6 retained clean frames, evaluated jointly over all 100. $\dagger$: historical paper baseline. --: full-panel result unavailable.}
 \label{tab:local_rsa_map}
 \end{table*}
 
@@ -37,14 +37,14 @@ Model & Setting & UGR (\%) \\
 \midrule
 \multirow{3}{*}{MGMap} & Clean & 26 \\
  & Blind$^{\dagger}$ & 40 \\
- & \textbf{TwinIR (Ours)} & -- \\
+ & \textbf{TwinIR (Ours)} & 58 \\
 \midrule
 \multirow{3}{*}{DAMap} & Clean$^{\dagger}$ & 26 \\
  & Blind$^{\dagger}$ & 41 \\
  & \textbf{TwinIR (Ours)} & -- \\
 \bottomrule
 \end{tabular}
-\caption{Planning impact of RSA, measured by UGR (\%). $\dagger$: historical paper baseline. --: full-panel result unavailable.}
+\caption{Planning impact of RSA, measured by UGR (\%). MGMap Ours uses all 100 frames, including 6 retained clean frames. $\dagger$: historical paper baseline. --: full-panel result unavailable.}
 \label{tab:local_rsa_planning}
 \end{table}
 

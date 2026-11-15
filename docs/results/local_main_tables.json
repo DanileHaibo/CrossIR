@@ -86,16 +86,23 @@
     "model": "MGMap",
     "setting": "TwinIR (Ours)",
     "AP": [
-      null,
-      null,
-      null,
-      null
+      60.404807329177856,
+      56.84875746568044,
+      44.281048576037094,
+      53.8448711236318
     ],
-    "planning_percent": null,
-    "source": "NOT COMPLETE / NOT RUN",
+    "planning_percent": 58,
+    "source": "Verified full 100-frame panel: 94 attacked, 6 retained clean by user instruction",
     "table_map": 2,
     "table_planning": 3,
-    "status": "94 eligible frames complete; 6 unresolved; no full-panel audit"
+    "status": "COMPLETE_FULL_PANEL_CLEAN_RETAINED",
+    "source_file": "docs/results/mgmap_rsa_full_panel_20261115.json",
+    "coverage": 100,
+    "attacked_frames": 94,
+    "retained_clean_frames": 6,
+    "K_max": 3,
+    "queries_per_attacked_frame": 400,
+    "actual_total_model_calls": 37606
   },
   {
     "objective": "rsa",

@@ -2,7 +2,7 @@
 
 更新：2026-11-15。仅维护本地文件，不修改 Overleaf。模型顺序 MapTR → MGMap → DAMap，每组比较 Clean、Blind、TwinIR (Ours)。
 
-**来源：**MapTR/MGMap 的 Clean 为100帧实测；MapTR Ours 为已审计 K_max=3、每帧400次结果（RSA新连通性loss，ETA原outward loss）。所有 Blind 和 DAMap Clean 为论文历史值，以 † 标记。— 表示尚无可用于完整100帧主表的结果。
+**来源：**MapTR/MGMap 的 Clean 为100帧实测；MapTR Ours 为已审计 K_max=3、每帧400次结果（RSA新连通性loss，ETA原outward loss）。所有 Blind 和 DAMap Clean 为论文历史值，以 † 标记。MGMap RSA Ours 使用94帧攻击+6帧保留clean的完整100帧面板。— 表示尚无完整结果。
 
 ## Table 2. RSA map 结果
 
@@ -13,10 +13,10 @@
 |  | **TwinIR (Ours)** | 49.22 | 35.98 | 42.52 | 42.57 |
 | **MGMap** | Clean | 65.89 | 58.49 | 54.41 | 59.60 |
 |  | Blind† | 57.75 | 53.74 | 46.40 | 52.63 |
-|  | **TwinIR (Ours)** | — | — | — | — |
+|  | **TwinIR (Ours)** | 60.40 | 56.85 | 44.28 | 53.84 |
 | **DAMap** | Clean† | 69.66 | 59.13 | 53.30 | 60.69 |
 |  | Blind† | 61.64 | 55.58 | 45.34 | 54.18 |
-|  | **TwinIR (Ours)** | — | — | — | — |
+|  | **TwinIR (Ours)** | 58 | — | — | — |
 
 ## Table 3. RSA planning 结果
 
@@ -64,6 +64,6 @@
 
 - [新 MapTR RSA 全量报告](shared_gp_rsa_connectivity_results_20261114.md)；[MapTR ETA 所在的原结果报告](shared_gp_results_20261114.md)。
 - [MGMap clean 实测与覆盖率快照](results/mgmap_main_table_snapshot_20261115.json)：已重算原指标，新增模型调用和完整规划调用均为0。
-- MGMap RSA 的94个有效帧及282组规划已经完成；6帧仍待定、无完整100帧审计，主表Ours留空。不能把94帧指标直接与100帧基线比较。
+- MGMap RSA 按用户确认的完整100帧统计：94帧采用Q400攻击预测，6帧保留clean、不施加攻击；全量mAP重新计算，UGR分母为100。不是94帧mAP加权。每个攻击帧400次，总实际模型调用37,606次。详见[合并评估记录](results/mgmap_rsa_full_panel_20261115.json)。
 - MGMap ETA、DAMap新方案未跑，Ours留空。Blind与DAMap Clean沿用本地CVPR稿的历史值，不用原论文TwinIR填充新Ours。
 - 表的原始精度与逐行来源：[JSON](results/local_main_tables.json)。本地排版版本：[LaTeX](local_main_tables.tex)，未同步到Overleaf。
