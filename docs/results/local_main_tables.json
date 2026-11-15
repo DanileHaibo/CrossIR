@@ -4,13 +4,16 @@
     "model": "MapTR",
     "setting": "Clean",
     "AP": [
-      54.18,
-      38.17,
-      48.95,
-      47.1
+      54.18096582094828,
+      38.17171255747478,
+      48.94944975773494,
+      47.10070937871933
     ],
-    "planning_percent": 27,
-    "source": "CVPR manuscript historical baseline"
+    "planning_percent": 27.0,
+    "source": "Measured 100-frame MapTR clean baseline",
+    "table_map": 2,
+    "table_planning": 3,
+    "coverage": 100
   },
   {
     "objective": "rsa",
@@ -23,7 +26,9 @@
       40.11
     ],
     "planning_percent": 44,
-    "source": "CVPR manuscript historical baseline"
+    "source": "CVPR manuscript historical baseline",
+    "table_map": 2,
+    "table_planning": 3
   },
   {
     "objective": "rsa",
@@ -36,20 +41,30 @@
       42.57397436433368
     ],
     "planning_percent": 56.00000000000001,
-    "source": "Audited 100-frame Q400 measurement"
+    "source": "Audited 100-frame Q400 measurement",
+    "table_map": 2,
+    "table_planning": 3,
+    "coverage": 100,
+    "K_max": 3,
+    "queries_per_frame": 400
   },
   {
     "objective": "rsa",
     "model": "MGMap",
     "setting": "Clean",
     "AP": [
-      65.89,
-      58.49,
-      54.41,
-      59.6
+      65.88886777559915,
+      58.49317014217377,
+      54.40568725268046,
+      59.59590839015112
     ],
     "planning_percent": 26,
-    "source": "CVPR manuscript historical baseline"
+    "source": "Measured 100-frame MGMap clean cache; original planning metric recomputed",
+    "table_map": 2,
+    "table_planning": 3,
+    "source_file": "outputs/shared_gp_k3_q400_20261114/loss_validation/mgmap/mgmap_main_table_snapshot_20261115.json",
+    "source_sha256": "970c4a25cb950510f1e737235a61bc7dc0bac974125fd8e7753999fb2b45d43a",
+    "coverage": 100
   },
   {
     "objective": "rsa",
@@ -62,7 +77,9 @@
       52.63
     ],
     "planning_percent": 40,
-    "source": "CVPR manuscript historical baseline"
+    "source": "CVPR manuscript historical baseline",
+    "table_map": 2,
+    "table_planning": 3
   },
   {
     "objective": "rsa",
@@ -75,7 +92,10 @@
       null
     ],
     "planning_percent": null,
-    "source": "NOT COMPLETE / NOT RUN"
+    "source": "NOT COMPLETE / NOT RUN",
+    "table_map": 2,
+    "table_planning": 3,
+    "status": "94 eligible frames complete; 6 unresolved; no full-panel audit"
   },
   {
     "objective": "rsa",
@@ -88,7 +108,9 @@
       60.69
     ],
     "planning_percent": 26,
-    "source": "CVPR manuscript historical baseline"
+    "source": "CVPR manuscript historical baseline",
+    "table_map": 2,
+    "table_planning": 3
   },
   {
     "objective": "rsa",
@@ -101,7 +123,9 @@
       54.18
     ],
     "planning_percent": 41,
-    "source": "CVPR manuscript historical baseline"
+    "source": "CVPR manuscript historical baseline",
+    "table_map": 2,
+    "table_planning": 3
   },
   {
     "objective": "rsa",
@@ -114,20 +138,26 @@
       null
     ],
     "planning_percent": null,
-    "source": "NOT COMPLETE / NOT RUN"
+    "source": "NOT COMPLETE / NOT RUN",
+    "table_map": 2,
+    "table_planning": 3,
+    "status": "NOT RUN"
   },
   {
     "objective": "eta",
     "model": "MapTR",
     "setting": "Clean",
     "AP": [
-      54.18,
-      38.17,
-      48.95,
-      47.1
+      54.18096582094828,
+      38.17171255747478,
+      48.94944975773494,
+      47.10070937871933
     ],
-    "planning_percent": 10,
-    "source": "CVPR manuscript historical baseline"
+    "planning_percent": 10.0,
+    "source": "Measured 100-frame MapTR clean baseline",
+    "table_map": 4,
+    "table_planning": 5,
+    "coverage": 100
   },
   {
     "objective": "eta",
@@ -140,7 +170,9 @@
       44.43
     ],
     "planning_percent": 27,
-    "source": "CVPR manuscript historical baseline"
+    "source": "CVPR manuscript historical baseline",
+    "table_map": 4,
+    "table_planning": 5
   },
   {
     "objective": "eta",
@@ -153,20 +185,30 @@
       42.034470910827324
     ],
     "planning_percent": 34.0,
-    "source": "Audited 100-frame Q400 measurement"
+    "source": "Audited 100-frame Q400 measurement",
+    "table_map": 4,
+    "table_planning": 5,
+    "coverage": 100,
+    "K_max": 3,
+    "queries_per_frame": 400
   },
   {
     "objective": "eta",
     "model": "MGMap",
     "setting": "Clean",
     "AP": [
-      65.89,
-      58.49,
-      54.41,
-      59.6
+      65.88886777559915,
+      58.49317014217377,
+      54.40568725268046,
+      59.59590839015112
     ],
     "planning_percent": 13,
-    "source": "CVPR manuscript historical baseline"
+    "source": "Measured 100-frame MGMap clean cache; original planning metric recomputed",
+    "table_map": 4,
+    "table_planning": 5,
+    "source_file": "outputs/shared_gp_k3_q400_20261114/loss_validation/mgmap/mgmap_main_table_snapshot_20261115.json",
+    "source_sha256": "970c4a25cb950510f1e737235a61bc7dc0bac974125fd8e7753999fb2b45d43a",
+    "coverage": 100
   },
   {
     "objective": "eta",
@@ -179,7 +221,9 @@
       58.79
     ],
     "planning_percent": 26,
-    "source": "CVPR manuscript historical baseline"
+    "source": "CVPR manuscript historical baseline",
+    "table_map": 4,
+    "table_planning": 5
   },
   {
     "objective": "eta",
@@ -192,7 +236,10 @@
       null
     ],
     "planning_percent": null,
-    "source": "NOT COMPLETE / NOT RUN"
+    "source": "NOT COMPLETE / NOT RUN",
+    "table_map": 4,
+    "table_planning": 5,
+    "status": "NOT RUN"
   },
   {
     "objective": "eta",
@@ -205,7 +252,9 @@
       60.69
     ],
     "planning_percent": 14,
-    "source": "CVPR manuscript historical baseline"
+    "source": "CVPR manuscript historical baseline",
+    "table_map": 4,
+    "table_planning": 5
   },
   {
     "objective": "eta",
@@ -218,7 +267,9 @@
       56.85
     ],
     "planning_percent": 25,
-    "source": "CVPR manuscript historical baseline"
+    "source": "CVPR manuscript historical baseline",
+    "table_map": 4,
+    "table_planning": 5
   },
   {
     "objective": "eta",
@@ -231,6 +282,9 @@
       null
     ],
     "planning_percent": null,
-    "source": "NOT COMPLETE / NOT RUN"
+    "source": "NOT COMPLETE / NOT RUN",
+    "table_map": 4,
+    "table_planning": 5,
+    "status": "NOT RUN"
   }
 ]

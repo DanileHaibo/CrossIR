@@ -1,0 +1,38 @@
+{
+  "snapshot_epoch": 1794711344.6906471,
+  "model": "MGMap",
+  "clean_frames": 100,
+  "map_metrics": {
+    "NuscMap_chamfer/divider_AP": 0.6588886777559916,
+    "NuscMap_chamfer/ped_crossing_AP": 0.5849317014217377,
+    "NuscMap_chamfer/boundary_AP": 0.5440568725268046,
+    "NuscMap_chamfer/mAP": 0.5959590839015112,
+    "NuscMap_chamfer/divider_AP_thr_0.5": 0.5146355628967285,
+    "NuscMap_chamfer/divider_AP_thr_1.0": 0.6964601874351501,
+    "NuscMap_chamfer/divider_AP_thr_1.5": 0.7655702829360962,
+    "NuscMap_chamfer/ped_crossing_AP_thr_0.5": 0.35182759165763855,
+    "NuscMap_chamfer/ped_crossing_AP_thr_1.0": 0.6407835483551025,
+    "NuscMap_chamfer/ped_crossing_AP_thr_1.5": 0.7621839642524719,
+    "NuscMap_chamfer/boundary_AP_thr_0.5": 0.33098798990249634,
+    "NuscMap_chamfer/boundary_AP_thr_1.0": 0.6245374083518982,
+    "NuscMap_chamfer/boundary_AP_thr_1.5": 0.6766452193260193
+  },
+  "clean_UGR": 26,
+  "clean_UPTR": 13,
+  "new_model_calls": 0,
+  "new_planner_runs": 0,
+  "source_reference_manifest_sha256": "20bc5d17183b4c7037e7110fbb583a127f431d2012b9eb7a88826dfc1e906ffc",
+  "attack_status": {
+    "phase": "SEARCH_AND_PLANNING",
+    "model_pid": 91790,
+    "integration_passed": true,
+    "planning_complete": 282,
+    "planning_running": 0,
+    "updated": 1794711344.1697404
+  },
+  "attack_frames400": 94,
+  "pending_policy_frames": 6,
+  "full_audit_exists": false,
+  "raw_source": "outputs/shared_gp_k3_q400_20261114/loss_validation/mgmap/mgmap_main_table_snapshot_20261115.json",
+  "raw_sha256": "970c4a25cb950510f1e737235a61bc7dc0bac974125fd8e7753999fb2b45d43a"
+}

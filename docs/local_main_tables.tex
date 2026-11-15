@@ -1,0 +1,96 @@
+% LOCAL DRAFT ONLY. Do not confuse historical baselines with new measurements.
+% Requires booktabs and multirow. MapTR Ours: Kmax=3, Q=400; all reported rows cover 100 frames.
+% Blind and DAMap Clean are historical paper values; -- means unavailable full-panel result.
+
+\begin{table*}[t]
+\centering
+\begin{tabular}{llrrrr}
+\toprule
+Model & Setting & Div. & Ped. & Bound. & mAP \\
+\midrule
+\multirow{3}{*}{MapTR} & Clean & 54.18 & 38.17 & 48.95 & 47.10 \\
+ & Blind$^{\dagger}$ & 44.12 & 36.06 & 40.16 & 40.11 \\
+ & \textbf{TwinIR (Ours)} & 49.22 & 35.98 & 42.52 & 42.57 \\
+\midrule
+\multirow{3}{*}{MGMap} & Clean & 65.89 & 58.49 & 54.41 & 59.60 \\
+ & Blind$^{\dagger}$ & 57.75 & 53.74 & 46.40 & 52.63 \\
+ & \textbf{TwinIR (Ours)} & -- & -- & -- & -- \\
+\midrule
+\multirow{3}{*}{DAMap} & Clean$^{\dagger}$ & 69.66 & 59.13 & 53.30 & 60.69 \\
+ & Blind$^{\dagger}$ & 61.64 & 55.58 & 45.34 & 54.18 \\
+ & \textbf{TwinIR (Ours)} & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\caption{Map-element AP (\%) under RSA. $\dagger$: historical paper baseline. --: full-panel result unavailable.}
+\label{tab:local_rsa_map}
+\end{table*}
+
+\begin{table}[t]
+\centering
+\begin{tabular}{llr}
+\toprule
+Model & Setting & UGR (\%) \\
+\midrule
+\multirow{3}{*}{MapTR} & Clean & 27 \\
+ & Blind$^{\dagger}$ & 44 \\
+ & \textbf{TwinIR (Ours)} & 56 \\
+\midrule
+\multirow{3}{*}{MGMap} & Clean & 26 \\
+ & Blind$^{\dagger}$ & 40 \\
+ & \textbf{TwinIR (Ours)} & -- \\
+\midrule
+\multirow{3}{*}{DAMap} & Clean$^{\dagger}$ & 26 \\
+ & Blind$^{\dagger}$ & 41 \\
+ & \textbf{TwinIR (Ours)} & -- \\
+\bottomrule
+\end{tabular}
+\caption{Planning impact of RSA, measured by UGR (\%). $\dagger$: historical paper baseline. --: full-panel result unavailable.}
+\label{tab:local_rsa_planning}
+\end{table}
+
+\begin{table*}[t]
+\centering
+\begin{tabular}{llrrrr}
+\toprule
+Model & Setting & Div. & Ped. & Bound. & mAP \\
+\midrule
+\multirow{3}{*}{MapTR} & Clean & 54.18 & 38.17 & 48.95 & 47.10 \\
+ & Blind$^{\dagger}$ & 52.39 & 34.54 & 46.35 & 44.43 \\
+ & \textbf{TwinIR (Ours)} & 50.30 & 32.36 & 43.44 & 42.03 \\
+\midrule
+\multirow{3}{*}{MGMap} & Clean & 65.89 & 58.49 & 54.41 & 59.60 \\
+ & Blind$^{\dagger}$ & 67.20 & 58.12 & 51.05 & 58.79 \\
+ & \textbf{TwinIR (Ours)} & -- & -- & -- & -- \\
+\midrule
+\multirow{3}{*}{DAMap} & Clean$^{\dagger}$ & 69.66 & 59.13 & 53.30 & 60.69 \\
+ & Blind$^{\dagger}$ & 65.58 & 56.41 & 48.55 & 56.85 \\
+ & \textbf{TwinIR (Ours)} & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\caption{Map-element AP (\%) under ETA. $\dagger$: historical paper baseline. --: full-panel result unavailable.}
+\label{tab:local_eta_map}
+\end{table*}
+
+\begin{table}[t]
+\centering
+\begin{tabular}{llr}
+\toprule
+Model & Setting & UPTR (\%) \\
+\midrule
+\multirow{3}{*}{MapTR} & Clean & 10 \\
+ & Blind$^{\dagger}$ & 27 \\
+ & \textbf{TwinIR (Ours)} & 34 \\
+\midrule
+\multirow{3}{*}{MGMap} & Clean & 13 \\
+ & Blind$^{\dagger}$ & 26 \\
+ & \textbf{TwinIR (Ours)} & -- \\
+\midrule
+\multirow{3}{*}{DAMap} & Clean$^{\dagger}$ & 14 \\
+ & Blind$^{\dagger}$ & 25 \\
+ & \textbf{TwinIR (Ours)} & -- \\
+\bottomrule
+\end{tabular}
+\caption{Planning impact of ETA, measured by UPTR (\%). $\dagger$: historical paper baseline. --: full-panel result unavailable.}
+\label{tab:local_eta_planning}
+\end{table}
+
