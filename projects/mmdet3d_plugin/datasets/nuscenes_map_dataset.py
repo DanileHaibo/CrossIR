@@ -1460,24 +1460,25 @@ class CustomNuScenesLocalMapDataset(CustomNuScenesDataset):
             gt_anns = json.load(ann_f)
         annotations = gt_anns['GTs']
         full_gt_count = len(annotations)
-        # 预测条数少于 map_ann 中 GT 条数时（例如 tools/attack.py 的 attack.max_eval_samples 截断），
-        # 按 sample_token 对齐 GT，避免 format_res_gt_by_classes 中断言失败。
-        if len(gen_results) != len(annotations):
-            ann_by_token = {a['sample_token']: a for a in annotations}
-            aligned = []
-            for g in gen_results:
-                tok = g.get('sample_token')
-                if tok not in ann_by_token:
-                    raise KeyError(
-                        f'evaluation: sample_token {tok!r} not found in map_ann_file '
-                        f'{self.map_ann_file!r} (file has {full_gt_count} GT entries)'
-                    )
-                aligned.append(ann_by_token[tok])
-            annotations = aligned
+        # Always align GT to predictions by sample_token. Equal lengths are not
+        # enough: Shared-GP may iterate a reordered panel while map_ann keeps
+        # the original file order, and index-wise zip silently destroys mAP.
+        ann_by_token = {a['sample_token']: a for a in annotations}
+        aligned = []
+        for g in gen_results:
+            tok = g.get('sample_token')
+            if tok not in ann_by_token:
+                raise KeyError(
+                    f'evaluation: sample_token {tok!r} not found in map_ann_file '
+                    f'{self.map_ann_file!r} (file has {full_gt_count} GT entries)'
+                )
+            aligned.append(ann_by_token[tok])
+        if [a['sample_token'] for a in annotations[:len(gen_results)]] != [g.get('sample_token') for g in gen_results]:
             print(
-                f'[evaluate] Aligned GT to predictions: {len(annotations)} samples '
-                f'(map_ann_file had {full_gt_count} entries)'
+                f'[evaluate] Aligned GT to predictions by sample_token: '
+                f'{len(aligned)} samples (map_ann_file had {full_gt_count} entries)'
             )
+        annotations = aligned
         cls_gens, cls_gts = format_res_gt_by_classes(result_path,
                                                      gen_results,
                                                      annotations,

@@ -10,6 +10,7 @@ import os.path as osp
 import time
 import torch
 import warnings
+from pathlib import Path
 from mmcv import Config, DictAction, ConfigDict
 from mmcv.cnn import fuse_conv_bn
 from mmcv.parallel import MMDataParallel, MMDistributedDataParallel
@@ -390,6 +391,16 @@ def main():
                     f'[Attack] attack.max_eval_samples={mes}: '
                     f'using {len(dataset.data_infos)}/{n_full} samples'
                 )
+        # Shared-GP / ablation panels: keep an explicit token order subset.
+        token_file = args.attack_options.get('attack.shared_gp.token_file', None)
+        if token_file and hasattr(dataset, 'data_infos'):
+            wanted = Path(token_file).read_text().split()
+            by_token = {info['token']: info for info in dataset.data_infos}
+            missing = [t for t in wanted if t not in by_token]
+            if missing:
+                raise ValueError(f'token_file has {len(missing)} tokens absent from dataset, e.g. {missing[:3]}')
+            dataset.data_infos = [by_token[t] for t in wanted]
+            print(f'[Attack] shared_gp.token_file={token_file}: using {len(dataset.data_infos)} ordered samples')
     data_loader = build_dataloader(
         dataset,
         samples_per_gpu=samples_per_gpu,
@@ -406,7 +417,11 @@ def main():
     if fp16_cfg is not None:
         wrap_fp16_model(model)
     shared_gp_requested = bool((args.attack_options or {}).get('attack.shared_gp.enabled', False))
-    checkpoint = load_checkpoint(model, args.checkpoint, map_location='cpu', strict=shared_gp_requested)
+    # MGMap's official ckpt has an unused geometric-kernel buffer
+    # (pts_bbox_head...attention.grid_offsets) absent from the built module.
+    # Keep Shared-GP strict loading for MapTR/DAMap; relax only for MGMap.
+    strict_load = shared_gp_requested and not is_mgmap
+    checkpoint = load_checkpoint(model, args.checkpoint, map_location='cpu', strict=strict_load)
     if args.fuse_conv_bn:
         model = fuse_conv_bn(model)
     # old versions did not save class info in checkpoints, this walkaround is
@@ -518,8 +533,13 @@ def main():
             if cfg.attack.tag != '':
                 args.show_dir = args.show_dir + f'_{cfg.attack.tag}'
             
-            # Check if model is MGMap or Mask2Map (by checking model type or config)
-            if is_mgmap or (hasattr(cfg.model, 'type') and 'MGMap' in cfg.model.type):
+            # Shared-GP must win over model-specific Dual entrypoints (MGMap/Mask2Map),
+            # otherwise attack.shared_gp.enabled=True silently falls back to the old search.
+            if cfg.attack.get('shared_gp', {}).get('enabled', False):
+                print('Using Shared-GP attack evaluator')
+                from mmdetection3d.mmdet3d.apis.train_shared_gp_attack import single_gpu_attack_shared_gp
+                outputs, orig_outputs = single_gpu_attack_shared_gp(model, data_loader, cfg, args.show_dir, args.checkpoint)
+            elif is_mgmap or (hasattr(cfg.model, 'type') and 'MGMap' in cfg.model.type):
                 print('Detected MGMap model, using MGMap-specific attack function')
                 outputs, orig_outputs = single_gpu_attack_invisible_dual_mgmap(
                     model, data_loader, cfg, args.show, args.show_dir, eval_only=args.eval_only
@@ -530,9 +550,6 @@ def main():
                 outputs, orig_outputs = single_gpu_attack_invisible_dual_mask2map(
                     model, data_loader, cfg, args.show, args.show_dir, eval_only=args.eval_only
                 )
-            elif cfg.attack.get('shared_gp', {}).get('enabled', False):
-                from mmdetection3d.mmdet3d.apis.train_shared_gp_attack import single_gpu_attack_shared_gp
-                outputs, orig_outputs = single_gpu_attack_shared_gp(model, data_loader, cfg, args.show_dir, args.checkpoint)
             else:
                 outputs, orig_outputs = single_gpu_attack_invisible_dual(
                     model, data_loader, cfg, args.show, args.show_dir,

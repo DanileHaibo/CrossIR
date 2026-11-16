@@ -35,6 +35,15 @@ def atomic_save(value, path):
     os.replace(tmp, path)
 
 
+def _config_sha256(cfg):
+    """Hash config without depending on yapf FormatCode(verify=...)."""
+    try:
+        return hashlib.sha256(cfg.pretty_text.encode()).hexdigest()
+    except TypeError:
+        payload = pickle.dumps(cfg._cfg_dict, protocol=4)
+        return hashlib.sha256(payload).hexdigest()
+
+
 def scene_geometry(token, objective, rsa_fallback=False):
     scene = json.loads(Path('dataset/scenes_asymmetric', token+'.json').read_text())
     curves = {a['tag']: np.array(a['coordinates'], dtype=float) for a in scene['map_elements']}
@@ -77,10 +86,20 @@ def single_gpu_attack_shared_gp(model, data_loader, cfg, out_dir, checkpoint_pat
     objective = cfg.attack.loss
     root = Path(out_dir)
     root.mkdir(parents=True, exist_ok=True)
-    manifest_tokens = Path('dataset/sample_tokens_asymmetric.txt').read_text().split()
+    token_file = options.get('token_file', 'dataset/sample_tokens_asymmetric.txt')
+    manifest_tokens = Path(token_file).read_text().split()
     observed = [info['token'] for info in data_loader.dataset.data_infos]
-    if len(observed) != 100 or set(observed) != set(manifest_tokens):
-        raise ValueError('Dataset must exactly match the official 100-token manifest')
+    if len(observed) != len(manifest_tokens) or set(observed) != set(manifest_tokens):
+        raise ValueError(
+            f'Dataset must contain exactly the tokens in {token_file}: '
+            f'got {len(observed)}, expected {len(manifest_tokens)}'
+        )
+    # Different model infos may shuffle the same panel; canonicalize to manifest order.
+    if observed != manifest_tokens:
+        by_token = {info['token']: info for info in data_loader.dataset.data_infos}
+        data_loader.dataset.data_infos = [by_token[t] for t in manifest_tokens]
+        observed = list(manifest_tokens)
+        print(f'[shared-gp] reordered dataset to {token_file}', flush=True)
     if objective not in ('rsa', 'eta'):
         raise ValueError('Unknown objective')
     rsa_loss = options.get('rsa_loss', 'chamfer')
@@ -115,16 +134,19 @@ def single_gpu_attack_shared_gp(model, data_loader, cfg, out_dir, checkpoint_pat
                 digest.update(block)
         return digest.hexdigest()
     model_fingerprint = hashlib.sha256(pickle.dumps(dict(options))).hexdigest()
+    infos_path = getattr(data_loader.dataset, 'ann_file', None) or \
+        'dataset/nuscenes_infos_temporal_val_maptr_asymmetric.pkl'
     run_manifest = dict(schema=1, objective=objective, budget=budget, initial=initial,
                         seed=seed, options_hash=model_fingerprint, tokens=observed,
                         runtime=dict(torch=torch.__version__,cuda=torch.version.cuda,
                                      ld_preload=os.environ.get('LD_PRELOAD','')),
                         checkpoint_sha256=file_sha256(checkpoint_path),
-                        infos_sha256=file_sha256('dataset/nuscenes_infos_temporal_val_maptr_asymmetric.pkl'),
+                        infos_path=str(infos_path),
+                        infos_sha256=file_sha256(infos_path),
                         annotations_sha256=file_sha256('dataset/nuscenes_map_anns_val_asymmetric.json'),
                         code=(Path('.source_commit').read_text().strip() if Path('.source_commit').exists()
                               else os.popen('git rev-parse HEAD').read().strip()),
-                        config_sha256=hashlib.sha256(cfg.pretty_text.encode()).hexdigest())
+                        config_sha256=_config_sha256(cfg))
     connectivity_contexts = {}
     if max_points!=3:
         run_manifest['max_points']=max_points
