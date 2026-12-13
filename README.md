@@ -6,7 +6,7 @@
 
 Anonymous Authors
 
-[![Paper](https://img.shields.io/badge/Paper-PDF-red)]() [![Code](https://img.shields.io/badge/Code-GitHub-blue)](https://github.com/DanileHaibo/MultiAngleBlind)
+[![Paper](https://img.shields.io/badge/Paper-PDF-red)]() [![Code](https://img.shields.io/badge/Code-GitHub-blue)](https://github.com/DanileHaibo/CrossIR)
 
 </div>
 
@@ -87,8 +87,8 @@ multi-view images  ──► victim online map model ──► predicted map
 - CUDA 11.x, Python 3.8, PyTorch 1.9.1
 
 ```bash
-git clone https://github.com/DanileHaibo/MultiAngleBlind.git
-cd MultiAngleBlind
+git clone https://github.com/DanileHaibo/CrossIR.git
+cd CrossIR
 
 conda create -n maptr python=3.8 -y
 conda activate maptr
@@ -341,7 +341,7 @@ PYTHONPATH=./ python figs/draw_blind_fail_dual_straight.py
 ## Repository Structure
 
 ```
-MultiAngleBlind/
+CrossIR/
 ├── scripts/                  # all launcher scripts (run_*.sh)
 ├── attack_toolkit/
 │   ├── configs/              # attack_cfg.yaml — all search hyperparameters
