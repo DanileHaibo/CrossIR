@@ -26,10 +26,10 @@
 
 ```bash
 # 1) Blind RSA（含 planning）
-./run_rsa_blind_official_ds.sh
+./scripts/run_rsa_blind_official_ds.sh
 
 # 2) Dual RSA L2-touch（依赖上一步 best_attack_locs.json）
-./run_dual_rsa_l2_touch_full.sh
+./scripts/run_dual_rsa_l2_touch_full.sh
 ```
 
 环境：conda `maptr`，checkpoint `ckpts/maptr_tiny_r50_24e_bevpool.pth`，GPU 可用 `DEVICE_ID=0`。

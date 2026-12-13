@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Approximate-calibration rerun; preserves the original result directories.
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 
 SOURCE_ROOT="${SOURCE_ROOT:-data/2026-0330-record}"
 RECORD_ROOT="${RECORD_ROOT:-data/2026-0330-record-calibrated-v1}"

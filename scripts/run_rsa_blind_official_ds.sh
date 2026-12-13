@@ -2,7 +2,7 @@
 # MapTR Blind RSA reproduction (asymmetric) → Attack mAP ≈ 40.11
 # Output: dataset/maptr-bevpool/train_blind_rsa_asymmetric_official_ds
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 export PYTHONPATH="${PYTHONPATH:-}:./"
 
 SCRIPT_START_TIME=$(date +%s)

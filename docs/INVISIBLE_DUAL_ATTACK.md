@@ -27,8 +27,8 @@
      - `single_gpu_attack_invisible_dual()`: 主攻击函数
 
 3. **运行脚本**
-   - `run_rsa_invisible_dual.sh`: RSA攻击脚本
-   - `run_eta_invisible_dual.sh`: ETA攻击脚本
+   - `scripts/run_dual_rsa_l2_touch_full.sh`: RSA 双点攻击脚本
+   - `scripts/run_dual_eta_ref_l2.sh`: ETA 双点攻击脚本
 
 ### 修改文件
 
@@ -66,12 +66,12 @@ invisible_dual:
 
 #### RSA攻击（道路拉直）
 ```bash
-bash run_rsa_invisible_dual.sh
+bash scripts/run_dual_rsa_l2_touch_full.sh
 ```
 
 #### ETA攻击（提前转弯）
 ```bash
-bash run_eta_invisible_dual.sh
+bash scripts/run_dual_eta_ref_l2.sh
 ```
 
 #### 手动运行

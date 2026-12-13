@@ -2,7 +2,7 @@
 # Paper ablations, run serially on one GPU after the full-table pipeline.
 # Main ablation model: MapTR. Existing 400-candidate main results are reused.
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 export PYTHONPATH="${PYTHONPATH:-}:./"
 
 DEVICE_ID="${DEVICE_ID:-0}"

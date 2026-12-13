@@ -14,7 +14,7 @@
 
 mAP 为原地图评估的三类 AP 平均值，越低表示地图精度下降越大。UGR 沿用原 Hybrid A* 的样本级口径：任一 goal 未规划成功则该帧计失败，包括合法规划超时；它不是新增攻击成功率或真实车辆碰撞率。
 
-* 原 TwinIR 论文为 55%，仓库 [REPRO_RSA_DUAL.md](../REPRO_RSA_DUAL.md) 另记 50%，分歧仍未核实。历史数字来源和预算差异见[旧 BO 报告](shared_gp_results_20261114.md)。旧 Blind/TwinIR 没有在本轮重新运行，其源数上限、候选域、历史端到端查询成本与新 BO 未完全匹配。
+* 原 TwinIR 论文为 55%，仓库 [REPRO_RSA_DUAL.md](REPRO_RSA_DUAL.md) 另记 50%，分歧仍未核实。历史数字来源和预算差异见[旧 BO 报告](shared_gp_results_20261114.md)。旧 Blind/TwinIR 没有在本轮重新运行，其源数上限、候选域、历史端到端查询成本与新 BO 未完全匹配。
 
 ## 结果说明
 

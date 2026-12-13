@@ -4,7 +4,7 @@
 # Output: dataset/maptr-bevpool/train_invisible_dual_rsa_asymmetric_rsa_l2_touch_full
 # Attack mAP ≈ 38.14 ; UGR 27% → 50%
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 export PYTHONPATH="${PYTHONPATH:-}:./"
 
 SCRIPT_START_TIME=$(date +%s)

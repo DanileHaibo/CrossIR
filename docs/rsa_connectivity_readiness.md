@@ -9,7 +9,7 @@
 - [连通性 loss](../attack_toolkit/src/search/rsa_connectivity.py)：从真实 ego 出发，对全部预测边界计算整条栅格边的余量，一次最宽路传播覆盖全部 goal，再取连续 loss 的最小值。不加主路保通限制。
 - [缓存预检查](../attack_toolkit/src/search/rsa_connectivity_inputs.py)：只读取已有 clean 地图、clean 轨迹和固定 goals，核对文件哈希、模型/数据指纹及车辆参数，冻结目标集合。缺失或不适用样本会明确停止，不替换或删除样本。
 - [evaluator](../mmdetection3d/mmdet3d/apis/train_shared_gp_attack.py)：增加独立 RSA 分支与耗时日志。旧 ETA/Chamfer 评分分支保持原样。第一次真实 clean 调用仍计入 400 次预算，并校验预测边界是否与 clean 缓存一致。
-- [新 RSA 入口](../run_shared_gp_rsa_connectivity.sh)：显式使用 `rsa_loss=ego_connectivity_v1` 和新 tag `shared_gp_k3_q400_rsa_connectivity_v1`，仅运行 RSA。`K_max=3`、400 次总调用、Q100/Q200/Q400、seed=0 和部署域均沿用原方案；四例兼容域仍显式使用 `legacy`。
+- [新 RSA 入口](../scripts/run_shared_gp_rsa_connectivity.sh)：显式使用 `rsa_loss=ego_connectivity_v1` 和新 tag `shared_gp_k3_q400_rsa_connectivity_v1`，仅运行 RSA。`K_max=3`、400 次总调用、Q100/Q200/Q400、seed=0 和部署域均沿用原方案；四例兼容域仍显式使用 `legacy`。
 
 原 `run_shared_gp_maptr.sh` 保留作旧实验复现；没有把其默认 loss 静默换掉。新版本检查输出 manifest 和状态版本，拒绝续跑旧 Chamfer 状态。新入口的 `--eval chamfer` 是地图 mAP 的评估选项，搜索 loss 由 `rsa_loss` 决定。
 

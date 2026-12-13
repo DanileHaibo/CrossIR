@@ -1,4 +1,4 @@
-# TwinIR：共享 GP 的可变点数搜索与最小实验方案
+# CrossIR：共享 GP 的可变点数搜索与最小实验方案
 
 状态：**COMPLETE / FULL-PANEL AUDIT PASSED**
 
@@ -10,7 +10,7 @@
 
 本文保留算法与实验契约。RSA/ETA 均已完成原 100 样本的 400 次调用及三个检查点评估，全量审计通过。实测对比见 [shared_gp_results_20261114.md](shared_gp_results_20261114.md)；执行记录、兼容性修复和恢复路径见 [shared_gp_execution.md](shared_gp_execution.md)。实验属于 `standard_controlled`，不属于 autoresearch loop。
 
-**后续 loss 修订（2026-11-14）：** [RSA/ETA 损失说明](twinir_attack_losses.md)确定 RSA 采用连续目标连通性代理、ETA 保持现有向外偏移 loss。新 MapTR RSA 的 100×400 实验与审计已完成，见[新结果报告](shared_gp_rsa_connectivity_results_20261114.md)；本文原 COMPLETE 状态与旧 RSA 结果仍对应 Chamfer 协议，不能混用。
+**后续 loss 修订（2026-11-14）：** [RSA/ETA 损失说明](crossir_attack_losses.md)确定 RSA 采用连续目标连通性代理、ETA 保持现有向外偏移 loss。新 MapTR RSA 的 100×400 实验与审计已完成，见[新结果报告](shared_gp_rsa_connectivity_results_20261114.md)；本文原 COMPLETE 状态与旧 RSA 结果仍对应 Chamfer 协议，不能混用。
 
 **当前冻结范围：MapTR + Shared-GP-BO，仅 RSA、ETA 两条实验流程；官方 100 个样本，seed=0，`K_max=3`，每样本每个 objective 总共最多 400 次模型调用。保存累计第 100、200、400 次调用时的结果。全矩阵预算上限 80,000 次调用。** 本范围替代初版的三方法、两个 K-cap、10 样本矩阵。
 
@@ -34,7 +34,7 @@
 
 | 组件 | 当前行为 | 对新实验的影响 |
 |---|---|---|
-| [主实验入口](../run_full_tables_pipeline.sh) | MapTR 先跑 Blind，再向 Dual 传入对应的最佳位置文件 | 不能把取得这些位置的查询当作免费信息 |
+| [主实验入口](../scripts/run_full_tables_pipeline.sh) | MapTR 先跑 Blind，再向 Dual 传入对应的最佳位置文件 | 不能把取得这些位置的查询当作免费信息 |
 | [Blind 搜索](../mmdetection3d/mmdet3d/apis/train_blind_attack.py) | 沿目标边及附近生成位置，按几何评分保留至多 400 个候选；存在提前退出 | `total_locs=400` 不是完整、统一的模型调用计数 |
 | [Dual 搜索](../mmdetection3d/mmdet3d/apis/train_invisible_dual_attack.py) | 固定 Blind 主点，评价约 400 个第二点；RSA 可追加扩展轮次；只在 loss 改善时保留第二点 | 历史“双点 400”不是端到端总共 400 次查询 |
 | [候选与损失工具](../attack_toolkit/src/utils/utils_attack.py) | RSA 依赖直化目标接触的边，并可能回退至直化目标线；ETA 使用整条 reference edge | 新搜索使用预先冻结的域；与历史候选域的差异必须披露 |
@@ -51,7 +51,7 @@
 |---|---:|---:|---|
 | 论文 Blind RSA | 47.10 | 40.11 | UGR 27% → 44% |
 | 论文 TwinIR RSA | 47.10 | 38.14 | UGR 27% → **55%** |
-| [仓库 RSA 复现说明](../REPRO_RSA_DUAL.md)中的 Dual | 47.10 | 38.14 | UGR 27% → **50%** |
+| [仓库 RSA 复现说明](REPRO_RSA_DUAL.md)中的 Dual | 47.10 | 38.14 | UGR 27% → **50%** |
 | 论文 Blind ETA | 47.10 | 44.43 | UPTR 10% → 27% |
 | 论文 TwinIR ETA | 47.10 | 42.08 | UPTR 10% → 30% |
 

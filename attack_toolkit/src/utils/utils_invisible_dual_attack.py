@@ -14,6 +14,21 @@ from attack_toolkit.src.utils.utils_blind_attack import (
     project_3d_to_2d,
 )
 
+# Optional GPU lens-flare path (see utils_blind_attack_gpu). Equivalent to the
+# OpenCV reference to ~5e-6 in normalised space and ~50x faster on the cameras
+# that actually receive the flare. Enabled only when MAPTR_GPU_FLARE=1 so that
+# existing numbers remain reproducible.
+import os as _os
+
+if _os.environ.get('MAPTR_GPU_FLARE', '').strip().lower() in ('1', 'true', 'yes', 'on'):
+    try:
+        from attack_toolkit.src.utils.utils_blind_attack_gpu import (
+            generate_lens_flare_gpu as generate_lens_flare  # noqa: F811
+        )
+        print('[flare] dual path: using GPU lens-flare (MAPTR_GPU_FLARE=1)')
+    except Exception as _e:  # pragma: no cover
+        print(f'[flare] dual path: GPU unavailable ({_e}); using CPU')
+
 
 def blend_invisible_light_into_denorm_rgb_hwc(img_denorm_rgb_hwc, light_pos_2d, blur_radius, intensity, ori_h, ori_w):
     """与 Blind 白蓝 flare 一致（不再使用紫调）。"""

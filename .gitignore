@@ -92,3 +92,9 @@ figs/**/*.pdf
 RESULTS_SUMMARY.md
 experiment_results_summary.md
 CORE_PACK_README.md
+
+# Symlinked dataset root (points outside the repo)
+/data
+
+# Upstream MapTR checkout kept locally; the merged copy lives at repo root
+/MapTR/

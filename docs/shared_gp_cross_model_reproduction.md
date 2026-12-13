@@ -92,7 +92,7 @@ L_RSA = min_{g in T} C_g / (1 + C_g)
 
 调用既有 `outward_inward_loss_interpolated`，沿用边界匹配、前方点过滤、点序及归一化弧长重采样。有效匹配时等价于预测边界相对 GT 边界的平均外移量取负；不新增连通性、主路保通、点数惩罚或另一种配对规则。
 
-未匹配边界的既有特殊分数保持原 evaluator 行为（clean 为 20，ETA 攻击为 -20），单独记录 `no_boundary`，不能统一改零。边界消失不能直接解读为“成功提前转弯”。详细定义见[损失说明](twinir_attack_losses.md)。
+未匹配边界的既有特殊分数保持原 evaluator 行为（clean 为 20，ETA 攻击为 -20），单独记录 `no_boundary`，不能统一改零。边界消失不能直接解读为“成功提前转弯”。详细定义见[损失说明](crossir_attack_losses.md)。
 
 ### 3.3 最终指标
 
@@ -310,8 +310,8 @@ RSA/ETA 的 loss 名称、版本、K/Q、seed 与完整命令
 
 ### 来源索引
 
-- [损失数学定义与已有缓存诊断](twinir_attack_losses.md)
-- [Shared-GP 设计与冻结协议](twinir_shared_gp_design_and_pilot.md)
+- [损失数学定义与已有缓存诊断](crossir_attack_losses.md)
+- [Shared-GP 设计与冻结协议](crossir_shared_gp_design_and_pilot.md)
 - [新 RSA MapTR 实现检查与计时](rsa_connectivity_readiness.md)
 - [完整执行记录与来源版本](shared_gp_execution.md)
 - [旧 Chamfer RSA / ETA 实测结果](shared_gp_results_20261114.md)（不代表新 RSA loss 的搜索结果）

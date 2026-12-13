@@ -4,7 +4,7 @@
 # L2: any point on the complete scene reference edge
 # Output: dataset/maptr-bevpool/train_invisible_dual_eta_asymmetric_ref_full_gate
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 export PYTHONPATH="${PYTHONPATH:-}:./"
 
 SCRIPT_START_TIME=$(date +%s)

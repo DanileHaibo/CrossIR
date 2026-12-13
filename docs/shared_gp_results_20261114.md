@@ -15,7 +15,7 @@
 
 mAP 为三类地图元素 AP 的均值；UGR 为不可达目标样本率，UPTR 为不安全规划轨迹样本率。后两者沿用原规划器按 sample token 去重的分母和 0.5 m 判定规则，均非真实车辆碰撞率。
 
-* 原 TwinIR 的 RSA UGR：论文为 55%，仓库 [REPRO_RSA_DUAL.md](../REPRO_RSA_DUAL.md) 为 50%。本表按论文列 55%，保留这一未核实的来源差异。论文来源为 TwinIR CVPR 稿提交 `de8b204`，`CVPR/sections/method.tex` 的 RSA 表与 `CVPR/sections/experiments.tex` 的 ETA 表；旧方法没有在本轮重跑。
+* 原 TwinIR 的 RSA UGR：论文为 55%，仓库 [REPRO_RSA_DUAL.md](REPRO_RSA_DUAL.md) 为 50%。本表按论文列 55%，保留这一未核实的来源差异。论文来源为 TwinIR CVPR 稿提交 `de8b204`，`CVPR/sections/method.tex` 的 RSA 表与 `CVPR/sections/experiments.tex` 的 ETA 表；旧方法没有在本轮重跑。
 
 实测解读：
 

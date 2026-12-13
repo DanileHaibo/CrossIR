@@ -1,6 +1,6 @@
 # 本地 Table 2–5 主表草稿
 
-更新：2026-11-15。仅维护本地文件，不修改 Overleaf。模型顺序 MapTR → MGMap → DAMap，每组比较 Clean、Blind、TwinIR (Ours)。
+更新：2026-11-15。仅维护本地文件，不修改 Overleaf。模型顺序 MapTR → MGMap → DAMap，每组比较 Clean、Blind、CrossIR (Ours)。
 
 **来源：**MapTR/MGMap 的 Clean 为100帧实测；MapTR Ours 为已审计 K_max=3、每帧400次结果（RSA新连通性loss，ETA原outward loss）。所有 Blind 和 DAMap Clean 为论文历史值，以 † 标记。MGMap RSA Ours 使用94帧攻击+6帧保留clean的完整100帧面板。— 表示尚无完整结果。
 
@@ -10,13 +10,13 @@
 |---|---|---:|---:|---:|---:|
 | **MapTR** | Clean | 54.18 | 38.17 | 48.95 | 47.10 |
 |  | Blind† | 44.12 | 36.06 | 40.16 | 40.11 |
-|  | **TwinIR (Ours)** | 49.22 | 35.98 | 42.52 | 42.57 |
+|  | **CrossIR (Ours)** | 49.22 | 35.98 | 42.52 | 42.57 |
 | **MGMap** | Clean | 65.89 | 58.49 | 54.41 | 59.60 |
 |  | Blind† | 57.75 | 53.74 | 46.40 | 52.63 |
-|  | **TwinIR (Ours)** | 60.40 | 56.85 | 44.28 | 53.84 |
+|  | **CrossIR (Ours)** | 60.40 | 56.85 | 44.28 | 53.84 |
 | **DAMap** | Clean† | 69.66 | 59.13 | 53.30 | 60.69 |
 |  | Blind† | 61.64 | 55.58 | 45.34 | 54.18 |
-|  | **TwinIR (Ours)** | 58 | — | — | — |
+|  | **CrossIR (Ours)** | 58 | — | — | — |
 
 ## Table 3. RSA planning 结果
 
@@ -24,13 +24,13 @@
 |---|---|---:|
 | **MapTR** | Clean | 27 |
 |  | Blind† | 44 |
-|  | **TwinIR (Ours)** | 56 |
+|  | **CrossIR (Ours)** | 56 |
 | **MGMap** | Clean | 26 |
 |  | Blind† | 40 |
-|  | **TwinIR (Ours)** | — |
+|  | **CrossIR (Ours)** | — |
 | **DAMap** | Clean† | 26 |
 |  | Blind† | 41 |
-|  | **TwinIR (Ours)** | — |
+|  | **CrossIR (Ours)** | — |
 
 ## Table 4. ETA map 结果
 
@@ -38,13 +38,13 @@
 |---|---|---:|---:|---:|---:|
 | **MapTR** | Clean | 54.18 | 38.17 | 48.95 | 47.10 |
 |  | Blind† | 52.39 | 34.54 | 46.35 | 44.43 |
-|  | **TwinIR (Ours)** | 50.30 | 32.36 | 43.44 | 42.03 |
+|  | **CrossIR (Ours)** | 50.30 | 32.36 | 43.44 | 42.03 |
 | **MGMap** | Clean | 65.89 | 58.49 | 54.41 | 59.60 |
 |  | Blind† | 67.20 | 58.12 | 51.05 | 58.79 |
-|  | **TwinIR (Ours)** | — | — | — | — |
+|  | **CrossIR (Ours)** | — | — | — | — |
 | **DAMap** | Clean† | 69.66 | 59.13 | 53.30 | 60.69 |
 |  | Blind† | 65.58 | 56.41 | 48.55 | 56.85 |
-|  | **TwinIR (Ours)** | — | — | — | — |
+|  | **CrossIR (Ours)** | — | — | — | — |
 
 ## Table 5. ETA planning 结果
 
@@ -52,13 +52,13 @@
 |---|---|---:|
 | **MapTR** | Clean | 10 |
 |  | Blind† | 27 |
-|  | **TwinIR (Ours)** | 34 |
+|  | **CrossIR (Ours)** | 34 |
 | **MGMap** | Clean | 13 |
 |  | Blind† | 26 |
-|  | **TwinIR (Ours)** | — |
+|  | **CrossIR (Ours)** | — |
 | **DAMap** | Clean† | 14 |
 |  | Blind† | 25 |
-|  | **TwinIR (Ours)** | — |
+|  | **CrossIR (Ours)** | — |
 
 ## 来源与缺项
 

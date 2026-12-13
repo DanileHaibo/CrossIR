@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # New RSA search only. Running this script is a separate, explicit action.
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 export PYTHONPATH="${PYTHONPATH:-}:./"
 export OMP_NUM_THREADS=4
 export OPENBLAS_NUM_THREADS=1

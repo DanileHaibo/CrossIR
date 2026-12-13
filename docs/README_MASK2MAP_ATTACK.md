@@ -24,51 +24,42 @@
 
 ## 快速开始
 
-### 方式1：使用执行脚本（推荐）
+> **注意**：本仓库未提供 Mask2Map 的 `run_*_mask2map.sh` 封装脚本，请直接调用 `tools/attack.py`。
 
 ```bash
-# ETA损失攻击
-bash run_eta_invisible_dual_mask2map.sh
-
-# RSA损失攻击
-bash run_rsa_invisible_dual_mask2map.sh
-```
-
-### 方式2：手动执行命令
-
-```bash
+# ETA 损失攻击
 python -W ignore tools/attack.py \
     ./external_models/Mask2Map/projects/configs/mask2map/M2M_nusc_r50_full_2Phase_12n12ep.py \
     ./external_models/Mask2Map/ckpts/mask2map_phase2.pth \
     --attack_config_file ./attack_toolkit/configs/attack_cfg.yaml \
-    --attack-options "attack.type=invisible_dual attack.loss=eta attack.dataset=asymmetric" \
+    --attack-options attack.type=invisible_dual attack.loss=eta \
+      attack.dataset=asymmetric attack.tag=mask2map_eta \
     --show-dir dataset/mask2map \
-    --device-id 0 \
-    --eval chamfer
+    --device-id 0 --eval chamfer
 ```
+
+RSA 把 `attack.loss=eta` 改为 `attack.loss=rsa`，`attack.tag` 改为 `mask2map_rsa`。
 
 ## 配置说明
 
-### 执行脚本配置
+### 攻击参数（`--attack-options`）
 
-编辑 `run_eta_invisible_dual_mask2map.sh` 或 `run_rsa_invisible_dual_mask2map.sh`：
+| 键 | 说明 |
+|---|---|
+| `attack.type` | 固定 `invisible_dual` |
+| `attack.loss` | `eta` 或 `rsa` |
+| `attack.dataset` | 数据集名，如 `asymmetric` |
+| `attack.tag` | 输出目录后缀，建议区分模型与目标 |
 
-```bash
-attack_type="invisible_dual"  # 攻击类型
-attack_loss="eta"             # 或 "rsa"
-dataset="asymmetric"          # 数据集
-model="mask2map"             # 模型名称
-device_id=0                  # GPU设备ID
-eval_only=false              # 是否仅评估（跳过攻击）
-```
+GPU 由 `--device-id` 指定；`--eval-only` 可跳过搜索只做评估。
 
-### Mask2Map 配置文件路径
+### Mask2Map 配置文件
 
-根据使用的模型版本选择配置文件：
-- **24 epoch 模型** (mAP 71.6): `M2M_nusc_r50_full_2Phase_12n12ep.py`
-- **110 epoch 模型** (mAP 75.4): `M2M_nusc_r50_full_2Phase_55n55ep.py`
+根据模型版本选择配置：
+- **24 epoch 模型** (mAP 71.6)：`M2M_nusc_r50_full_2Phase_12n12ep.py`
+- **110 epoch 模型** (mAP 75.4)：`M2M_nusc_r50_full_2Phase_55n55ep.py`
 
-配置文件路径已在脚本中设置，如需切换模型版本，请修改脚本中的 `config_file` 和 `checkpoint_file`。
+把所选配置作为 `tools/attack.py` 的第一个位置参数传入。
 
 ## 工作原理
 

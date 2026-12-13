@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # DAMap replacement pipeline: clean validation, RSA/ETA Blind + Dual, planning.
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 export PYTHONPATH="${PYTHONPATH:-}:./"
 
 DEVICE_ID="${DEVICE_ID:-0}"

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Generate MapTR, MGMap, and DAMap maps for all synchronized 2026-03-30 frames.
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 
 RECORD_ROOT="${RECORD_ROOT:-data/2026-0330-record}"
 RESULT_ROOT="${RESULT_ROOT:-result}"

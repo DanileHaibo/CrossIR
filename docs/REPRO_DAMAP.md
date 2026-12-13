@@ -51,7 +51,7 @@ python -u -W ignore tools/attack.py \
 Run all four attacks and HybridA* planning serially:
 
 ```bash
-./run_damap_pipeline.sh
+./scripts/run_damap_pipeline.sh
 ```
 
 Experiments:

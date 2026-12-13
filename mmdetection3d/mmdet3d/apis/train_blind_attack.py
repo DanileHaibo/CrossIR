@@ -21,6 +21,19 @@ from attack_toolkit.src.utils.utils_blind_attack import (
     calculate_combined_score, ensure_global2img, generate_lens_flare
 )
 
+# Optional GPU lens-flare path. Numerically equivalent to the OpenCV reference
+# (max |diff| ~5e-6 in normalised space) but ~50x faster on affected cameras.
+# Enabled with MAPTR_GPU_FLARE=1; left off by default so existing results stay
+# bit-for-bit reproducible.
+if os.environ.get('MAPTR_GPU_FLARE', '').strip().lower() in ('1', 'true', 'yes', 'on'):
+    try:
+        from attack_toolkit.src.utils.utils_blind_attack_gpu import (
+            generate_lens_flare_gpu as generate_lens_flare
+        )
+        print('[flare] using GPU lens-flare path (MAPTR_GPU_FLARE=1)')
+    except Exception as _e:  # pragma: no cover - fall back to CPU
+        print(f'[flare] GPU path unavailable ({_e}); using CPU')
+
 np.set_printoptions(precision=3, suppress=True)
 
 

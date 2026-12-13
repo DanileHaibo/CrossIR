@@ -5,7 +5,7 @@
 #   3) DAMap: Blind/Dual RSA → Blind/Dual ETA
 # Then emit LaTeX tables via tools/build_paper_tables.py
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 export PYTHONPATH="${PYTHONPATH:-}:./"
 DEVICE_ID="${DEVICE_ID:-0}"
 LOG="logs/full_tables_pipeline.log"

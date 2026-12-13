@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # DAMap ETA multi-point ablation (independent top-k, k=1..5).
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 export PYTHONPATH="${PYTHONPATH:-}:./"
 
 DEVICE_ID="${DEVICE_ID:-0}"
