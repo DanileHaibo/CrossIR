@@ -109,13 +109,11 @@ DEVICE_ID=0 ./scripts/run_full_tables_pipeline.sh
 
 Search hyperparameters: [`attack_toolkit/configs/attack_cfg.yaml`](attack_toolkit/configs/attack_cfg.yaml).
 
-Per-model setups — environment, checkpoint, preparation steps and commands:
+Victim-model guides:
 
-| Model | Backbone | Epochs | Clean mAP | Environment | Guide |
-|:---:|:---:|:---:|:---:|:---:|:---|
-| MapTR | R50 | 24 | 47.10 | `maptr` | [docs/models/maptr.md](docs/models/maptr.md) |
-| MGMap | R50 (camera-only) | 30 | 59.60 | `mgmap` | [docs/models/mgmap.md](docs/models/mgmap.md) |
-| DAMap | R50 (MapTRv2) | 24 | 60.69 | `maptr` | [docs/models/damap.md](docs/models/damap.md) |
+- [MapTR](docs/models/maptr.md)
+- [MGMap](docs/models/mgmap.md)
+- [DAMap](docs/models/damap.md)
 
 ## Results
 
