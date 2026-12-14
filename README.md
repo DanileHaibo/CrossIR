@@ -1,12 +1,6 @@
-<div align="center">
-
-# 🎉 CVPR 2027 | CrossIR: Planning-Oriented Physical Attacks on Online HD Mapping via Two-Boundary Coordination
+# [🎉 CVPR 2027] CrossIR: Planning-Oriented Physical Attacks on Online HD Mapping via Two-Boundary Coordination
 
 Anonymous Authors
-
-[![Paper](https://img.shields.io/badge/Paper-PDF-red)]() [![Code](https://img.shields.io/badge/Code-GitHub-blue)](https://github.com/DanileHaibo/CrossIR)
-
-</div>
 
 ## Abstract
 
@@ -18,15 +12,11 @@ On nuScenes, compared with single-position blinding, CrossIR increases the unrea
 
 ## Overview
 
-<div align="center">
-<img src="assets/overview.png" width="95%">
-</div>
-
-Near-infrared sources perturb the target (red) and compensation (purple) boundaries while preserving guiding cues (teal). Predictions from simulated camera views are scored using goal connectivity for RSA and directional boundary displacement for ETA. These losses guide joint Bayesian optimization of source positions, counts, and boundary assignments.
+![overview](assets/overview.png)
 
 ## News
 
-- `[2026/12]` Code release: RSA / ETA attacks, two-boundary Bayesian optimization, planning evaluation.
+`[2026/12]` Code release: RSA / ETA attacks, two-boundary Bayesian optimization, planning evaluation.
 
 ## Currently Supported Features
 
@@ -37,7 +27,6 @@ Near-infrared sources perturb the target (red) and compensation (purple) boundar
 - [√] Near-infrared lens-flare simulation
 - [√] Hybrid A\* planning evaluation (UGR / UPTR)
 - [√] Victim models: MapTR / MGMap / DAMap
-- [√] Asymmetric scene identification
 - [√] Physical-world AV testbed validation
 
 ## Getting Started
@@ -62,20 +51,20 @@ python setup.py build install
 cd ../../../../../..
 ```
 
-MGMap / DAMap environments: see `external_models/{MGMap,DAMap}/docs/install.md`. Full instructions: [`docs/install.md`](docs/install.md).
+MGMap needs a separate `mgmap` environment; see the model guides below.
 
 ## Preparation
 
-**Data.** The 100-frame asymmetric nuScenes subset used in the paper is included (`dataset/scenes_asymmetric/`, infos, map annotations, goal states). nuScenes itself is not shipped:
+The 100-frame asymmetric nuScenes subset used in the paper is included
+(`dataset/scenes_asymmetric/`, infos, map annotations, goal states). nuScenes
+itself is not shipped:
 
 ```
 data/nuscenes/{maps,samples,sweeps,v1.0-trainval}
 data/can_bus/
 ```
 
-See [`docs/prepare_dataset.md`](docs/prepare_dataset.md).
-
-**Checkpoints.**
+Checkpoints:
 
 ```
 ckpts/maptr_tiny_r50_24e_bevpool.pth
@@ -84,7 +73,7 @@ external_models/MGMap/ckpts/mgmap_cam_r50_e30.pth
 external_models/DAMap/ckpts/damap_tiny_r50_24ep.pth
 ```
 
-DAMap needs its asymmetric infos generated once:
+DAMap additionally needs its asymmetric infos generated once:
 
 ```bash
 python tools/prepare_damap_asymmetric_infos.py
@@ -109,7 +98,7 @@ DEVICE_ID=0 ./scripts/run_full_tables_pipeline.sh
 
 Search hyperparameters: [`attack_toolkit/configs/attack_cfg.yaml`](attack_toolkit/configs/attack_cfg.yaml).
 
-Victim-model guides:
+Model guides:
 
 - [MapTR](docs/models/maptr.md)
 - [MGMap](docs/models/mgmap.md)
@@ -117,7 +106,7 @@ Victim-model guides:
 
 ## Results
 
-### RSA: goal reachability and map accuracy
+RSA: goal reachability and map accuracy.
 
 | Model | Setting | UGR ↑ | Div. ↓ | Ped. ↓ | Bound. ↓ | mAP ↓ |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|
@@ -131,7 +120,7 @@ Victim-model guides:
 | | Blind | 41 | 61.64 | 55.58 | 45.34 | 54.18 |
 | | **CrossIR** | **39** | 60.10 | 55.18 | 44.05 | 53.11 |
 
-### ETA: planned trajectory safety and map accuracy
+ETA: planned trajectory safety and map accuracy.
 
 | Model | Setting | UPTR ↑ | Div. ↓ | Ped. ↓ | Bound. ↓ | mAP ↓ |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|
@@ -145,18 +134,7 @@ Victim-model guides:
 | | Blind | 25 | 65.58 | 56.41 | 48.55 | 56.85 |
 | | **CrossIR** | **32** | 64.22 | 51.45 | 45.01 | 53.56 |
 
-### Ablation: maximum number of attack positions
-
-400 queries per frame, `K_max` is an upper bound.
-
-| K_max | RSA mAP ↓ | RSA UGR ↑ | ETA mAP ↓ | ETA UPTR ↑ |
-|:---:|:---:|:---:|:---:|:---:|
-| 1 | 45.74 | 41% | 45.23 | 23% |
-| 2 | 43.72 | 49% | 44.28 | **35%** |
-| **3** | **42.57** | **56%** | **42.03** | 34% |
-| 4 | 43.07 | 56% | 41.69 | 31% |
-
-### Ablation: boundary assignments
+Ablation on boundary assignments (MapTR, 400 queries per frame):
 
 | Objective | Perturbed boundaries | k̄ | UGR/UPTR ↑ | mAP ↓ |
 |:---:|:---|:---:|:---:|:---:|
@@ -180,11 +158,3 @@ Victim-model guides:
   year      = {2027}
 }
 ```
-
-## Acknowledgement
-
-Built on [MapTR](https://github.com/hustvl/MapTR), [MGMap](https://github.com/xiaolul2/MGMap), DAMap and [mmdetection3d](https://github.com/open-mmlab/mmdetection3d).
-
-## License
-
-[MIT License](LICENSE)
