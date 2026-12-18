@@ -1,4 +1,8 @@
-# [🎉 CVPR 2027] CrossIR on MapTR
+# CrossIR on MapTR
+
+Haibo Hu<sup>1</sup> &nbsp; Jinghuai Deng<sup>1</sup> &nbsp; Chen Tang<sup>1</sup> &nbsp; Yang Lou<sup>1</sup> &nbsp; Qian Xu<sup>1</sup> &nbsp; Jianping Wang<sup>1</sup>
+
+<sup>1</sup>City University of Hong Kong
 
 This is the MapTR branch of [CrossIR](../..). MapTR is the primary victim model
 in the paper and the only one with the full two-boundary Bayesian optimization
@@ -134,11 +138,11 @@ Boundary assignments (400 queries per frame):
 ## Citation
 
 ```bibtex
-@inproceedings{crossir2027,
-  title     = {CrossIR: Planning-Oriented Physical Attacks on Online HD Mapping
-               via Two-Boundary Coordination},
-  author    = {Anonymous},
-  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition},
-  year      = {2027}
+@article{hu2026crossir,
+  title   = {CrossIR: Planning-Oriented Physical Attacks on Online HD Mapping
+             via Two-Boundary Coordination},
+  author  = {Hu, Haibo and Deng, Jinghuai and Tang, Chen and Lou, Yang and Xu, Qian and Wang, Jianping},
+  journal = {arXiv preprint},
+  year    = {2026}
 }
 ```
